@@ -4,7 +4,7 @@ git_source(:github) { |repo| "https://github.com/#{repo}" }
 gemspec
 
 # Canonical dependency line: relaton 3.x prerelease monogem across the fleet.
-gem "relaton", "~> 3.0"
+gem "relaton", "~> 3.1.8"
 gem "relaton-render", "~> 3.0"
 gem "pubid", "~> 2.0"
 gem "lutaml-model", "~> 0.8"
@@ -18,7 +18,7 @@ gem "sassc-embedded", "~> 1.80"
 # The TEMPORARY cross-PR pins (standoc#1232, document#45, iso
 # model-validation-migration, core#18, mirror svgmap handlers) all merged.
 gem "metanorma-standoc", "~> 3.5.7"
-gem "metanorma-document", "~> 0.5.3"
+gem "metanorma-document", "~> 0.5.15"
 gem "isodoc", "~> 3.7.9"
 
 eval_gemfile("Gemfile.devel") rescue nil
