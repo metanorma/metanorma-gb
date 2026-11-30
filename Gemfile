@@ -8,6 +8,7 @@ gem "relaton", "~> 3.1.8"
 gem "relaton-render", "~> 3.0"
 gem "pubid", "~> 2.0"
 gem "lutaml-model", "~> 0.8"
+gem "kaleidl", "~> 0.1" # LADL label-style profile engine (metanorma-document#215 item 5)
 gem "leptris", "~> 1.9.384"
 gem "moxml", "~> 0.5"
 
