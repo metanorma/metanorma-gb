@@ -4,8 +4,11 @@ git_source(:github) { |repo| "https://github.com/#{repo}" }
 gemspec
 
 # Canonical dependency line: relaton 3.x prerelease monogem across the fleet.
+# The render engine ships inside the consolidated relaton gem (relaton 3.1.x
+# carries lib/relaton/render); the retired standalone relaton-render gem is
+# NOT in the bundle - its copy shadows the monogem's (the metanorma-plateau
+# Unrenderable shadowing, fixed by iec#641's drop).
 gem "relaton", "~> 3.1.8"
-gem "relaton-render", "~> 3.0"
 gem "pubid", "~> 2.0"
 gem "lutaml-model", "~> 0.8"
 gem "kaleidl", "~> 0.1" # LADL label-style profile engine (metanorma-document#215 item 5)
