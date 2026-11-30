@@ -25,11 +25,12 @@ module IsoDoc
                                         i18nyaml: i18nyaml || @i18nyaml)
       end
 
-      def bibrenderer(options = {})
-        require_relative "../../relaton/render/gb/general"
-        ::Relaton::Render::Gb::General.new(options
-          .merge(language: @lang, script: @script, i18nhash: @i18n.get))
-      end
+      # The bibliography renderer is isodoc's default (IsoDoc::Convert#
+      # bibrenderer, Relaton::Render::IsoDoc::General over the consolidated
+      # relaton gem's engine): this flavor carries no citation-style delta
+      # of its own, and the retired relaton-render 1.x shim this module
+      # used to carry under lib/relaton/render/gb squatted the standalone
+      # gem's load paths. gb behaves like the other flavors' default path.
 
       def amd?(_docxml)
         %w(amendment technical-corrigendum).include? @doctype
