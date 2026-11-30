@@ -31,7 +31,8 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "metanorma-iso", ">= 3.4.2" # audit chain
   spec.add_dependency "isodoc", "~> 3.7"
-  spec.add_dependency "twitter_cldr", ">= 6.6.0"
+  spec.add_dependency "rhoella", "~> 0.1"
+  spec.add_dependency "rhoella-cldr", "~> 0.1"
   spec.add_dependency "gb-agencies", "~> 0.0.4"
   spec.add_dependency "htmlentities", "~> 4.3.4"
 

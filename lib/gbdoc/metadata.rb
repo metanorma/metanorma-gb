@@ -1,5 +1,5 @@
 require "isodoc"
-require "twitter_cldr"
+require "rhoella"
 
 module Gbdoc
   # A {Converter} implementation that generates GB output, and a document
@@ -78,7 +78,7 @@ module Gbdoc
     def stage_abbrev_cn(stage, iter, draft)
       return stage_abbrev(stage, iter, draft) if @lang != "zh"
       stage = STAGE_ABBRS_CN[stage.to_sym] || "??"
-      stage = "#{iter.text.to_i.localize(:zh).spellout}次#{stage}" if iter
+      stage = "#{Rhoella.spellout(iter.text.to_i, locale: "zh", ruleset: "spellout-numbering")}次#{stage}" if iter
       stage = "Pre" + stage if draft&.text =~ /^0\./
       stage
     end

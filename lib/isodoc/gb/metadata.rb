@@ -1,5 +1,5 @@
 require "isodoc"
-require "twitter_cldr"
+require "rhoella"
 require "htmlentities"
 require "metanorma-iso"
 
@@ -95,7 +95,7 @@ module IsoDoc
         stage_num = stage == "PRF" ? "60" : 
           (Metanorma::Gb::Converter::STAGE_ABBRS&.invert[stage]&.to_s || "??")
         stage = STAGE_ABBRS_CN[stage_num.to_sym] || "??"
-        stage = "#{iter.to_i.localize(:zh).spellout.force_encoding("UTF-8")}次#{stage}" if iter
+        stage = "#{Rhoella.spellout(iter.to_i, locale: "zh", ruleset: "spellout-numbering").force_encoding("UTF-8")}次#{stage}" if iter
         stage = "Pre" + HTMLEntities.new.encode(stage, :hexadecimal) if draft =~ /^0\./
         stage
       end
