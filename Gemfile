@@ -28,5 +28,10 @@ gem "isodoc", "~> 3.7.9"
 eval_gemfile("Gemfile.devel") rescue nil
 
 gem "metanorma-mirror", github: "metanorma/metanorma-mirror", branch: "main"
-gem "metanorma-iso", github: "metanorma/metanorma-iso", branch: "main"
+# TEMPORARY pin: the logo records schema wave — the cover renderer
+# cutover and the iso theme yaml migration (metanorma-iso#1929) live on
+# that branch; main and the released 3.5.38 call methods it defines.
+# Flip to main once it merges.
+gem "metanorma-iso", github: "metanorma/metanorma-iso",
+                     branch: "feat/theme-logo-records"
 gem "metanorma-core", "~> 0.2.7" # published flavor/taste table (metanorma-core#18)
