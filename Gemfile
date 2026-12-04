@@ -21,7 +21,7 @@ gem "sassc-embedded", "~> 1.80"
 
 # The TEMPORARY cross-PR pins (standoc#1232, document#45, iso
 # model-validation-migration, core#18, mirror svgmap handlers) all merged.
-gem "metanorma-standoc", "~> 3.5.7"
+gem "metanorma-standoc", "~> 3.5.42"
 gem "metanorma-document", "~> 0.5.15"
 gem "isodoc", "~> 3.7.9"
 
