@@ -43,7 +43,7 @@ module IsoDoc
           wordstylesheet: html_doc_path("wordstyle.scss"),
           standardstylesheet: html_doc_path("gb.scss"),
           header: html_doc_path("header.html"),
-          wordcoverpage: html_doc_path("word_gb_titlepage.html"),
+          wordcoverpage: html_doc_path("word_gb_titlepage_xhtml.html"),
           wordintropage: html_doc_path("word_gb_intro.html"),
           ulstyle: "l7",
           olstyle: "l10",
