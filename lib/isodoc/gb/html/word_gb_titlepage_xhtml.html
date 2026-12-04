@@ -1,0 +1,64 @@
+<div class="coverpage">
+
+<p class="ccs_container"><span class="ccs_label">ICS</span> <span class="ccs">{{ libraryid_ics }}</span></p>
+<p class="ccs_container"><span class="ccs_label">{{ libraryid_ccs | slice: 0 }}</span> <span class="ccs">{{ libraryid_ccs | slice: 1, libraryid_ccs.size }}</span></p>
+
+<p class="standard_logo{% if gbscope == 'local' %}_local{% endif %}"><span lang="EN-US" style="mso-no-proof:yes">{{ standard_logo }}</span></p>
+
+<p class="standard_class"{% if language == "en" %} style="text-align:center"{% endif %}><span{% if language == "en" %} style="font-size:10.5pt"{% endif %}>{{ standard_class }}</span></p>
+
+<p class="standard_number">{{ docidentifier }}</p>
+
+{% if obsoletes %}
+<p class="supercedes_container">{% if obsoletes_part %}{{ partly_supercedes_lbl }}{% else %}{{ supercedes_lbl }}{% endif %} {{ obsoletes }}</p>
+{% endif %}
+
+<p class="standard_name"><span lang="ZH-CN">{% if language == "zh" %}{{ docmaintitlezh }}{{ docsubtitlezh }}{{ docparttitlezh }}{% else %}<span class="en">{{ docmaintitleen }}{{ docsubtitleen }}{{ docparttitleen }}</span>{% endif %}</span></p>
+<p class="standard_name_english"><span lang="EN-US">{% if language == "zh" %}{{ docmaintitleen }}{{ docsubtitleen }}{{ docparttitleen }}{% else %}<span class="zh">{{ docmaintitlezh }}{{ docsubtitlezh }}{{ docparttitlezh }}</span>{% endif %}</span></p>
+
+{% if isostandard %}
+<p class="identicality_label">
+  <span class="iso-document-code">({{ isostandard }}</span>
+  {%- if isostandardtitle != "[not supplied]" -%}
+  <span class="iso-title-first">{{ isostandardtitle }}</span>
+  {%- endif -%}
+  <span class="join">{% if language == "zh" %}，{% else %}, {% endif %}</span><span class="iso-equivalence-code">{{ gbequivalence }})</span>
+</p>
+{% endif %}
+
+{% if unpublished %}
+<p class="draft_type"><span lang="ZH-CN">（{{ stageabbr }}）</span></p>
+{% if stage == 30 %}
+<div id="boilerplate-legal-destination"/>
+{% endif %}
+{% if revdate %}
+<p class="draft_editorial"><span lang="ZH-CN">（{{ completion_date }}</span><span lang="EN-US">{{ revdate }}）</span></p>
+{% endif %}
+{% endif %}
+
+<p class="publish_date">{{ labelled_publisheddate }}</p>
+<p class="activated_date">{{ labelled_implementeddate }}</p>
+
+<table class="MsoNormalTable standard_agency_table" border="0" cellspacing="0" cellpadding="0">
+<tr>
+{% if language == "en" %}
+<td valign="middle"><p class="standard_agency">Issued by:</p></td>
+{% endif %}
+<td valign="middle"><p class="standard_agency"{% if language == "en" %} style="text-align:center;font-size:10.5pt"{% endif %}>{{ standard_agency_formatted }}</p></td>
+{% if language == "zh" %}
+<td valign="middle"><p class="standard_agency">发</p></td>
+<td valign="middle"><p class="standard_agency">布</p></td>
+{% endif %}
+</tr>
+</table>
+
+<p class="MsoNormal"> </p>
+
+<div id="boilerplate-copyright-destination"/>
+<div class="warning">
+  <div id="boilerplate-legal-destination"/>
+  <div id="boilerplate-license-destination"/>
+</div>
+<div class="coverpage-warning" id="coverpage-note-destination"/>
+
+</div>
