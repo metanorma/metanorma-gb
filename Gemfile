@@ -1,6 +1,17 @@
 source "https://rubygems.org"
-git_source(:github) { |repo| "https://github.com/#{repo}" }
 
 gemspec
+
+gem "rake"
+gem "rspec"
+gem "rubocop"
+gem "simplecov"
+gem "timecop"
+gem "guard"
+gem "guard-rspec"
+gem "canon"
+gem "metanorma"
+gem "kaleidl"
+gem "sassc-embedded", "~> 1"
 
 eval_gemfile("Gemfile.devel") rescue nil
