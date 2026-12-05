@@ -363,6 +363,36 @@ RSpec.describe Metanorma::Gb do
     expect(html).to match(%r{<span class="stage-if-draft">（送审讨论稿）</span>})
   end
 
+  it "names a 团体标准 a group standard, whichever spelling the author used" do
+    xml = Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
+      = Document title
+      Author
+      :docfile: test.adoc
+      :no-pdf:
+      :language: zh
+      :script: Hans
+      :scope: social
+      :prefix: T/T/ABC
+      :issuer: ABC
+
+    INPUT
+    expect(xml).to include("<gbscope>group</gbscope>")
+    html = File.read("test.html", encoding: "utf-8")
+    expect(html).to match(%r{<span class="coverpage-logo-text">团体标准</span>})
+
+    legacy = Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
+      = Document title
+      Author
+      :docfile: test.adoc
+      :no-pdf:
+      :scope: social-group
+      :prefix: T/T/ABC
+      :issuer: ABC
+
+    INPUT
+    expect(legacy).to include("<gbscope>group</gbscope>")
+  end
+
   it "does contributor cleanup" do
     FileUtils.rm_f "test.doc"
     expect(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)).to be_xml_equivalent_to(<<~"OUTPUT").with_profile(:spec_friendly)

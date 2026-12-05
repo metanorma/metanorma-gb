@@ -109,7 +109,7 @@ module Metanorma
         def cover_agency_assigns(bibdata, lang, labels)
           scope, prefix, mandate = cover_gbtype(bibdata)
           issuer = cover_issuer(bibdata)
-          agencies = GbAgencies::Agencies.new(lang, labels, issuer)
+          agencies = Metanorma::Gb::Agencies.new(lang, labels, issuer)
           {
             "standard_class" => agencies.standard_class(scope, prefix, mandate),
             "issuer" => issuer ||

@@ -274,6 +274,7 @@
         <value>professional</value>
         <value>local</value>
         <value>enterprise</value>
+        <value>group</value>
         <value>social-group</value>
       </choice>
     </element>

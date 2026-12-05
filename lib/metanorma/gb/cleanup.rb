@@ -67,7 +67,7 @@ module Metanorma
 
       def cleanup(xmldoc)
         lang = xmldoc.at("//language")&.text
-        @agencyclass = GbAgencies::Agencies.new(lang, {}, "")
+        @agencyclass = Metanorma::Gb::Agencies.new(lang, {}, "")
         super
         contributor_cleanup(xmldoc)
         xmldoc

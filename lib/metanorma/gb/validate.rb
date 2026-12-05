@@ -12,8 +12,8 @@ module Metanorma
       end
 
       def content_validate(doc)
-        @agencyclass ||=
-          GbAgencies::Agencies.new(doc.at("//language")&.text, {}, "")
+        @agencyclass ||= Metanorma::Gb::Agencies
+          .new(doc.at("//language")&.text, {}, "")
         super
         bilingual_terms_validate(doc.root)
         issuer_validate(doc.root)
@@ -63,7 +63,7 @@ module Metanorma
         prefix = root&.at("//gbprefix")&.text
         scope = root&.at("//gbscope")&.text
         case scope
-        when "social-group"
+        when "group", Metanorma::Gb::Scopes::LEGACY_GROUP
           /^[A-Za-z]{3,6}$/.match(prefix) or
             @log.add(:GB_7, nil, params: [prefix])
         when "enterprise"
@@ -89,7 +89,8 @@ module Metanorma
         issuer = root&.at("//bibdata/contributor[role/@type = 'issuer']/"\
                           "organization/name")&.text
         scope = root&.at("//gbscope")&.text
-        if %w(enterprise social).include?(scope) && issuer == "GB"
+        group_scopes = %w(enterprise group social-group)
+        if group_scopes.include?(scope) && issuer == "GB"
           @log.add(:GB_12, nil, params: [scope])
         end
       end

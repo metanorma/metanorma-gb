@@ -2,6 +2,7 @@ require "isodoc"
 require "rhoella"
 require "htmlentities"
 require "metanorma-iso"
+require "metanorma/gb/agencies"
 
 module IsoDoc
   module Gb
@@ -188,7 +189,7 @@ module IsoDoc
         docyear = isoxml&.at(ns("//bibdata/copyright/from"))&.text
         issuer = isoxml&.at(ns("//bibdata/contributor[role/@type = 'issuer']/"\
                                "organization/name"))&.text || "GB"
-        @agencies = GbAgencies::Agencies.new(@lang, @labels, issuer)
+        @agencies = Metanorma::Gb::Agencies.new(@lang, @labels, issuer)
         set(:docidentifier, get[:docnumber])
         set(:issuer, issuer)
         set(:standard_class, standard_class(scope, prefix, mandate))

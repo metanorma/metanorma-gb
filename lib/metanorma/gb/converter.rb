@@ -39,7 +39,7 @@ module Metanorma
         GB_6: { category: "Document Attributes",
                 error: "%s is not a recognised script", severity: 2 },
         GB_7: { category: "Document Attributes",
-                error: "%s is improperly formatted for social standards",
+                error: "%s is improperly formatted for group standards (团体标准)",
                 severity: 2 },
         GB_8: { category: "Document Attributes",
                 error: "%s is improperly formatted for enterprise standards",

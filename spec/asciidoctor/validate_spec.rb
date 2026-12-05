@@ -151,7 +151,7 @@ it "warns about improper social standard prefix" do
   :prefix: ABCDEFG
 
   INPUT
-  expect(err_html).to include "is improperly formatted for social standards"
+  expect(err_html).to include "is improperly formatted for group standards"
 end
 
 it "warns about improper enterprise standard prefix" do

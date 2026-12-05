@@ -2,6 +2,7 @@ require "isodoc"
 require_relative "./cleanup.rb"
 require_relative "./metadata.rb"
 require "fileutils"
+require "metanorma/gb/scopes"
 
 module IsoDoc
   module Gb
@@ -43,7 +44,7 @@ module IsoDoc
       def format_logo(prefix, scope, _format, localdir)
         logo = @meta.standard_logo(prefix)
         return format_logo1(logo, prefix, scope, localdir) if @standardlogoimg
-        return "" if %w(enterprise social-group).include? scope
+        return "" if %w(enterprise group social-group).include?(scope)
         if logo.nil?
           "<span style='font-size:36pt;font-weight:bold'>#{prefix}</span>"
         else
