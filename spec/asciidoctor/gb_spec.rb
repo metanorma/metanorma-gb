@@ -3,7 +3,7 @@ require "spec_helper"
 require "fileutils"
 require "relaton/gb"
 
-RSpec.describe Asciidoctor::Gb do
+RSpec.describe Metanorma::Gb do
   it "has a version number" do
     expect(Metanorma::Gb::VERSION).not_to be nil
   end
