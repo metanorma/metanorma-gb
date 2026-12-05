@@ -34,7 +34,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "gb-agencies", "~> 0.0.4"
   spec.add_dependency "htmlentities", "~> 4.3.4"
 
-  spec.add_development_dependency "kaleidl", "~> 0.1"
   spec.add_development_dependency "sassc", "2.4.0"
   spec.add_development_dependency "canon", "~> 0.3"
   spec.add_development_dependency "guard", "~> 2.14"
