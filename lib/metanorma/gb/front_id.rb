@@ -73,15 +73,13 @@ module Metanorma
         dn
       end
 
+      # A GB standard number never carries the draft stage: the 文稿类别 is
+      # stated on the cover, not in the identifier (GB/T 1.1—2020 7.3.2).
+      # A published standard carries its year after an em dash.
       def id_stage_prefix(dn, node)
-        if node.attr("docstage") && node.attr("docstage").to_i < 60
-          abbr = IsoDoc::Gb::Metadata.new("en", "Latn", nil, @i18n).
-            status_abbrev(node.attr("docstage"), nil, node.attr("iteration"),
-                          node.attr("draft"), doctype(node))
-          dn = "/#{abbr} #{dn}" # prefixes added in cleanup
-        else
-          dn += "-#{node.attr("copyright-year")}" if node.attr("copyright-year")
-        end
+        return dn if node.attr("docstage") && node.attr("docstage").to_i < 60
+
+        dn += "—#{node.attr('copyright-year')}" if node.attr("copyright-year")
         dn
       end
     end

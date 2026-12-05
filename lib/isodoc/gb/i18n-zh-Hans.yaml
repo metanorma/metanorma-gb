@@ -9,3 +9,51 @@ local_standard: 地方标准
 local_issuer: 质量技术检测局
 enterprise_standard: 企业标准
 social_standard: 团体标准
+annex: 附录
+appendix: 附录
+norm_annex: 规范性
+inform_annex: 资料性
+norm_with_refs_pref: 下列文件中的内容通过文中的规范性引用而构成本文件必不可少的条款。其中，注日期的引用文件，仅该日期对应的版本适用于本文件；不注日期的引用文件，其最新版本（包括所有的修改单）适用于本文件。
+symbolsabbrev: 符号和缩略语
+abbrev: 缩略语
+source: 来源
+note_delimiter: "："
+termnote_delimiter: "："
+figure_delimiter: "　"
+table_delimiter: "　"
+title_prefixes:
+  part: "第{{ var1 }}部分"
+  amendment: "修正案{{ var1 }}"
+  corrigendum: "技术勘误{{ var1 }}"
+  addendum: "增编{{ var1 }}"
+  supplement: "补充件{{ var1 }}"
+  annex: "附录{{ var1 }}"
+  appendix: "附录{{ var1 }}"
+doctype_dict:
+  international-standard: 国际标准
+  technical-specification: 技术规格
+  technical-report: 技术报告
+  publicly-available-specification: 公开可用的规范
+  international-workshop-agreement: 国际研讨会协议
+  guide: 指南
+  amendment: 修正
+  addendum: 附录
+  supplement: 补充
+  extract: 摘录
+  technical-corrigendum: 技术勘误
+  directive: 指令
+  committee-document: 委员会文件
+  standard: 标准
+  recommendation: 推荐性标准
+  guidelines: 指导性技术文件
+stage_dict:
+  "00": 新工作项目建议
+  "10": 新工作项目
+  "20": 标准草案工作组讨论稿
+  "30": 标准草案征求意见稿
+  "40": 标准草案送审稿
+  "50": 标准草案报批稿
+  "60": 标准
+  "90": 复审
+  "95": 废止
+term_def_boilerplate: ""

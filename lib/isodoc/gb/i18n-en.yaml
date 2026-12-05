@@ -9,3 +9,5 @@ local_standard: " Local Standard"
 local_issuer: " Quality and Technical Inspection Bureau"
 enterprise_standard: " Enterprise Standard"
 social_standard: Social Standard
+term_def_boilerplate: ""
+note_delimiter: ": "

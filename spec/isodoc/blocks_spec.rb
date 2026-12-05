@@ -21,9 +21,9 @@ RSpec.describe IsoDoc::Gb::HtmlConvert do
       .gsub(/^.*<body/m, "<body")
       .gsub(%r{</body>.*}m, "</body>")))
       .to be_xml_equivalent_to(strip_guid(<<~"OUTPUT")).with_profile(:spec_friendly)
-      <body lang="en"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_431ef2eb-8396-9bc6-d97f-294b258fa00e" class="TOC"><h1 class="IntroTitle">Contents</h1></div><br/><div id="_dc33a740-6584-3234-81be-fdd0c2742799"><h1 class="ForewordTitle">Foreword</h1><table id="A" class="Note" style="page-break-after: avoid;page-break-inside: avoid;"><tr><td class="example_label" style="padding:2pt 2pt 2pt 2pt;vertical-align:top;">NOTE: </td><td style="vertical-align:top;" class="Note">
-      NOTENOTE　
-        <p id="_f06fd0d1-a203-4f3d-a515-0bdba0f8d83f">These results are based on a study carried out on three different types of kernel.</p>
+      <body lang="en"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_" class="TOC"><h1 class="IntroTitle">Contents</h1></div><br/><div id="_"><h1 class="ForewordTitle">Foreword</h1><table id="A" class="Note" style="page-break-after: avoid;page-break-inside: avoid;"><tr><td class="example_label" style="padding:2pt 2pt 2pt 2pt;vertical-align:top;">NOTENOTE: </td><td style="vertical-align:top;" class="Note">
+
+        <p id="_">These results are based on a study carried out on three different types of kernel.</p>
       </td></tr></table></div></div></body>
     OUTPUT
   end
@@ -51,12 +51,12 @@ RSpec.describe IsoDoc::Gb::HtmlConvert do
       .gsub(/^.*<body/m, "<body")
       .gsub(%r{</body>.*}m, "</body>")))
       .to be_xml_equivalent_to(strip_guid(<<~"OUTPUT")).with_profile(:spec_friendly)
-      <body lang="en"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_431ef2eb-8396-9bc6-d97f-294b258fa00e" class="TOC"><h1 class="IntroTitle">Contents</h1></div><br/><div id="_909633b1-dc37-99e5-6b1d-5b5d7ac3ef6c"><h1 class="ForewordTitle">Foreword</h1><table id="note1" class="Note"><tr><td class="example_label" style="padding:2pt 2pt 2pt 2pt;vertical-align:top;">NOTE  1: </td><td style="vertical-align:top;" class="Note">
-      NOTE 1NOTE  1　
-        <p id="_f06fd0d1-a203-4f3d-a515-0bdba0f8d83f">These results are based on a study carried out on three different types of kernel.</p>
-      </td></tr></table><table id="note2" class="Note"><tr><td class="example_label" style="padding:2pt 2pt 2pt 2pt;vertical-align:top;">NOTE  2: </td><td style="vertical-align:top;" class="Note">
-      NOTE 2NOTE  2　
-        <p id="_f06fd0d1-a203-4f3d-a515-0bdba0f8d83a">These results are based on a study carried out on three different types of kernel.</p>
+      <body lang="en"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_" class="TOC"><h1 class="IntroTitle">Contents</h1></div><br/><div id="_"><h1 class="ForewordTitle">Foreword</h1><table id="note1" class="Note"><tr><td class="example_label" style="padding:2pt 2pt 2pt 2pt;vertical-align:top;">NOTE 1NOTE  1: </td><td style="vertical-align:top;" class="Note">
+
+        <p id="_">These results are based on a study carried out on three different types of kernel.</p>
+      </td></tr></table><table id="note2" class="Note"><tr><td class="example_label" style="padding:2pt 2pt 2pt 2pt;vertical-align:top;">NOTE 2NOTE  2: </td><td style="vertical-align:top;" class="Note">
+
+        <p id="_">These results are based on a study carried out on three different types of kernel.</p>
       </td></tr></table></div></div></body>
     OUTPUT
   end
@@ -81,10 +81,10 @@ RSpec.describe IsoDoc::Gb::HtmlConvert do
       .gsub(/^.*<body/m, "<body")
       .gsub(%r{</body>.*}m, "</body>")))
       .to be_xml_equivalent_to(strip_guid(<<~"OUTPUT")).with_profile(:spec_friendly)
-      <body lang="en"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_431ef2eb-8396-9bc6-d97f-294b258fa00e" class="TOC"><h1 class="IntroTitle">Contents</h1></div><br/><div id="_7ce251a3-9631-7385-5d6c-99b32d03dde2"><h1 class="ForewordTitle">Foreword</h1><table class="Note"><tr><td class="example_label" style="padding:2pt 2pt 2pt 2pt;vertical-align:top;">NOTE: </td><td style="vertical-align:top;" class="Note">
-      NOTENOTE　
-        <p id="_f06fd0d1-a203-4f3d-a515-0bdba0f8d83f">These results are based on a study carried out on three different types of kernel.</p>
-        <p id="_f06fd0d1-a203-4f3d-a515-0bdba0f8d83a">These results are based on a study carried out on three different types of kernel.</p>
+      <body lang="en"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_" class="TOC"><h1 class="IntroTitle">Contents</h1></div><br/><div id="_"><h1 class="ForewordTitle">Foreword</h1><table class="Note"><tr><td class="example_label" style="padding:2pt 2pt 2pt 2pt;vertical-align:top;">NOTENOTE: </td><td style="vertical-align:top;" class="Note">
+
+        <p id="_">These results are based on a study carried out on three different types of kernel.</p>
+        <p id="_">These results are based on a study carried out on three different types of kernel.</p>
       </td></tr></table></div></div></body>
     OUTPUT
   end
@@ -113,11 +113,11 @@ RSpec.describe IsoDoc::Gb::HtmlConvert do
       .gsub(/^.*<body/m, "<body")
       .gsub(%r{</body>.*}m, "</body>")))
       .to be_xml_equivalent_to(strip_guid(<<~"OUTPUT")).with_profile(:spec_friendly)
-      <body lang="en"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_431ef2eb-8396-9bc6-d97f-294b258fa00e" class="TOC"><h1 class="IntroTitle">Contents</h1></div><br/><div id="_c92508ef-3341-a2ce-ecb5-229deec0ac8d"><h1 class="ForewordTitle">Foreword</h1><table class="Note"><tr><td class="example_label" style="padding:2pt 2pt 2pt 2pt;vertical-align:top;">NOTE: </td><td style="vertical-align:top;" class="Note">
-      NOTENOTE　
-      <div class="figdl"><dl><dt><p>A</p></dt><dd><p>B</p></dd></dl></div>
-      <div class="ul_wrap"><ul>
-      <li id="_633adc7b-e127-bf1d-3bc7-9ce93d029fbe">C</li></ul></div>
+      <body lang="en"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_" class="TOC"><h1 class="IntroTitle">Contents</h1></div><br/><div id="_"><h1 class="ForewordTitle">Foreword</h1><table class="Note"><tr><td class="example_label" style="padding:2pt 2pt 2pt 2pt;vertical-align:top;">NOTENOTE: </td><td style="vertical-align:top;" class="Note">
+
+          <div class="figdl"><dl><dt><p>A</p></dt><dd><p>B</p></dd></dl></div>
+          <div class="ul_wrap"><ul>
+          <li id="_">C</li></ul></div>
       </td></tr></table></div></div></body>
     OUTPUT
   end
@@ -187,20 +187,20 @@ RSpec.describe IsoDoc::Gb::HtmlConvert do
         .gsub(/^.*<body/m, "<body")
         .gsub(%r{</body>.*}m, "</body>")))
         .to be_xml_equivalent_to(strip_guid(<<~"OUTPUT")).with_profile(:spec_friendly)
-        <body lang="en"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_51f71510-ce18-7db8-84af-dbaa1d3c48ac" class="TOC"><h1 class="IntroTitle">Contents</h1></div><div id="_terms_and_definitions"><h1>1　1.　Terms and Definitions</h1>
+        <body lang="en"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_" class="TOC"><h1 class="IntroTitle">Contents</h1></div><div id="_"><h1>1　1.　Terms and Definitions</h1>
 
         <p class="TermNum" id="paddy">1.11.1.</p>
 
 
-        <p id="_eb29b35e-123e-4d1c-b50b-2714d41e747f">rice retaining its husk after threshing</p>
-        <table id="_671a1994-4783-40d0-bc81-987d06ffb74e" class="Note"><tr><td class="example_label" style="padding:2pt 2pt 2pt 2pt;vertical-align:top;">Note 1 to entry: </td><td style="vertical-align:top;" class="Note">
-        Note 1 to entryNote 1 to entry:
-          <p id="_19830f33-e46c-42cc-94ca-a5ef101132d5">The starch of waxy rice consists almost entirely of amylopectin. The kernels have a tendency to stick together after cooking.</p>
+        <p id="_">rice retaining its husk after threshing</p>
+        <table id="_" class="Note"><tr><td class="example_label" style="padding:2pt 2pt 2pt 2pt;vertical-align:top;">Note 1 to entryNote 1 to entry: </td><td style="vertical-align:top;" class="Note">
+
+          <p id="_">The starch of waxy rice consists almost entirely of amylopectin. The kernels have a tendency to stick together after cooking.</p>
         </td></tr></table>
-        <table id="_671a1994-4783-40d0-bc81-987d06ffb74f" class="Note"><tr><td class="example_label" style="padding:2pt 2pt 2pt 2pt;vertical-align:top;">Note 2 to entry: </td><td style="vertical-align:top;" class="Note">
-        Note 2 to entryNote 2 to entry:
-        <div class="ul_wrap"><ul><li id="_b4a27137-02ff-852a-ce0b-821daac23f04">A</li></ul></div>
-          <p id="_19830f33-e46c-42cc-94ca-a5ef101132d5">The starch of waxy rice consists almost entirely of amylopectin. The kernels have a tendency to stick together after cooking.</p>
+        <table id="_" class="Note"><tr><td class="example_label" style="padding:2pt 2pt 2pt 2pt;vertical-align:top;">Note 2 to entryNote 2 to entry: </td><td style="vertical-align:top;" class="Note">
+
+        <div class="ul_wrap"><ul><li id="_">A</li></ul></div>
+          <p id="_">The starch of waxy rice consists almost entirely of amylopectin. The kernels have a tendency to stick together after cooking.</p>
         </td></tr></table>
 
         </div></div></body>

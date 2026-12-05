@@ -68,17 +68,14 @@ module IsoDoc
         { class: "example_label",
           style: "padding:2pt 2pt 2pt 2pt;vertical-align:top;" }.freeze
 
-      def note_delim
-        l10n(": ")
-      end
-
       def note_parse(node, out)
         note_parse_table(node, out)
       end
 
       def note_parse_table(node, out)
         @note = true
-        name = node&.at(ns("./name"))&.remove
+        name = node.at(ns("./fmt-name")) || node.at(ns("./name"))
+        name&.remove
         note_parse_table1(node, out, name)
         @note = false
       end
@@ -88,7 +85,6 @@ module IsoDoc
           t.tr do |tr|
             tr.td **EXAMPLE_TBL_ATTR do |td|
               name and name.children.each { |n| parse(n, td) }
-              td << note_delim
             end
             tr.td **{ style: "vertical-align:top;", class: "Note" } do |td|
               node.children.each { |n| parse(n, td) }
