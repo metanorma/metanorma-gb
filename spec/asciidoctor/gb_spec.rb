@@ -851,13 +851,11 @@ RSpec.describe Asciidoctor::Gb do
            sub
           <sub>script</sub>
           <stem block='false' type='MathML'>
-            <math xmlns='http://www.w3.org/1998/Math/MathML'>
-              <mstyle displaystyle='false'>
-                <msub>
-                  <mi>a</mi>
-                  <mn>90</mn>
-                </msub>
-              </mstyle>
+            <math xmlns='http://www.w3.org/1998/Math/MathML' displaystyle='false'>
+              <msub>
+                <mi>a</mi>
+                <mn>90</mn>
+              </msub>
             </math>
             <asciimath>a_90</asciimath>
           </stem>
