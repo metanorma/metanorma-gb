@@ -109,7 +109,7 @@ RSpec.describe Metanorma::Gb do
     FileUtils.rm_f "test.html"
     FileUtils.rm_f "test.doc"
     FileUtils.rm_f "test.pdf"
-    css_before = File.read("htmlstyle.css")
+    css_before = File.read("lib/isodoc/gb/html/htmlstyle.css")
     expect(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)).to be_xml_equivalent_to(<<~"OUTPUT").with_profile(:spec_friendly)
 
       = Document title
@@ -213,7 +213,7 @@ RSpec.describe Metanorma::Gb do
     expect(File.exist?("test.html")).to be true
     expect(File.exist?("test.doc")).to be true
     expect(File.exist?("test.pdf")).to be true
-    expect(File.read("htmlstyle.css")).to eq css_before
+    expect(File.read("lib/isodoc/gb/html/htmlstyle.css")).to eq css_before
   end
 
   it "uses Roman fonts" do
