@@ -2,8 +2,19 @@ require "spec_helper"
 
 require "fileutils"
 require "relaton/gb"
+require "tmpdir"
 
 RSpec.describe "GB AsciiDoc conversion", type: :feature do
+  around do |example|
+    Dir.mktmpdir("gb-conversion-spec") do |directory|
+      Dir.chdir(directory) { example.run }
+    end
+  end
+
+  let(:stylesheet) do
+    File.expand_path("../../lib/isodoc/gb/html/htmlstyle.css", __dir__)
+  end
+
   it "has a version number" do
     expect(Metanorma::Gb::VERSION).not_to be nil
   end
@@ -109,7 +120,7 @@ RSpec.describe "GB AsciiDoc conversion", type: :feature do
     FileUtils.rm_f "test.html"
     FileUtils.rm_f "test.doc"
     FileUtils.rm_f "test.pdf"
-    css_before = File.read("lib/isodoc/gb/html/htmlstyle.css")
+    css_before = File.read(stylesheet)
     expect(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)).to be_xml_equivalent_to(<<~"OUTPUT").with_profile(:spec_friendly)
 
       = Document title
@@ -213,7 +224,7 @@ RSpec.describe "GB AsciiDoc conversion", type: :feature do
     expect(File.exist?("test.html")).to be true
     expect(File.exist?("test.doc")).to be true
     expect(File.exist?("test.pdf")).to be true
-    expect(File.read("lib/isodoc/gb/html/htmlstyle.css")).to eq css_before
+    expect(File.read(stylesheet)).to eq css_before
   end
 
   it "uses Roman fonts" do
@@ -312,15 +323,16 @@ RSpec.describe "GB AsciiDoc conversion", type: :feature do
   end
 
   it "uses specified images" do
+    images = File.expand_path("examples", __dir__)
     Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
       = Document title
       Author
       :docfile: test.adoc
       :novalid:
       :script: Hans
-      :standard-logo-img: spec/asciidoctor/examples/a.gif
-      :standard-class-img: spec/asciidoctor/examples/b.gif
-      :standard-issuer-img: spec/asciidoctor/examples/c.gif
+      :standard-logo-img: #{images}/a.gif
+      :standard-class-img: #{images}/b.gif
+      :standard-issuer-img: #{images}/c.gif
       :no-pdf:
 
     INPUT

@@ -10,6 +10,12 @@ RSpec.describe "Gem packaging and dependencies", type: :feature do
       .to eq([0, artifacts.sort])
   end
 
+  it "leaves generated root output out of the gem manifest" do
+    gemspec = File.expand_path("../metanorma-gb.gemspec", __dir__)
+    files = Gem::Specification.load(gemspec).files
+    expect(files.grep(/\Atest[._]/)).to be_empty
+  end
+
   def bundle_requirements
     Bundler.definition.dependencies.to_h do |dependency|
       [dependency.name, dependency.requirement.to_s]
