@@ -157,6 +157,8 @@ module Metanorma
         end
         l = node.attr("library-plan")
         l && xml.plannumber { |plan| plan << l }
+        sc = node.attr("security-classification")
+        sc && xml.send(:"security-classification") { |s| s << sc }
       end
 
       def metadata_author(node, xml)

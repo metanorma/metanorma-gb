@@ -24,6 +24,11 @@
   font-size: 0.85em;
 }
 
+.gb-cover-security {
+  margin-left: 1.5em;
+  font-weight: 700;
+}
+
 .gb-cover-class {
   margin: 4.5vh 0 3vh;
   font-size: 1.9em;

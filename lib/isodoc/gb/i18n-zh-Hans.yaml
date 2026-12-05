@@ -17,6 +17,7 @@ norm_with_refs_pref: 下列文件中的内容通过文中的规范性引用而�
 symbolsabbrev: 符号和缩略语
 abbrev: 缩略语
 source: 来源
+security_lbl: 密级
 note_delimiter: "："
 termnote_delimiter: "："
 figure_delimiter: "　"

@@ -330,6 +330,22 @@ RSpec.describe Metanorma::Gb do
     expect(html).to match %r{<img class="logo" src="data:image/gif;base64,[^"]+" alt="[^"]*" width="18" height="18" />}
   end
 
+  it "states the security classification on the cover" do
+    xml = Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
+      = Document title
+      Author
+      :docfile: test.adoc
+      :no-pdf:
+      :language: zh
+      :script: Hans
+      :security-classification: 内部
+
+    INPUT
+    expect(xml).to include("<security-classification>内部</security-classification>")
+    html = File.read("test.html", encoding: "utf-8")
+    expect(html).to match(%r{<div class="coverpage-security"><span>密级：内部</span></div>})
+  end
+
   it "does contributor cleanup" do
     FileUtils.rm_f "test.doc"
     expect(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)).to be_xml_equivalent_to(<<~"OUTPUT").with_profile(:spec_friendly)

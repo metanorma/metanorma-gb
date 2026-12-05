@@ -62,16 +62,16 @@ article, aside, canvas, details, embed,
 figure, figcaption, footer, header, hgroup,
 menu, nav, output, ruby, section, summary,
 time, mark, audio, video {
-  font-family: Arial;
+  font-family: "SimSun", serif;
 }
 
 code, pre, tt, kbd, samp {
-  font-family: Courier New;
+  font-family: "Courier New", monospace;
   font-variant-ligatures: none;
 }
 
 code *, pre *, tt *, kbd *, samp * {
-  font-family: Courier New !important;
+  font-family: "Courier New", monospace !important;
   font-variant-ligatures: none;
 }
 
@@ -97,11 +97,11 @@ table {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: Arial;
+  font-family: "SimHei", sans-serif;
 }
 
 .h1, .h2, .h3, .h4, .h5, .h6 {
-  font-family: Arial;
+  font-family: "SimHei", sans-serif;
 }
 
 blockquote, q {
@@ -113,7 +113,7 @@ blockquote::before, blockquote::after, q::before, q::after {
 }
 
 .h2Annex {
-  font-family: Arial;
+  font-family: "SimHei", sans-serif;
 }
 
 dl {
@@ -531,6 +531,11 @@ span.title {
   text-align: left;
 }
 
+.coverpage-security {
+  float: right;
+  text-align: right;
+}
+
 .coverpage-logo {
   color: #485094;
 }
@@ -595,7 +600,7 @@ span.date-active {
   flex-wrap: wrap;
   justify-content: center;
   /* flex-direction: column; */
-  font-family: Arial;
+  font-family: "SimHei", sans-serif;
 }
 
 .coverpage-title-zh span {
@@ -609,7 +614,7 @@ span.date-active {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  font-family: Arial;
+  font-family: "SimHei", sans-serif;
 }
 
 .coverpage-title-en span {
@@ -630,7 +635,7 @@ span.date-active {
   font-size: 14pt;
   width: 100%;
   margin-top: 25mm;
-  font-family: Arial;
+  font-family: "SimHei", sans-serif;
   border-bottom: 1px solid #000;
 }
 
@@ -704,14 +709,14 @@ h1, h2, h3, h4, h5, h6, .h2Annex {
   margin-top: 1.5em;
   margin-bottom: 0.3em;
   color: #000000;
-  font-family: Arial;
+  font-family: "SimHei", sans-serif;
 }
 
 body {
   margin-left: auto;
   margin-right: auto;
   max-width: 100%;
-  font-size: Arial;
+  font-size: 1em;
   font-weight: 400;
   line-height: 1;
   color: black;
@@ -805,10 +810,21 @@ span.title {
   text-align: left;
 }
 
+.coverpage-security {
+  float: right;
+  text-align: right;
+}
+
+.coverpage-security span {
+  font-size: 0.9em;
+  font-family: "SimHei", sans-serif;
+  display: block;
+}
+
 /* NEW */
 .coverpage-category span {
   font-size: 0.9em;
-  font-family: Arial;
+  font-family: "SimHei", sans-serif;
   display: block;
 }
 
@@ -860,7 +876,7 @@ span.coverpage-logo-text {
 /* NEW */
 .title-first, .title-second, .title-third, .stage, .date-publish,
 .date-active, .coverpage_footer {
-  font-family: Arial;
+  font-family: "SimHei", sans-serif;
 }
 
 /* NEW */
@@ -969,7 +985,7 @@ p.MsoCommentText, li.MsoCommentText, div.MsoCommentText {
   line-height: 12pt;
   /* tab-stops: 20.15pt; */
   font-size: 12pt;
-  font-family: Arial;
+  font-family: "SimSun", serif;
 }
 
 p.MsoCommentSubject, li.MsoCommentSubject, div.MsoCommentSubject {
@@ -981,7 +997,7 @@ p.MsoCommentSubject, li.MsoCommentSubject, div.MsoCommentSubject {
   line-height: 12pt;
   tab-stops: 20.15pt;
   font-size: 10pt;
-  font-family: Arial;
+  font-family: "SimHei", sans-serif;
   font-weight: bold;
 }
 
@@ -1201,7 +1217,7 @@ nav a {
   color: #000000;
   text-decoration: none !important;
   display: block;
-  font-family: Arial;
+  font-family: "SimSun", serif;
 }
 #toc .toc-active a {
   color: black;
@@ -1576,7 +1592,7 @@ p.Biblio, p.NormRef {
 3.6 Source Code + figures
 */
 pre {
-  font-family: Courier New;
+  font-family: "Courier New", monospace;
   font-variant-ligatures: none;
 }
 
@@ -1592,7 +1608,7 @@ pre,
 }
 
 .Sourcecode {
-  font-family: Courier New;
+  font-family: "Courier New", monospace;
   font-variant-ligatures: none;
   background-color: #f7f7f7;
   font-size: 0.8em;
@@ -1650,7 +1666,7 @@ pre,
 .RecommendationTitle {
   font-weight: 700;
   font-size: 1em;
-  font-family: Arial;
+  font-family: "SimHei", sans-serif;
 }
 
 /*
@@ -1744,7 +1760,7 @@ p.TableTitle {
   margin-top: 2.5em;
   font-weight: 400;
   font-size: 1.1em;
-  font-family: Arial;
+  font-family: "SimHei", sans-serif;
 }
 
 .TableFootnote {

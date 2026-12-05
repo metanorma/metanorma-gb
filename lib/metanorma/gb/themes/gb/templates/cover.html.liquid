@@ -9,6 +9,7 @@ date of a draft, the issue and implementation dates, the issuing body.
   <div class="gb-cover-library">
     {% if ics %}<span class="gb-cover-ics">ICS {{ ics | escape }}</span>{% endif %}
     {% if ccs %}<span class="gb-cover-ccs">CCS {{ ccs | escape }}</span>{% endif %}
+    {% if security_line %}<span class="gb-cover-security">{{ security_line | escape }}</span>{% endif %}
   </div>
   {% if standard_class %}<p class="gb-cover-class">{{ standard_class | escape }}</p>{% endif %}
   {% if doc_id %}<p class="gb-cover-docid">{{ doc_id | escape }}</p>{% endif %}

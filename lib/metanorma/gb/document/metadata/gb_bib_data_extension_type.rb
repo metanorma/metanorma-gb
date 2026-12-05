@@ -23,6 +23,7 @@ module Metanorma
         attribute :gbcommittee, :string
         attribute :ccs, :string, collection: true
         attribute :plannumber, :string
+        attribute :security_classification, :string
 
         xml do
           element "ext"
@@ -30,6 +31,7 @@ module Metanorma
           map_element "gbcommittee", to: :gbcommittee
           map_element "ccs", to: :ccs
           map_element "plannumber", to: :plannumber
+          map_element "security-classification", to: :security_classification
         end
       end
     end
