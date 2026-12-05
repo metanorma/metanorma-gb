@@ -21,11 +21,8 @@ Gem::Specification.new do |spec|
   spec.homepage      = "https://github.com/metanorma/metanorma-gb"
   spec.license       = "BSD-2-Clause"
 
-  spec_outputs = %w[test.doc test.pdf test.pdf.err test.pdf.fo.xml
-                    test.presentation.xml test_compliant.html]
   spec.files         = `git ls-files -z`.split("\x0").reject do |f|
-    spec_outputs.include?(f) ||
-      f.match?(%r{^(test|spec|features|reference-docs)/})
+    f.match(%r{^(test|spec|features|reference-docs)/})
   end
   spec.bindir        = "exe"
   spec.executables   = spec.files.grep(%r{^exe/}) { |f| File.basename(f) }

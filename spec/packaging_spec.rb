@@ -1,18 +1,13 @@
 require "bundler"
+require "open3"
 
 RSpec.describe "Gem packaging and dependencies", type: :feature do
-  def specification_for(files)
-    gemspec = File.expand_path("../metanorma-gb.gemspec", __dir__)
-    context = Object.new
-    context.define_singleton_method(:`) { |_command| files.join("\0") }
-    context.instance_eval(File.read(gemspec), gemspec, 1)
-  end
-
-  it "excludes generated root spec output from the gem package" do
+  it "ignores generated root spec output without tracking it" do
     artifacts = %w[test.doc test.pdf test.pdf.err test.pdf.fo.xml
                    test.presentation.xml test_compliant.html]
-    library = "lib/metanorma-gb.rb"
-    expect(specification_for(artifacts + [library]).files).to eq([library])
+    ignored, status = Open3.capture2("git", "check-ignore", "--", *artifacts)
+    expect([status.exitstatus, ignored.lines.map(&:chomp).sort])
+      .to eq([0, artifacts.sort])
   end
 
   def bundle_requirements
