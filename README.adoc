@@ -1,0 +1,18 @@
+= SET 2025 binaries — the GB standard drafting template tool
+
+Reference binaries of SET 2025 (Standard Editor for WORD & WPS,
+V2.3.22.25), the current SAC template tool for Chinese standards. They
+are kept on this branch so the repository history stays light; the
+extracted reference set (templates, style catalogue, skeletons, configs)
+lives under `reference-docs/gb-set2025/` on main.
+
+* `SET2025/SET2025_WORD-WPS_V2.3.22.25_installer.zip` — the vendor's
+  installer (Windows; installs the Word/WPS add-in and the templates).
+* `SET2025/SET2025_V2.3.22.25_extracted.zip` — the complete contents of
+  the installer: the VSTO add-in (`StandardEditor.vsto`, `StandardEditor.dll`
+  and its manifest, the `Microsoft.Office.Tools.*` shims),
+  `KingsoftOfficePIA.exe` (the WPS interop), the tool's `config/*.config`,
+  the six Word templates under `templates/`, the paragraph skeletons under
+  `structure/`, and the extracted style catalogue `styles.txt`.
+
+Tracked by metanorma-gb#212 and #213.
