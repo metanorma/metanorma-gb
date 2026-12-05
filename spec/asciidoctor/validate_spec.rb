@@ -140,18 +140,32 @@ it "GB references is not a Non-ISO reference in Normative References" do
   expect(err_html).not_to include "non-ISO/IEC reference is allowed as normative"
 end
 
-it "warns about improper social standard prefix" do
+it "warns about an unrecognised scope" do
     FileUtils.rm_f "test.err.html"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
   :docfile: test.adoc
   :nodoc:
-  :scope: social-group
+  :scope: regional
+  :prefix: XX
+
+  INPUT
+  expect(err_html).to include "regional is not a recognised scope"
+end
+
+it "warns about improper group standard prefix" do
+    FileUtils.rm_f "test.err.html"
+  Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
+  = Document title
+  Author
+  :docfile: test.adoc
+  :nodoc:
+  :scope: group
   :prefix: ABCDEFG
 
   INPUT
-  expect(err_html).to include "is improperly formatted for social standards"
+  expect(err_html).to include "is improperly formatted for group standards"
 end
 
 it "warns about improper enterprise standard prefix" do

@@ -97,11 +97,15 @@ module Metanorma
       end
 
       def get_scope(node)
-        node.attr("scope") and return node.attr("scope")
+        if (scope = node.attr("scope"))
+          return scope
+        end
+
         scope = if %r{^[TQ]/}.match node.attr("prefix")
                   m = node.attr("prefix").split(%{/})
-                  mandate = m[0] == "T" ? "social-group" :
-                    m[0] == "Q" ? "enterprise" : nil
+                  if m[0] == "T" then Scopes::GROUP
+                  else m[0] == "Q" ? Scopes::ENTERPRISE : nil
+                  end
                 end
         return scope unless scope.nil?
         @log.add(:GB_1, nil)

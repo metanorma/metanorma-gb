@@ -207,7 +207,7 @@ RSpec.describe IsoDoc::Gb::HtmlConvert do
     OUTPUT
   end
 
-  it "processes logo for social" do
+  it "processes logo for group" do
     FileUtils.rm_f "test.doc"
     FileUtils.rm_f "test.html"
     IsoDoc::Gb::HtmlConvert.new({htmlstylesheet: "lib/isodoc/gb/html/htmlstyle.scss", htmlcoverpage: "lib/isodoc/gb/html/html_gb_titlepage.html"}).
@@ -218,7 +218,7 @@ RSpec.describe IsoDoc::Gb::HtmlConvert do
       <script>Hans</script>
       <ext>
         <gbtype>
-    <gbscope>social-group</gbscope>
+    <gbscope>group</gbscope>
   </gbtype>
   </ext>
       </bibdata>

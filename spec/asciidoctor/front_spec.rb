@@ -129,7 +129,7 @@ RSpec.describe Metanorma::Gb do
 </organization></owner></copyright><relation type="adoptedFrom"><description>nonequivalent</description><bibitem>
 <title> Televisual Frequencies</title>
 <docidentifier>ISO 1012</docidentifier></bibitem>
-</relation><ext><doctype>recommendation</doctype><structuredidentifier><project-number>T/AAA 123</project-number></structuredidentifier><stagename>International standard</stagename><gbtype><gbscope>social-group</gbscope><gbprefix>AAA</gbprefix><gbmandate>recommendation</gbmandate><gbtopic>basic</gbtopic></gbtype></ext></bibdata><metanorma-extension><semantic-metadata><stage-published>false</stage-published></semantic-metadata>
+</relation><ext><doctype>recommendation</doctype><structuredidentifier><project-number>T/AAA 123</project-number></structuredidentifier><stagename>International standard</stagename><gbtype><gbscope>group</gbscope><gbprefix>AAA</gbprefix><gbmandate>recommendation</gbmandate><gbtopic>basic</gbtopic></gbtype></ext></bibdata><metanorma-extension><semantic-metadata><stage-published>false</stage-published></semantic-metadata>
 <presentation-metadata><document-scheme>2024</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels></presentation-metadata></metanorma-extension>
 <boilerplate>
   
