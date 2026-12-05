@@ -1,7 +1,7 @@
 require "spec_helper"
 
 
-RSpec.describe Asciidoctor::Gb do
+RSpec.describe "GB section input conversion", type: :feature do
   it "processes sections" do
     expect(strip_guid(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true))).to be_xml_equivalent_to <<~"OUTPUT"
 

@@ -22,28 +22,16 @@ Gem::Specification.new do |spec|
   spec.license       = "BSD-2-Clause"
 
   spec.files         = `git ls-files -z`.split("\x0").reject do |f|
-    f.match(%r{^(test|spec|features)/})
+    f.match(%r{^(test|spec|features|reference-docs)/})
   end
   spec.bindir        = "exe"
   spec.executables   = spec.files.grep(%r{^exe/}) { |f| File.basename(f) }
   spec.require_paths = ["lib"]
   spec.required_ruby_version = Gem::Requirement.new(">= 3.3.0")
 
-  spec.add_dependency "metanorma-iso", ">= 3.4.2" # audit chain
-  spec.add_dependency "isodoc", "~> 3.7"
-  spec.add_dependency "rhoella", "~> 0.1"
-  spec.add_dependency "rhoella-cldr", "~> 0.1"
   spec.add_dependency "gb-agencies", "~> 0.0.4"
   spec.add_dependency "htmlentities", "~> 4.3.4"
-
-  spec.add_development_dependency "sassc", "2.4.0"
-  spec.add_development_dependency "canon", "~> 0.3"
-  spec.add_development_dependency "guard", "~> 2.14"
-  spec.add_development_dependency "guard-rspec", "~> 4.7"
-  spec.add_development_dependency "rake", ">= 13"
-  spec.add_development_dependency "rspec", "~> 3.6"
-  spec.add_development_dependency "rubocop", "~> 1.50"
-  spec.add_development_dependency "simplecov", "~> 0.15"
-  spec.add_development_dependency "timecop", "~> 0.9"
-  spec.add_development_dependency "metanorma"
+  spec.add_dependency "isodoc", "~> 3.7.42"
+  spec.add_dependency "metanorma-iso", "~> 3.5.50"
+  spec.add_dependency "rhoella", "~> 0.3.0"
 end
