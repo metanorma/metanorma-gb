@@ -78,22 +78,6 @@ module IsoDoc
         "95": "(Withdrawal)",
       }.freeze
 
-      STAGE_NAMES_CN = {
-        "20": "工作组讨论稿",
-        "30": "征求意见稿",
-        "40": "送审稿",
-        "50": "报批稿",
-        "60": "标准",
-      }.freeze
-
-      STAGE_NAMES_EN = {
-        "20": "Working group discussion draft",
-        "30": "Draft for comments",
-        "40": "Draft for review",
-        "50": "Draft for approval",
-        "60": "Standard",
-      }.freeze
-
       STATUS_CSS = {
         "00": "working-draft",
         "10": "working-draft",
@@ -143,9 +127,9 @@ module IsoDoc
       # the cover states it in parentheses and the stage band names it;
       # 标准/Standard once published; the stage abbreviation otherwise.
       def stage_name(docstatus)
-        key = docstatus.text.to_sym
-        names = @lang == "zh" ? STAGE_NAMES_CN : STAGE_NAMES_EN
-        names[key] || (@lang == "zh" && STAGE_ABBRS_CN[key]) ||
+        key = docstatus.text
+        @i18n.get["stage_names"]&.[](key) ||
+          (@lang == "zh" && STAGE_ABBRS_CN[key.to_sym]) ||
           docstatus["abbreviation"]
       end
 
