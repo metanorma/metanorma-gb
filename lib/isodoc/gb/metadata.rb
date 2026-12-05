@@ -113,8 +113,29 @@ module IsoDoc
                                             isoxml&.at(ns("//bibdata/ext/doctype"))&.text))
           set(:status, STATUS_CSS[docstatus.text.to_sym])
           unpublished(docstatus.text) and
-            set(:stageabbr, docstatus["abbreviation"])
+            set(:stageabbr, draft_category(docstatus))
+          @lang == "zh" and set(:stagelabel, stage_band_label(docstatus))
         end
+      end
+
+      def doctype(isoxml, out)
+        super
+        @lang == "zh" and set(:doctypelabel, get[:doctype_display])
+      end
+
+      # The stage band names the stage in Chinese for Chinese documents;
+      # English documents keep the CSS stage name.
+      def stage_band_label(docstatus)
+        return unless @lang == "zh"
+
+        STAGE_ABBRS_CN[docstatus.text.to_sym]&.sub("标准草案", "")
+      end
+
+      # The 文稿类别 the cover states in parentheses: the Chinese stage
+      # name without its 标准草案 prefix (征求意见稿, 送审稿 …); the
+      # abbreviation (CD, DIS …) otherwise.
+      def draft_category(docstatus)
+        stage_band_label(docstatus) || docstatus["abbreviation"]
       end
 
       def unpublished(status)

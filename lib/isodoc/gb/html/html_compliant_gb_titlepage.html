@@ -1,9 +1,9 @@
 <div class="document-stage-band" id="{{ status | downcase }}-band">
-<p class="document-stage">{{ status }}</p> 
+<p class="document-stage">{{ stagelabel | default: status }}</p> 
     </div>
 
     <div class="document-type-band" id="{{ doctype | downcase}}-band">
-      <p class="document-type">{{ doctype }}</p>
+      <p class="document-type">{{ doctypelabel | default: doctype }}</p>
     </div>
 
 <div id='toggle'> <span>•</span> </div>
@@ -14,8 +14,8 @@
 
 
   <div class="coverpage-category">
-    <span class="category-1">{{ libraryid_ccs }}</span>
-    <span class="category-2">ICS {{ libraryid_ics }} </span>
+    <span class="category-1">ICS {{ libraryid_ics }} </span>
+    <span class="category-2">{{ libraryid_ccs }}</span>
   </div>
 
   <div class="coverpage-logo">
@@ -33,10 +33,6 @@
   <div class="coverpage-doc-identity-first">
     <div class="coverpage_docnumber">
       <span class="docnumber">{{ docidentifier }}</span>
-      {{ draftinfo }}
-    {%- if isostandard and gbequivalence == "IDT" -%}
-       /<span class="docnumber">{{ isostandard }}</span>
-    {%- endif -%}
     </div>
 
     <div class="coverpage-doc-relations">

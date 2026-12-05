@@ -549,24 +549,6 @@ RSpec.describe Metanorma::Gb do
           <terms id='_' obligation='normative'>
             <title id='_'>Terms and definitions</title>
             <p id='_'>For the purposes of this document, the following terms and definitions apply.</p>
-            <p id='_'>
-              ISO and IEC maintain terminology databases for use in standardization at
-              the following addresses:
-            </p>
-            <ul id='_'>
-              <li>
-                <p id='_'>
-                  ISO Online browsing platform: available at 
-                  <link target='https://www.iso.org/obp'/>
-                </p>
-              </li>
-              <li>
-                <p id='_'>
-                  IEC Electropedia: available at 
-                  <link target='https://www.electropedia.org'/>
-                </p>
-              </li>
-            </ul>
             <p id='_'>I am boilerplate</p>
             <ul id='_'>
               <li>
@@ -1423,7 +1405,7 @@ RSpec.describe Metanorma::Gb do
         <bibliography>
           <references id='_' normative='true' obligation='informative'>
             <title id='_'>规范性引用文件</title>
-            <p id='_'>下列文件对于本文件的应用是必不可少的。凡是注日期的引用文件，仅注日期的版本适用于本文件。凡是不注日期的引用文件，其最新版本（包括所有的修改单）适用于本文件。</p>
+            <p id='_'>下列文件中的内容通过文中的规范性引用而构成本文件必不可少的条款。其中，注日期的引用文件，仅该日期对应的版本适用于本文件；不注日期的引用文件，其最新版本（包括所有的修改单）适用于本文件。</p>
             <bibitem id='_' type='standard' schema-version='v1.5.6' anchor='iso123'>
               <fetched>#{Date.today}</fetched>
               <title format='text/plain' language='zh' script='Hans'>棉短绒</title>

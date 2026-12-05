@@ -56,7 +56,7 @@ RSpec.describe Metanorma::Gb do
 <title language="zh" format="plain" type="title-main">Title 5</title>
 
 <title language="zh" format="plain" type="title-part">Title 6</title>
-<docidentifier type="gb">GB 123-1999</docidentifier><docnumber>123</docnumber><date type="published"><on>2018-01-01</on></date><contributor><role type="author"/><person>
+<docidentifier type="gb">GB 123—1999</docidentifier><docnumber>123</docnumber><date type="published"><on>2018-01-01</on></date><contributor><role type="author"/><person>
 <name><surname>Fred Bloggs</surname></name>
 </person></contributor><contributor><role type="technical-committee"/><organization><name>Technical</name></organization></contributor><contributor><role type="author"/><person>
 <name><surname>Joe Schmoe</surname></name>
