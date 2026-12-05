@@ -3,7 +3,7 @@ require "spec_helper"
 require "fileutils"
 require "relaton/gb"
 
-RSpec.describe Asciidoctor::Gb do
+RSpec.describe Metanorma::Gb do
   it "has a version number" do
     expect(Metanorma::Gb::VERSION).not_to be nil
   end
@@ -109,7 +109,7 @@ RSpec.describe Asciidoctor::Gb do
     FileUtils.rm_f "test.html"
     FileUtils.rm_f "test.doc"
     FileUtils.rm_f "test.pdf"
-    css_before = File.read("htmlstyle.css")
+    css_before = File.read("lib/isodoc/gb/html/htmlstyle.css")
     expect(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)).to be_xml_equivalent_to(<<~"OUTPUT").with_profile(:spec_friendly)
 
       = Document title
@@ -213,7 +213,7 @@ RSpec.describe Asciidoctor::Gb do
     expect(File.exist?("test.html")).to be true
     expect(File.exist?("test.doc")).to be true
     expect(File.exist?("test.pdf")).to be true
-    expect(File.read("htmlstyle.css")).to eq css_before
+    expect(File.read("lib/isodoc/gb/html/htmlstyle.css")).to eq css_before
   end
 
   it "uses Roman fonts" do
@@ -851,13 +851,11 @@ RSpec.describe Asciidoctor::Gb do
            sub
           <sub>script</sub>
           <stem block='false' type='MathML'>
-            <math xmlns='http://www.w3.org/1998/Math/MathML'>
-              <mstyle displaystyle='false'>
-                <msub>
-                  <mi>a</mi>
-                  <mn>90</mn>
-                </msub>
-              </mstyle>
+            <math xmlns='http://www.w3.org/1998/Math/MathML' displaystyle='false'>
+              <msub>
+                <mi>a</mi>
+                <mn>90</mn>
+              </msub>
             </math>
             <asciimath>a_90</asciimath>
           </stem>

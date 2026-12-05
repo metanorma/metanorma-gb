@@ -5,3 +5,4 @@ coverage/
 gb-issuer-default.gif
 test.html
 test.xml
+/pkg/

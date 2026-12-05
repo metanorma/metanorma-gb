@@ -1,7 +1,7 @@
 require "spec_helper"
 
 
-RSpec.describe Asciidoctor::Gb do
+RSpec.describe Metanorma::Gb do
   it "processes metadata" do
     expect(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)).to be_xml_equivalent_to <<~"OUTPUT"
 
