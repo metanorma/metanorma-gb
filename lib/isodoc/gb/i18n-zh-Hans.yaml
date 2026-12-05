@@ -58,9 +58,16 @@ stage_dict:
   "90": 复审
   "95": 废止
 term_def_boilerplate: ""
-stage_names:
-  "20": 工作组讨论稿
-  "30": 征求意见稿
-  "40": 送审稿
-  "50": 报批稿
-  "60": 标准
+stage_categories:
+  "20": working-group-discussion
+  "30": draft-for-comments
+  "40": draft-for-review
+  "50": draft-for-approval
+  "60": standard
+draft_categories:
+  working-group-discussion: 工作组讨论稿
+  draft-for-comments: 征求意见稿
+  review-discussion: 送审讨论稿
+  draft-for-review: 送审稿
+  draft-for-approval: 报批稿
+  standard: 标准

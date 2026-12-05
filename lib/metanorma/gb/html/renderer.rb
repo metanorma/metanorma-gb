@@ -249,8 +249,15 @@ module Metanorma
         end
 
         # The 文稿类别 of the draft stage
+        # The 文稿类别: the one the document names, else the one its
+        # stage implies
         def cover_draft_category(bibdata, labels)
-          labels["stage_names"]&.[](cover_stage_code(bibdata))
+          named = cover_date_text(
+            safe_attr(cover_ext(bibdata), :draft_category),
+          )
+          key = named unless named.to_s.empty?
+          key ||= labels["stage_categories"]&.[](cover_stage_code(bibdata))
+          labels["draft_categories"]&.[](key)
         end
 
         # The numeric stage decides the category ("30" → 征求意见稿)

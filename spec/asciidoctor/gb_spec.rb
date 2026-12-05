@@ -346,6 +346,23 @@ RSpec.describe Metanorma::Gb do
     expect(html).to match(%r{<div class="coverpage-security"><span>密级：内部</span></div>})
   end
 
+  it "states the draft category the document names" do
+    xml = Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
+      = Document title
+      Author
+      :docfile: test.adoc
+      :no-pdf:
+      :language: zh
+      :script: Hans
+      :docstage: 40
+      :draft-category: 送审讨论稿
+
+    INPUT
+    expect(xml).to include("<draftcategory>review-discussion</draftcategory>")
+    html = File.read("test.html", encoding: "utf-8")
+    expect(html).to match(%r{<span class="stage-if-draft">（送审讨论稿）</span>})
+  end
+
   it "does contributor cleanup" do
     FileUtils.rm_f "test.doc"
     expect(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)).to be_xml_equivalent_to(<<~"OUTPUT").with_profile(:spec_friendly)

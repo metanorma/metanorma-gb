@@ -115,6 +115,15 @@ type="presentation" flavor="gb">
     expect(cover.at(".gb-cover-security")).to be_nil
   end
 
+  it "names the draft category the document states over its stage" do
+    stated = zh_draft.sub("<stage>30</stage>", "<stage>40</stage>")
+                    .sub("<plannumber>20190001</plannumber>",
+                         "<plannumber>20190001</plannumber>" \
+                         "<draftcategory>review-discussion</draftcategory>")
+    cover, = cover(stated)
+    expect(text_of(cover.at(".gb-cover-draft"))).to eq("（送审讨论稿）")
+  end
+
   it "falls back to the issuing bodies of the standard's scope" do
     cover, = cover(zh_draft.sub(%r{<contributor>.*?</contributor>}m, ""))
     expect(text_of(cover.at(".gb-cover-issuer"))).to include("国家标准化管理委员会")
