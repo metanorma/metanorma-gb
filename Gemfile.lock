@@ -1,38 +1,11 @@
-GIT
-  remote: https://github.com/metanorma/metanorma-iso
-  revision: eae7af708a02abd578a54f32462d0620bf599af1
-  branch: feat/theme-logo-records
-  specs:
-    metanorma-iso (3.5.37)
-      base64
-      isodoc (~> 3.7, >= 3.7.21)
-      metanorma-document (~> 0.5.17)
-      metanorma-standoc (>= 3.4.2)
-      mnconvert (~> 1.14)
-      pubid (~> 2.0.3)
-      sts (~> 0.6.15)
-      tokenizer (~> 0.3.0)
-      unitsdb (~> 2.2.14)
-      uniword (~> 1.7.6)
-
-GIT
-  remote: https://github.com/metanorma/metanorma-mirror
-  revision: 2721e586cec3a27bbc6ca3dcccaad24abec78dea
-  branch: main
-  specs:
-    metanorma-mirror (1.0.0)
-      lutaml-model (~> 0.8)
-
 PATH
   remote: .
   specs:
     metanorma-gb (1.5.16)
       gb-agencies (~> 0.0.4)
       htmlentities (~> 4.3.4)
-      isodoc (~> 3.7)
-      metanorma-iso (>= 3.4.2)
-      rhoella (~> 0.1)
-      rhoella-cldr (~> 0.1)
+      metanorma-iso (~> 3.5.50)
+      rhoella (~> 0.3.0)
 
 GEM
   remote: https://rubygems.org/
@@ -700,6 +673,19 @@ GEM
       pubid (~> 2.0.3)
       relaton (~> 3.1.1)
       sts (~> 0.6.15)
+    metanorma-iso (3.5.50)
+      base64
+      isodoc (~> 3.7, >= 3.7.21)
+      metanorma-document (~> 0.5.21)
+      metanorma-standoc (~> 3.5.42)
+      mnconvert (~> 1.14)
+      pubid (~> 2.0.3)
+      sts (~> 0.6.15)
+      tokenizer (~> 0.3.0)
+      unitsdb (~> 2.2.14)
+      uniword (~> 1.7.6)
+    metanorma-mirror (1.0.0)
+      lutaml-model (~> 0.8)
     metanorma-plugin-glossarist (0.5.13)
       asciidoctor
       glossarist (~> 2.14)
@@ -1011,6 +997,16 @@ GEM
       parser (>= 3.3.7.2)
       prism (>= 1.7)
       racc
+    rubocop-performance (1.27.0)
+      lint_roller (~> 1.1)
+      rubocop (>= 1.89.0, < 2.0)
+      rubocop-ast (>= 1.47.1, < 2.0)
+    rubocop-rake (0.7.1)
+      lint_roller (~> 1.1)
+      rubocop (>= 1.72.1)
+    rubocop-rspec (3.11.0)
+      lint_roller (~> 1.1)
+      rubocop (~> 1.92)
     ruby-graphviz (1.2.5)
       rexml
     ruby-progressbar (1.13.0)
@@ -1033,8 +1029,6 @@ GEM
       google-protobuf (~> 4.31)
     sass-embedded (1.108.2-x86_64-linux-musl)
       google-protobuf (~> 4.31)
-    sassc (2.4.0)
-      ffi (~> 1.9)
     sassc-embedded (1.80.10)
       sass-embedded (~> 1.80)
     sawyer (0.9.3)
@@ -1218,30 +1212,21 @@ PLATFORMS
   x86_64-linux-musl
 
 DEPENDENCIES
-  canon (~> 0.3)
-  guard (~> 2.14)
-  guard-rspec (~> 4.7)
-  isodoc (~> 3.7.9)
-  kaleidl (~> 0.1)
-  leptris (~> 1.9.384)
-  lutaml-model (~> 0.8)
+  canon
+  guard
+  guard-rspec
+  kaleidl
   metanorma
-  metanorma-core (~> 0.2.7)
-  metanorma-document (~> 0.5.15)
   metanorma-gb!
-  metanorma-iso!
-  metanorma-mirror!
-  metanorma-standoc (~> 3.5.42)
-  moxml (~> 0.5)
-  pubid (~> 2.0)
-  rake (>= 13)
-  relaton (~> 3.1.8)
-  rspec (~> 3.6)
-  rubocop (~> 1.50)
-  sassc (= 2.4.0)
-  sassc-embedded (~> 1.80)
-  simplecov (~> 0.15)
-  timecop (~> 0.9)
+  rake
+  rspec
+  rubocop
+  rubocop-performance
+  rubocop-rake
+  rubocop-rspec
+  sassc-embedded (~> 1)
+  simplecov
+  timecop
 
 CHECKSUMS
   activesupport (8.1.4.1) sha256=16ac4f341ca65c85a1fcdb8ac73f68891aae9e3c4a6f9c3a27daed8b00017ed7
@@ -1401,8 +1386,8 @@ CHECKSUMS
   metanorma-core (0.2.15) sha256=341992c5fdb6892807d342d50fea3a2edb3120c99b04083eab25bad9a0bbe4c9
   metanorma-document (0.5.29) sha256=61a3510a8617111ce199028044e3558b340bc4727f96c444c6cc31577a1dbf9f
   metanorma-gb (1.5.16)
-  metanorma-iso (3.5.37)
-  metanorma-mirror (1.0.0)
+  metanorma-iso (3.5.50) sha256=396a46d322174c91103aafc0551a19b2373a905e8fd36e864c51c2c03fb5a0c7
+  metanorma-mirror (1.0.0) sha256=46bcfd1ea62b5225b031e4f8262ce4917107f65c5939ba45afaccaaf796c24d0
   metanorma-plugin-glossarist (0.5.13) sha256=a2576add8406f2572a89e872022ee9fee903c57833badcce709bdbc1be4c60a4
   metanorma-plugin-lutaml (0.7.99) sha256=d77af33d532fa7ebf496371ec55d286af24e1af93454053d77c621e2fd232495
   metanorma-plugin-plantuml (1.0.17) sha256=932a2d96efd9b993c8d87de3d7d49d017e3f79056962a4d54d88abd5373c38a6
@@ -1503,6 +1488,9 @@ CHECKSUMS
   rspec-support (3.13.8) sha256=e4160030309b7e3e9d9863dfe720a35dfcc577162f5402cd68fc8c5258a0ffd6
   rubocop (1.93.0) sha256=cb675628d17fe21dfab42f84848040ca2785c22ee4df41c888bfc404f3e74684
   rubocop-ast (1.54.0) sha256=11f7cadec54e593e905b1bb78f2b28bdd4b8e13b34cb82fe49c876e3dd5008c1
+  rubocop-performance (1.27.0) sha256=eeeb1374d062a368ee1c787b70eb0b0cc4b184cb1f8565f424760946146d61ce
+  rubocop-rake (0.7.1) sha256=3797f2b6810c3e9df7376c26d5f44f3475eda59eb1adc38e6f62ecf027cbae4d
+  rubocop-rspec (3.11.0) sha256=3be37ecf0330634f4e53e0491ed71424daf004e33120bb6c7c5e17d67267c091
   ruby-graphviz (1.2.5) sha256=1c2bb44e3f6da9e2b829f5e7fd8d75a521485fb6b4d1fc66ff0f93f906121504
   ruby-progressbar (1.13.0) sha256=80fc9c47a9b640d6834e0dc7b3c94c9df37f08cb072b7761e4a71e22cff29b33
   rubyntlm (0.6.8) sha256=054aa45ffcae40db4020d3e41da41f40427aa8733181a2b87751f04ba53ca0d5
@@ -1515,7 +1503,6 @@ CHECKSUMS
   sass-embedded (1.108.2-x86_64-darwin) sha256=e1e97527a9392d8368a9e3fbe34822ae0353432eed874d7634a036386364589d
   sass-embedded (1.108.2-x86_64-linux-gnu) sha256=797f7128c5cb11e527e390c2a8dbbdee09832e43b754f2c2ce7f691e27fec75d
   sass-embedded (1.108.2-x86_64-linux-musl) sha256=a0e16d18bd90a63139fe5644a915abb6073a12660e4648754c5a5240dc65444e
-  sassc (2.4.0) sha256=4c60a2b0a3b36685c83b80d5789401c2f678c1652e3288315a1551d811d9f83e
   sassc-embedded (1.80.10) sha256=6baf835e2208d5905d8cff7d0322af45ee3a5933d4d93d22e2875ade967d8a57
   sawyer (0.9.3) sha256=0d0f19298408047037638639fe62f4794483fb04320269169bd41af2bdcf5e41
   scanf (1.0.0) sha256=533db7f7e5acafea1a145d6c5329cef667a58fbcb7d64379a808ff1199ee1b00

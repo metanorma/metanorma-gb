@@ -3,7 +3,7 @@ require "spec_helper"
 require "fileutils"
 require "relaton/gb"
 
-RSpec.describe Metanorma::Gb do
+RSpec.describe "GB AsciiDoc conversion", type: :feature do
   it "has a version number" do
     expect(Metanorma::Gb::VERSION).not_to be nil
   end

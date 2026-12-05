@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" version="1.5.16" schema-version="v2.3.0" flavor="gb">
+<bibdata type="standard">
+
+
+
+<contributor><role type="author"/><person>
+<name><surname>Author</surname></name>
+</person></contributor><contributor><role type="author"/><organization>
+<name>GB</name>
+</organization></contributor><contributor><role type="publisher"/><organization>
+<name>GB</name>
+</organization></contributor><contributor><role type="authority"/><organization>
+<name>GB</name>
+</organization></contributor><contributor><role type="proposer"/><organization>
+<name>GB</name>
+</organization></contributor><contributor><role type="issuer"/><organization>
+<name>中华人民共和国国家质量监督检验检疫总局 中国国家标准化管理委员会</name>
+</organization></contributor><language current="true">zh</language><script current="true">Hans</script><status><stage>published</stage></status><copyright><from>2026</from><owner><organization>
+<name>中华人民共和国国家质量监督检验检疫总局 中国国家标准化管理委员会</name>
+</organization></owner></copyright><ext><doctype>standard</doctype><structuredidentifier><project-number/></structuredidentifier><stagename>国家标准</stagename><gbtype><gbscope>national</gbscope><gbprefix>GB</gbprefix><gbmandate>mandatory</gbmandate><gbtopic>basic</gbtopic></gbtype></ext></bibdata><localized-strings><localized-string key="term_def_boilerplate" language="zh">ISO和IEC用于标准化的术语数据库地址如下：
+
+* ISO在线浏览平台: 位于{blank}https://www.iso.org/obp[]
+* IEC Electropedia: 位于{blank}https://www.electropedia.org[]
+</localized-string><localized-string key="scope" language="zh">范围</localized-string><localized-string key="symbolsabbrev" language="zh">符号、代号和缩略语</localized-string><localized-string key="abbrev" language="zh">代号和缩略语</localized-string><localized-string key="symbols" language="zh">符号</localized-string><localized-string key="table_of_contents" language="zh">目次</localized-string><localized-string key="introduction" language="zh">引言</localized-string><localized-string key="foreword" language="zh">前言</localized-string><localized-string key="abstract" language="zh">摘要</localized-string><localized-string key="acknowledgements" language="zh">致謝</localized-string><localized-string key="executivesummary" language="zh">执行摘要</localized-string><localized-string key="termsdef" language="zh">术语和定义</localized-string><localized-string key="termsdefsymbolsabbrev" language="zh">术语、定义、符号、代号和缩略语</localized-string><localized-string key="termsdefsymbols" language="zh">术语、定义、符号和代号</localized-string><localized-string key="termsdefabbrev" language="zh">术语、定义、符号和缩略语</localized-string><localized-string key="normref" language="zh">规范性引用文件</localized-string><localized-string key="bibliography" language="zh">参考文献</localized-string><localized-string key="index" language="zh">索引</localized-string><localized-string key="see" language="zh">见</localized-string><localized-string key="see_also" language="zh">另见</localized-string><localized-string key="preface" language="zh">序言</localized-string><localized-string key="section" language="zh">条</localized-string><localized-string key="clause" language="zh">条</localized-string><localized-string key="annex" language="zh">附件</localized-string><localized-string key="appendix" language="zh">附录</localized-string><localized-string key="continued" language="zh">继续</localized-string><localized-string key="no_terms_boilerplate" language="zh">本文件不提供术语和定义。
+</localized-string><localized-string key="internal_terms_boilerplate" language="zh">下列术语和定义适用于本文件。
+</localized-string><localized-string key="norm_with_refs_pref" language="zh">下列文件对于本文件的应用是必不可少的。 凡是注日期的引用文件，仅注日期的版本适用于本文件。 凡是不注日期的引用文件，其最新版本（包括所有的修改单）适用于本文件。</localized-string><localized-string key="norm_empty_pref" language="zh">本文件并没有规范性引用文件。</localized-string><localized-string key="external_terms_boilerplate" language="zh">% 界定的术语和定义适用于本文件。
+</localized-string><localized-string key="internal_external_terms_boilerplate" language="zh">% 界定的以及下列术语和定义适用于本文件。
+</localized-string><localized-string key="no_information_available" language="zh">[无资料]</localized-string><localized-string key="term_defined_in" language="zh">（%）</localized-string><localized-string key="binary_and" language="zh">%1<conn>和</conn>%2</localized-string><localized-string key="multiple_and" language="zh">%1<enum-comma>、</enum-comma><conn>和</conn>%2</localized-string><localized-string key="binary_or" language="zh">%1<conn>或</conn>%2</localized-string><localized-string key="multiple_or" language="zh">%1<enum-comma>、</enum-comma><conn>或</conn>%2</localized-string><localized-string key="chain_and" language="zh">%1<conn>和</conn>%2</localized-string><localized-string key="chain_or" language="zh">%1<conn>或</conn>%2</localized-string><localized-string key="chain_from" language="zh">%1<conn>从</conn>%2</localized-string><localized-string key="chain_to" language="zh">%1<conn>到</conn>%2</localized-string><localized-string key="nested_xref" language="zh">%1<comma>,</comma> %2</localized-string><localized-string key="list_nested_xref" language="zh">%1 %2</localized-string><localized-string key="SpelloutRules" language="zh">spellout-ordinal</localized-string><localized-string key="OrdinalRules" language="zh">digits-ordinal</localized-string><localized-string key="note" language="zh">注</localized-string><localized-string key="note_xref" language="zh">注</localized-string><localized-string key="termnote" language="zh">注%</localized-string><localized-string key="para_xref" language="zh">段</localized-string><localized-string key="figure" language="zh">图</localized-string><localized-string key="diagram" language="zh">图表</localized-string><localized-string key="formula" language="zh">公式</localized-string><localized-string key="inequality" language="zh">公式</localized-string><localized-string key="list" language="zh">列项</localized-string><localized-string key="deflist" language="zh">定义列表</localized-string><localized-string key="table" language="zh">表</localized-string><localized-string key="requirement" language="zh">要求</localized-string><localized-string key="recommendation" language="zh">建议</localized-string><localized-string key="permission" language="zh">容許</localized-string><localized-string key="box" language="zh">专栏</localized-string><localized-string key="key" language="zh">说明</localized-string><localized-string key="example" language="zh">示例</localized-string><localized-string key="example_xref" language="zh">示例</localized-string><localized-string key="where" language="zh">式中</localized-string><localized-string key="where_one" language="zh">式中</localized-string><localized-string key="wholeoftext" language="zh">全部</localized-string><localized-string key="draft_label" language="zh">稿</localized-string><localized-string key="inform_annex" language="zh">资料性附录</localized-string><localized-string key="norm_annex" language="zh">规范性附录</localized-string><localized-string key="modified" language="zh">改写</localized-string><localized-string key="adapted" language="zh">改编</localized-string><localized-string key="deprecated" language="zh">被取代</localized-string><localized-string key="source" language="zh">定义</localized-string><localized-string key="and" language="zh">和</localized-string><localized-string key="no_identifier" language="zh">（无标识符）</localized-string><localized-string key="all_parts" language="zh">所有部分</localized-string><localized-string key="edition_ordinal" language="zh">第{{ var1 | ordinal_word: '', '' }}版</localized-string><localized-string key="edition_cardinal" language="zh">第{{ var1 }}版</localized-string><localized-string key="edition" language="zh">版</localized-string><localized-string key="version" language="zh">版本</localized-string><localized-string key="toc_figures" language="zh">数字列表</localized-string><localized-string key="toc_tables" language="zh">表列表</localized-string><localized-string key="toc_recommendations" language="zh">建议清单</localized-string><localized-string key="toc_examples" language="zh">示例列表</localized-string><localized-string key="month_january" language="zh">一月</localized-string><localized-string key="month_february" language="zh">二月</localized-string><localized-string key="month_march" language="zh">三月</localized-string><localized-string key="month_april" language="zh">四月</localized-string><localized-string key="month_may" language="zh">五月</localized-string><localized-string key="month_june" language="zh">六月</localized-string><localized-string key="month_july" language="zh">七月</localized-string><localized-string key="month_august" language="zh">八月</localized-string><localized-string key="month_september" language="zh">九月</localized-string><localized-string key="month_october" language="zh">十月</localized-string><localized-string key="month_november" language="zh">十一月</localized-string><localized-string key="month_december" language="zh">十二月</localized-string><localized-string key="obligation" language="zh">义务</localized-string><localized-string key="admonition.danger" language="zh">危险</localized-string><localized-string key="admonition.warning" language="zh">警告</localized-string><localized-string key="admonition.caution" language="zh">注意</localized-string><localized-string key="admonition.important" language="zh">重要</localized-string><localized-string key="admonition.safety_precautions" language="zh">安全须知</localized-string><localized-string key="admonition.editorial" language="zh">编辑说明</localized-string><localized-string key="title_prefixes.part" language="zh">第{{ var1 }}部分</localized-string><localized-string key="title_prefixes.amendment" language="zh">修正案{{ var1 }}</localized-string><localized-string key="title_prefixes.corrigendum" language="zh">技术勘误{{ var1 }}</localized-string><localized-string key="title_prefixes.addendum" language="zh">增编{{ var1 }}</localized-string><localized-string key="title_prefixes.supplement" language="zh">补充件{{ var1 }}</localized-string><localized-string key="title_prefixes.annex" language="zh">附件{{ var1 }}</localized-string><localized-string key="title_prefixes.appendix" language="zh">附录{{ var1 }}</localized-string><localized-string key="locality.section" language="zh">条</localized-string><localized-string key="locality.clause" language="zh">条</localized-string><localized-string key="locality.part" language="zh">部分</localized-string><localized-string key="locality.paragraph" language="zh">段</localized-string><localized-string key="locality.chapter" language="zh">章</localized-string><localized-string key="locality.page" language="zh">页</localized-string><localized-string key="locality.table" language="zh">表</localized-string><localized-string key="locality.annex" language="zh">附录</localized-string><localized-string key="locality.figure" language="zh">图</localized-string><localized-string key="locality.example" language="zh">示例</localized-string><localized-string key="locality.note" language="zh">注</localized-string><localized-string key="locality.appendix" language="zh">附录</localized-string><localized-string key="grammar_abbrevs.masculine" language="zh">男性性别</localized-string><localized-string key="grammar_abbrevs.feminine" language="zh">阴性</localized-string><localized-string key="grammar_abbrevs.neuter" language="zh">中性的</localized-string><localized-string key="grammar_abbrevs.common" language="zh">通性</localized-string><localized-string key="grammar_abbrevs.singular" language="zh">单数</localized-string><localized-string key="grammar_abbrevs.dual" language="zh">双</localized-string><localized-string key="grammar_abbrevs.plural" language="zh">复数</localized-string><localized-string key="grammar_abbrevs.isPreposition" language="zh">介词</localized-string><localized-string key="grammar_abbrevs.isParticiple" language="zh">分词</localized-string><localized-string key="grammar_abbrevs.isAdjective" language="zh">形容词</localized-string><localized-string key="grammar_abbrevs.isAdverb" language="zh">副词</localized-string><localized-string key="grammar_abbrevs.isNoun" language="zh">名词</localized-string><localized-string key="grammar_abbrevs.isVerb" language="zh">动词</localized-string><localized-string key="relatedterms.deprecates" language="zh">旧词</localized-string><localized-string key="relatedterms.supersedes" language="zh">取替</localized-string><localized-string key="relatedterms.narrower" language="zh">狭义</localized-string><localized-string key="relatedterms.broader" language="zh">广义</localized-string><localized-string key="relatedterms.equivalent" language="zh">同义</localized-string><localized-string key="relatedterms.compare" language="zh">比较</localized-string><localized-string key="relatedterms.contrast" language="zh">对比</localized-string><localized-string key="relatedterms.see" language="zh">见</localized-string><localized-string key="relatedterms.seealso" language="zh">参见</localized-string><localized-string key="punct.colon" language="zh">：</localized-string><localized-string key="punct.comma" language="zh">，</localized-string><localized-string key="punct.enum-comma" language="zh">、</localized-string><localized-string key="punct.semicolon" language="zh">；</localized-string><localized-string key="punct.period" language="zh">。</localized-string><localized-string key="punct.close-paren" language="zh">）</localized-string><localized-string key="punct.open-paren" language="zh">（</localized-string><localized-string key="punct.close-bracket" language="zh">］</localized-string><localized-string key="punct.open-bracket" language="zh">［</localized-string><localized-string key="punct.question-mark" language="zh">？</localized-string><localized-string key="punct.exclamation-mark" language="zh">！</localized-string><localized-string key="punct.emphasis-mark" language="zh">•</localized-string><localized-string key="punct.em-dash" language="zh">⸺</localized-string><localized-string key="punct.en-dash" language="zh">–</localized-string><localized-string key="punct.number-en-dash" language="zh">〜</localized-string><localized-string key="punct.open-quote" language="zh">“</localized-string><localized-string key="punct.close-quote" language="zh">”</localized-string><localized-string key="punct.open-nested-quote" language="zh">’</localized-string><localized-string key="punct.close-nested-quote" language="zh">’</localized-string><localized-string key="punct.ellipse" language="zh">⋯⋯</localized-string><localized-string key="all_rights_reserved" language="zh">版权所有</localized-string><localized-string key="reference_number" language="zh">参考编号</localized-string><localized-string key="reference_number_abbrev" language="zh">参考编号</localized-string><localized-string key="price_based_on" language="zh">价格基于%页</localized-string><localized-string key="descriptor" language="zh">描述符</localized-string><localized-string key="reference" language="zh">参考文献</localized-string><localized-string key="under_preparation" language="zh">制定中。出版时最新状态为%</localized-string><localized-string key="withdrawn" language="zh">撤回 .</localized-string><localized-string key="cancelled_and_replaced" language="zh">已取消并由%取代。</localized-string><localized-string key="date" language="zh">日期</localized-string><localized-string key="secretariat" language="zh">秘书处</localized-string><localized-string key="termsrelated" language="zh">相关术语</localized-string><localized-string key="availablefrom" language="zh">可从</localized-string><localized-string key="voting_begins_on" language="zh">投票开始于</localized-string><localized-string key="voting_terminates_on" language="zh">投票终止于</localized-string><localized-string key="corrected_version" language="zh">修正版本</localized-string><localized-string key="fast-track-procedure" language="zh">快速通道程序</localized-string><localized-string key="classification-UDC" language="zh">通用十进制图书分类法</localized-string><localized-string key="website" language="zh">网站</localized-string><localized-string key="doctype_dict.international-standard" language="zh">国际标准</localized-string><localized-string key="doctype_dict.technical-specification" language="zh">技术规格</localized-string><localized-string key="doctype_dict.technical-report" language="zh">技术报告</localized-string><localized-string key="doctype_dict.publicly-available-specification" language="zh">公开可用的规范</localized-string><localized-string key="doctype_dict.international-workshop-agreement" language="zh">国际研讨会协议</localized-string><localized-string key="doctype_dict.guide" language="zh">指南</localized-string><localized-string key="doctype_dict.amendment" language="zh">修正</localized-string><localized-string key="doctype_dict.addendum" language="zh">附录</localized-string><localized-string key="doctype_dict.supplement" language="zh">补充</localized-string><localized-string key="doctype_dict.extract" language="zh">摘录</localized-string><localized-string key="doctype_dict.technical-corrigendum" language="zh">技术勘误</localized-string><localized-string key="doctype_dict.directive" language="zh">指令</localized-string><localized-string key="doctype_dict.committee-document" language="zh">委员会文件</localized-string><localized-string key="doctype_dict.recommendation" language="zh">ISO推荐</localized-string><localized-string key="stage_dict.00" language="zh">初步工作项</localized-string><localized-string key="stage_dict.10" language="zh">新工作项提案</localized-string><localized-string key="stage_dict.20" language="zh">工作草案</localized-string><localized-string key="stage_dict.30" language="zh">委员会草案</localized-string><localized-string key="40.international-standard" language="zh">国际标准草稿</localized-string><localized-string key="40.technical-specification" language="zh">技术规格草稿</localized-string><localized-string key="40.technical-report" language="zh">技术报告草稿</localized-string><localized-string key="40.publicly-available-specification" language="zh">公开可用的规范草稿</localized-string><localized-string key="40.international-workshop-agreement" language="zh">国际研讨会协议草稿</localized-string><localized-string key="40.guide" language="zh">指南草稿</localized-string><localized-string key="40.amendment" language="zh">修正草稿</localized-string><localized-string key="40.technical-corrigendum" language="zh">技术勘误草稿</localized-string><localized-string key="40.directive" language="zh">指令草稿</localized-string><localized-string key="50.international-standard" language="zh">国际标准最终草案</localized-string><localized-string key="50.technical-specification" language="zh">技术规格最终草案</localized-string><localized-string key="50.technical-report" language="zh">技术报告最终草案</localized-string><localized-string key="50.publicly-available-specification" language="zh">公开可用的规范最终草案</localized-string><localized-string key="50.international-workshop-agreement" language="zh">国际研讨会协议最终草案</localized-string><localized-string key="50.guide" language="zh">指南最终草案</localized-string><localized-string key="50.amendment" language="zh">修正最终草案</localized-string><localized-string key="50.technical-corrigendum" language="zh">技术勘误最终草案</localized-string><localized-string key="50.directive" language="zh">指令最终草案</localized-string><localized-string key="60.international-standard" language="zh">国际标准</localized-string><localized-string key="60.technical-specification" language="zh">技术规格</localized-string><localized-string key="60.technical-report" language="zh">技术报告</localized-string><localized-string key="60.publicly-available-specification" language="zh">公开可用的规范</localized-string><localized-string key="60.international-workshop-agreement" language="zh">国际研讨会协议</localized-string><localized-string key="60.guide" language="zh">指南</localized-string><localized-string key="60.amendment" language="zh">修正</localized-string><localized-string key="60.technical-corrigendum" language="zh">技术勘误</localized-string><localized-string key="60.directive" language="zh">指令</localized-string><localized-string key="stage_dict.90" language="zh">回顾</localized-string><localized-string key="stage_dict.95" language="zh">提款</localized-string><localized-string key="modspec.provision" language="zh">条件</localized-string><localized-string key="publicationdate_lbl" language="zh">发布</localized-string><localized-string key="implementationdate_lbl" language="zh">实施</localized-string><localized-string key="supercedes_lbl" language="zh">代替</localized-string><localized-string key="partly_supercedes_lbl" language="zh">部分代替</localized-string><localized-string key="completion_date" language="zh">本稿完成日期：</localized-string><localized-string key="PRC" language="zh">中华人民共和国</localized-string><localized-string key="industry_standard" language="zh">行业标准</localized-string><localized-string key="local_standard" language="zh">地方标准</localized-string><localized-string key="local_issuer" language="zh">质量技术检测局</localized-string><localized-string key="enterprise_standard" language="zh">企业标准</localized-string><localized-string key="social_standard" language="zh">团体标准</localized-string><localized-string key="language" language="zh">zh</localized-string><localized-string key="script" language="zh">Hans</localized-string></localized-strings><metanorma-extension><semantic-metadata><stage-published>false</stage-published></semantic-metadata>
+<presentation-metadata><document-scheme>2024</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels><toc type="figure"><title>数字列表</title></toc><toc type="table"><title>表列表</title></toc><toc type="recommendation"><title>建议清单</title></toc><toc type="example"><title>示例列表</title></toc></presentation-metadata><source-highlighter-css>sourcecode table td { padding: 5px; }
+sourcecode table pre { margin: 0; }
+sourcecode, sourcecode .w {
+  color: #444444;
+}
+sourcecode .cp {
+  color: #CC00A3;
+}
+sourcecode .cs {
+  color: #CC00A3;
+}
+sourcecode .c, sourcecode .ch, sourcecode .cd, sourcecode .cm, sourcecode .cpf, sourcecode .c1 {
+  color: #FF0000;
+}
+sourcecode .kc {
+  color: #C34E00;
+}
+sourcecode .kd {
+  color: #0000FF;
+}
+sourcecode .kr {
+  color: #007575;
+}
+sourcecode .k, sourcecode .kn, sourcecode .kp, sourcecode .kt, sourcecode .kv {
+  color: #0000FF;
+}
+sourcecode .s, sourcecode .sb, sourcecode .sc, sourcecode .ld, sourcecode .sd, sourcecode .s2, sourcecode .se, sourcecode .sh, sourcecode .si, sourcecode .sx, sourcecode .sr, sourcecode .s1, sourcecode .ss {
+  color: #009C00;
+}
+sourcecode .sa {
+  color: #0000FF;
+}
+sourcecode .nb, sourcecode .bp {
+  color: #C34E00;
+}
+sourcecode .nt {
+  color: #0000FF;
+}
+/* Rouge 5 lexer token classes beyond the original Rouge 4-era set.
+   Grouped as in the reference theme at https://rouge.jneen.ca/css/theme.css;
+   colors reuse the palette above. Only color, font-style, font-weight and
+   background-color are used, as those are the properties the PDF stylesheet
+   maps to XSL-FO (metanorma#base.standard.xsl, mode="css" allow-list). */
+sourcecode .err {
+  color: #FEFEEC;
+  background-color: #CC0000;
+}
+sourcecode .esc {
+  color: #009C00;
+}
+sourcecode .m, sourcecode .mb, sourcecode .mf, sourcecode .mh, sourcecode .mi, sourcecode .il, sourcecode .mo, sourcecode .mx, sourcecode .l {
+  color: #C34E00;
+}
+sourcecode .dl {
+  color: #009C00;
+}
+sourcecode .n, sourcecode .na, sourcecode .nc, sourcecode .nd, sourcecode .ne, sourcecode .nf, sourcecode .fm, sourcecode .ni, sourcecode .nl, sourcecode .nn, sourcecode .no, sourcecode .nx, sourcecode .py, sourcecode .nv, sourcecode .vc, sourcecode .vg, sourcecode .vi, sourcecode .vm {
+  color: #007575;
+}
+sourcecode .o, sourcecode .ow {
+  font-weight: bold;
+}
+sourcecode .p, sourcecode .pi, sourcecode .g, sourcecode .x {
+  color: #444444;
+}
+sourcecode .ge {
+  font-style: italic;
+}
+sourcecode .ges {
+  font-weight: bold;
+  font-style: italic;
+}
+sourcecode .gs {
+  font-weight: bold;
+}
+sourcecode .gh, sourcecode .gu, sourcecode .gp {
+  font-weight: bold;
+  color: #C34E00;
+}
+sourcecode .gd {
+  color: #FF0000;
+}
+sourcecode .gi {
+  color: #009C00;
+}
+sourcecode .gl, sourcecode .go, sourcecode .gt {
+  color: #808080;
+}
+sourcecode .gr {
+  font-weight: bold;
+  font-style: italic;
+  color: #FF0000;
+}
+
+</source-highlighter-css></metanorma-extension>
+<boilerplate>
+  
+</boilerplate><preface><clause type="toc" id="_1b58e814-e3ea-715d-75a2-ef127f0be273" displayorder="1"><fmt-title depth="1" id="_a1e2232f-1351-73d7-55bd-f4c92b8b1d53">目　次</fmt-title></clause>
+ </preface><sections> </sections>
+</metanorma>

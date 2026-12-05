@@ -190,9 +190,8 @@ module IsoDoc
       end
 
       def gb_library_identifier(isoxml)
-        ics = []
         ccs = []
-        isoxml.xpath(ns("//bibdata/ext/ics/code")).each { |i| ics << i.text }
+        ics = isoxml.xpath(ns("//bibdata/ext/ics/code")).map(&:text)
         isoxml.xpath(ns("//bibdata/ext/ccs")).each { |i| ccs << i.text }
         p = isoxml.at(ns("//bibdata/ext/plannumber"))
         set(:libraryid_ics, ics.empty? ? "XXX" : ics.join(", "))
