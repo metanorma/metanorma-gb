@@ -16,8 +16,10 @@ module IsoDoc
         @common&.meta = @meta
       end
 
-      def xref_init(lang, script, klass, labels, options)
-        @xrefs = Xref.new(lang, script, HtmlConvert.new(language: lang, script: script), labels, options)
+      def xref_init(lang, script, _klass, labels, options)
+        @xrefs = Xref.new(lang, script,
+                          HtmlConvert.new(language: lang, script: script),
+                          labels, options)
       end
 
       def i18n_init(lang, script, locale, i18nyaml = nil)
@@ -25,12 +27,11 @@ module IsoDoc
                                         i18nyaml: i18nyaml || @i18nyaml)
       end
 
-      # The bibliography renderer is isodoc's default (IsoDoc::Convert#
-      # bibrenderer, Relaton::Render::IsoDoc::General over the consolidated
-      # relaton gem's engine): this flavor carries no citation-style delta
-      # of its own, and the retired relaton-render 1.x shim this module
-      # used to carry under lib/relaton/render/gb squatted the standalone
-      # gem's load paths. gb behaves like the other flavors' default path.
+      def bibrenderer(options = {})
+        Metanorma::Gb::CitationStyle.new(options
+          .merge(language: @lang, script: @script, i18nhash: @i18n.get,
+                 config: @relatonrenderconfig))
+      end
 
       def amd?(_docxml)
         %w(amendment technical-corrigendum).include? @doctype
