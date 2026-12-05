@@ -67,8 +67,10 @@ module IsoDoc
         end
       end
 
+      # GB/T 1.1—2020 sets each preferred designation on its own line (the
+      # English equivalent under the Chinese term); only the labelled
+      # synonym lists share a line.
       def terms_cleanup(docxml)
-        term_merge(docxml, "Terms")
         term_merge(docxml, "AltTerms")
         deprecated_single_label(docxml)
         term_merge(docxml, "DeprecatedTerms")

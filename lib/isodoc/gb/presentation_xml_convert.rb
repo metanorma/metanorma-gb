@@ -38,6 +38,14 @@ module IsoDoc
         preferred["language"] || preferred.at(ns("./expression"))&.[]("language")
       end
 
+      # GB/T 1.1—2020 sets the source straight after the colon:
+      # ［来源：GB/T 1.1—2020，3.1］
+      def termsource_label(elem, sources)
+        return super unless @lang == "zh"
+
+        elem.replace(l10n("[#{@i18n.source}:#{esc sources}]"))
+      end
+
       # GB/T 1.1—2020 sets the identifier and the title of a reference
       # apart with an ideographic space, never a comma.
       def norm_ref_entry_code(_ordinal, ids, _standard, datefn, _bib)
