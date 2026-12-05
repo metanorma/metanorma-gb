@@ -4,6 +4,7 @@ PATH
     metanorma-gb (1.5.16)
       gb-agencies (~> 0.0.4)
       htmlentities (~> 4.3.4)
+      isodoc (~> 3.7.42)
       metanorma-iso (~> 3.5.50)
       rhoella (~> 0.3.0)
 
@@ -1216,10 +1217,16 @@ DEPENDENCIES
   guard
   guard-rspec
   isodoc (~> 3.7.9)
-  kaleidl
+  kaleidl (~> 0.1)
+  leptris (~> 1.9.384)
+  lutaml-model (~> 0.8)
   metanorma
+  metanorma-core (~> 0.2.7)
+  metanorma-document (~> 0.5.15)
   metanorma-gb!
   metanorma-standoc (~> 3.5.42)
+  moxml (~> 0.5)
+  pubid (~> 2.0)
   rake
   relaton (~> 3.1.8)
   rspec
@@ -1227,7 +1234,7 @@ DEPENDENCIES
   rubocop-performance
   rubocop-rake
   rubocop-rspec
-  sassc-embedded (~> 1)
+  sassc-embedded (~> 1.80)
   simplecov
   timecop
 
