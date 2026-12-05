@@ -1,0 +1,29 @@
+{% comment %}
+The GB cover, after the SAC standard templates (SET 2025): ICS and CCS
+across the head, the class of standard, the document number, the
+documents it replaces, the Chinese title and its English equivalent, the
+relation to an international standard, the draft category and completion
+date of a draft, the issue and implementation dates, the issuing body.
+{% endcomment %}
+<section class="title-section gb-cover" aria-label="Cover">
+  <div class="gb-cover-library">
+    {% if ics %}<span class="gb-cover-ics">ICS {{ ics | escape }}</span>{% endif %}
+    {% if ccs %}<span class="gb-cover-ccs">CCS {{ ccs | escape }}</span>{% endif %}
+  </div>
+  {% if standard_class %}<p class="gb-cover-class">{{ standard_class | escape }}</p>{% endif %}
+  {% if doc_id %}<p class="gb-cover-docid">{{ doc_id | escape }}</p>{% endif %}
+  {% if supersedes.size > 0 %}<p class="gb-cover-supersedes">{{ supersedes_label | escape }} {{ supersedes | join: "、" | escape }}</p>{% endif %}
+  <div class="gb-cover-titles">
+    {% if main_title %}<h1 class="gb-cover-title">{{ main_title | escape }}</h1>{% endif %}
+    {% if other_title %}<p class="gb-cover-title-other">{{ other_title | escape }}</p>{% endif %}
+  </div>
+  {% if iso_relation %}<p class="gb-cover-relation">{{ open_paren }}{{ iso_relation | escape }}{{ close_paren }}</p>{% endif %}
+  {% if draft_category %}<p class="gb-cover-draft">{{ open_paren }}{{ draft_category | escape }}{{ close_paren }}</p>{% endif %}
+  {% if completion_date %}<p class="gb-cover-completion">{{ open_paren }}{{ completion_label | escape }}{{ completion_date | escape }}{{ close_paren }}</p>{% endif %}
+  <div class="gb-cover-dates">
+    {% if published_date %}<span class="gb-cover-published">{{ published_date | escape }} {{ published_label | escape }}</span>{% endif %}
+    {% if implemented_date %}<span class="gb-cover-implemented">{{ implemented_date | escape }} {{ implemented_label | escape }}</span>{% endif %}
+  </div>
+  {% if issuer %}<p class="gb-cover-issuer">{{ issuer | escape }}</p>{% endif %}
+</section>
+<hr class="cover-separator" />

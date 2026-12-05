@@ -11,3 +11,9 @@ enterprise_standard: " Enterprise Standard"
 social_standard: Social Standard
 term_def_boilerplate: ""
 note_delimiter: ": "
+stage_names:
+  "20": Working group discussion draft
+  "30": Draft for comments
+  "40": Draft for review
+  "50": Draft for approval
+  "60": Standard

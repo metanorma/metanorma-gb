@@ -1,13 +1,19 @@
+# The GB HTML theme: the page of a SAC standard (SET 2025 templates) —
+# white, black type, no emblem; one CJK sans-serif stack for body and
+# headings. The cover layout is templates/cover.html.liquid with the
+# rules in custom.css next to this file.
 extends: generic
 publishers:
 - 中华人民共和国国家标准
 publisher_name: 中华人民共和国国家标准
 logos: []
+logo_slots: []
 primary: '#000000'
 accent: '#000000'
 gradient: 'linear-gradient(135deg, #000000, #000000)'
 header_background: '#000000'
-cover_background: '#000000'
+cover_background: '#ffffff'
+cover_separator_color: '#000000'
 font_body: '"Source Han Sans SC", "Noto Sans CJK SC", sans-serif'
 font_sans: '"Source Han Sans SC", "Noto Sans CJK SC", sans-serif'
 font_mono: '"Source Code Pro", monospace'
