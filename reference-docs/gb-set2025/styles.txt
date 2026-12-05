@@ -1,0 +1,1021 @@
+# SET 2025 (V2.3.22.25) template style catalogue — Word HTML-independent extraction.
+# Per template: styleId -> Word style name (word/styles.xml). Extracted from the .dotx files in templates/.
+
+
+## 国家标准 (GB, GB/T) (国家标准_GB-T.dotx) — 167 GB styles
+afffa	页眉 字符	
+afffc	页脚 字符	
+afffe	批注框文本 字符	
+affff5	标准标志	
+affff6	标准称谓	
+affff7	标准文件_页脚偶数页	
+affff8	标准文件_页脚奇数页	
+affff9	标准书眉一	
+ICS	标准文件_ICS	
+affffa	标准文件_标准正文	
+affffc	标准文件_版本	
+affffd	标准文件_标准部门	
+affffe	标准文件_标准代替	
+afffff	标准文件_标准名称标题	
+afffff0	标准文件_页眉奇数页	
+afffff1	标准文件_页眉偶数页	
+afffff2	标准文件_参考文献标题	outline
+a	标准文件_参考文献条目	
+affffb	标准文件_段	
+affe	标准文件_二级条标题	outline
+afffff3	标准文件_发布	
+ad	标准文件_方框数字列项	
+afffff4	标准文件_封面标准编号	
+afffff5	标准文件_封面标准分类号	
+afffff6	标准文件_封面标准名称	
+afffff7	标准文件_封面标准英文名称	
+afffff8	标准文件_封面发布日期	
+afffff9	标准文件_封面密级	
+afffffa	标准文件_封面实施日期	
+afffffb	标准文件_封面抬头	
+aff3	标准文件_附录标识	outline
+aff	标准文件_附录表标题	
+aff4	标准文件_附录一级条标题	outline
+aff5	标准文件_附录二级条标题	outline
+afffffc	标准文件_附录公式	
+aff6	标准文件_附录三级条标题	outline
+aff7	标准文件_附录四级条标题	outline
+af9	标准文件_附录图标题	
+aff8	标准文件_附录五级条标题	outline
+af0	标准文件_附录英文标识	outline
+affffff	标准文件_附录章标题	outline
+affffff0	标准文件_公式后的破折号	
+a6	标准文件_前言、引言标题	outline
+affffff1	标准文件_目次、标准名称标题	
+affffff2	标准文件_目录标题	
+af1	标准文件_破折号列项	
+afc	标准文件_破折号列项（二级）	
+afff	标准文件_三级条标题	outline
+affffff4	标准文件_示例后续	
+aff9	标准文件_数字编号列项	
+afff0	标准文件_四级条标题	outline
+affffff6	脚注文本 字符	
+affffff7	标准文件_条文脚注	
+af4	标准文件_图表脚注	
+affffff9	标准文件_图表脚注内容	
+afff1	标准文件_五级条标题	outline
+affc	标准文件_章标题	outline
+affd	标准文件_一级条标题	outline
+affffffa	标准文件_一致程度	
+affffffb	标准文件_引言标题	outline
+affffffc	标准文件_英文图表脚注	
+af6	标准文件_数字编号列项（二级）	
+af	标准文件_英文注：	
+aff0	标准文件_英文注×：	
+aff2	标准文件_正文表标题	
+affffffd	标准文件_正文公式	
+afd	标准文件_正文图标题	
+afff3	标准文件_正文英文表标题	
+afb	标准文件_正文英文图标题	
+af7	标准文件_编号列项（三级）	
+a1	二级无标题条	
+afffffff	发布部门	
+afffffff0	发布日期	
+afffffff1	封面标准代替信息	
+afffffff2	封面标准名称	
+afffffff3	封面标准文稿编辑信息	
+afffffff4	封面标准文稿类别	
+afffffff5	封面标准英文名称	
+afffffff6	封面一致性程度标识	
+afffffff7	封面正文	
+afffffff8	附录二级无标题条	outline
+afffffff9	附录三级无标题条	outline
+afffffffa	附录四级无标题条	outline
+afffffffb	附录图	outline
+af2	标准文件_一级项	
+afffffffc	附录五级无标题条	outline
+afffffffd	附录性质	
+afffffffe	附录一级无标题条	outline
+affffffff1	脚注后续	
+afff4	列项——	
+affffffff2	列项·	
+affffffff3	目次、索引正文	
+affffffff4	其他标准称谓	
+affffffff5	其他发布部门	
+a2	三级无标题条	
+affffffff6	实施日期	
+a3	四级无标题条	
+affffffff9	无标题条	
+a4	五级无标题条	
+a0	一级无标题条	
+affffffffc	注:后续	
+affffffffd	注×:后续	
+affffffffe	标准文件_一级无标题	outline
+afffffffff	标准文件_五级无标题	outline
+afffffffff0	标准文件_三级无标题	outline
+afffffffff1	标准文件_二级无标题	outline
+afffffffff2	标准_四级无标题	
+afffffffff3	标准文件_四级无标题	outline
+aff1	标准文件_大写罗马数字编号列项	
+ae	标准文件_小写罗马数字编号列项	
+afffffffff4	标准文件_附录标题	outline
+afffffffff5	标准文件_二级项	
+af3	标准文件_三级项	
+affa	图表脚注说明	
+af5	标准文件_字母编号列项（一级）	
+afffffffff6	标准文件_索引字母	
+afffffffff7	标准文件_附录前	
+afffffffff8	标准文件_正文标准名称	
+afffffffff9	标准文件_表格	
+afff2	标准文件_注：	
+a5	标准文件_注×：	
+ac	标准文件_示例：	
+afa	标准文件_示例×：	
+Char	标准文件_段 Char	
+afffffffffb	标准文件_表格续	
+2	标准文件_二级项2	
+21	标准文件_三级项2	
+20	标准文件_一级项2	
+afffffffffe	标准文件_提示	
+affffffffff	标准文件_来源	
+affffffffff0	标准文件_图表说明	
+affffffffff1	其他发布日期	
+affffffffff2	其他实施日期	
+affffffffff3	标准文件_文件编号	
+affffffffff4	标准文件_替换文件编号	
+affffffffff5	标准文件_文件名称	
+af8	标准文件_附录图标号	
+afe	标准文件_附录表标号	
+a7	标准文件_引言一级条标题	
+a8	标准文件_引言二级条标题	
+a9	标准文件_引言三级条标题	
+aa	标准文件_引言四级条标题	
+ab	标准文件_引言五级条标题	
+affffffffff6	标准文件_注后	
+X	标准文件_注X后	
+affffffffff7	标准文件_示例后	
+X0	标准文件_示例X后	
+X1	标准文件_示例X后 字符	
+affffffffff8	标准文件_索引项	
+affffffffff9	标准文件_附录一级无标题	outline
+affffffffffa	标准文件_附录二级无标题	outline
+affffffffffb	标准文件_附录三级无标题	outline
+affffffffffc	标准文件_附录四级无标题	outline
+affffffffffd	标准文件_附录五级无标题	outline
+afffffffffa	标准文件_示例内容	
+affffffffffe	标准文件_引言一级无标题	
+afffffffffff	标准文件_引言二级无标题	
+afffffffffff0	标准文件_引言三级无标题	
+afffffffffff1	标准文件_引言四级无标题	
+afffffffffff2	标准文件_引言五级无标题	
+afffffffffff3	标准文件_索引标题	
+afffffffffff4	标准文件_脚注内容	
+afffffffffff5	标准文件_术语条一	
+afffffffffff6	标准文件_术语条二	
+afffffffffff7	标准文件_术语条三	
+afffffffffff8	标准文件_术语条四	
+afffffffffff9	标准文件_术语条五	
+
+## 国家标准化指导性技术文件 (GB/Z) (国家标准化指导性技术文件_GB-Z.dotx) — 167 GB styles
+afffa	页眉 字符	
+afffc	页脚 字符	
+afffe	批注框文本 字符	
+affff5	标准标志	
+affff6	标准称谓	
+affff7	标准文件_页脚偶数页	
+affff8	标准文件_页脚奇数页	
+affff9	标准书眉一	
+ICS	标准文件_ICS	
+affffa	标准文件_标准正文	
+affffc	标准文件_版本	
+affffd	标准文件_标准部门	
+affffe	标准文件_标准代替	
+afffff	标准文件_标准名称标题	
+afffff0	标准文件_页眉奇数页	
+afffff1	标准文件_页眉偶数页	
+afffff2	标准文件_参考文献标题	outline
+a	标准文件_参考文献条目	
+affffb	标准文件_段	
+affe	标准文件_二级条标题	outline
+afffff3	标准文件_发布	
+ad	标准文件_方框数字列项	
+afffff4	标准文件_封面标准编号	
+afffff5	标准文件_封面标准分类号	
+afffff6	标准文件_封面标准名称	
+afffff7	标准文件_封面标准英文名称	
+afffff8	标准文件_封面发布日期	
+afffff9	标准文件_封面密级	
+afffffa	标准文件_封面实施日期	
+afffffb	标准文件_封面抬头	
+aff3	标准文件_附录标识	outline
+aff	标准文件_附录表标题	
+aff4	标准文件_附录一级条标题	outline
+aff5	标准文件_附录二级条标题	outline
+afffffc	标准文件_附录公式	
+aff6	标准文件_附录三级条标题	outline
+aff7	标准文件_附录四级条标题	outline
+af9	标准文件_附录图标题	
+aff8	标准文件_附录五级条标题	outline
+af0	标准文件_附录英文标识	outline
+affffff	标准文件_附录章标题	outline
+affffff0	标准文件_公式后的破折号	
+a6	标准文件_前言、引言标题	outline
+affffff1	标准文件_目次、标准名称标题	
+affffff2	标准文件_目录标题	
+af1	标准文件_破折号列项	
+afc	标准文件_破折号列项（二级）	
+afff	标准文件_三级条标题	outline
+affffff4	标准文件_示例后续	
+aff9	标准文件_数字编号列项	
+afff0	标准文件_四级条标题	outline
+affffff6	脚注文本 字符	
+affffff7	标准文件_条文脚注	
+af4	标准文件_图表脚注	
+affffff9	标准文件_图表脚注内容	
+afff1	标准文件_五级条标题	outline
+affc	标准文件_章标题	outline
+affd	标准文件_一级条标题	outline
+affffffa	标准文件_一致程度	
+affffffb	标准文件_引言标题	outline
+affffffc	标准文件_英文图表脚注	
+af6	标准文件_数字编号列项（二级）	
+af	标准文件_英文注：	
+aff0	标准文件_英文注×：	
+aff2	标准文件_正文表标题	
+affffffd	标准文件_正文公式	
+afd	标准文件_正文图标题	
+afff3	标准文件_正文英文表标题	
+afb	标准文件_正文英文图标题	
+af7	标准文件_编号列项（三级）	
+a1	二级无标题条	
+afffffff	发布部门	
+afffffff0	发布日期	
+afffffff1	封面标准代替信息	
+afffffff2	封面标准名称	
+afffffff3	封面标准文稿编辑信息	
+afffffff4	封面标准文稿类别	
+afffffff5	封面标准英文名称	
+afffffff6	封面一致性程度标识	
+afffffff7	封面正文	
+afffffff8	附录二级无标题条	outline
+afffffff9	附录三级无标题条	outline
+afffffffa	附录四级无标题条	outline
+afffffffb	附录图	outline
+af2	标准文件_一级项	
+afffffffc	附录五级无标题条	outline
+afffffffd	附录性质	
+afffffffe	附录一级无标题条	outline
+affffffff1	脚注后续	
+afff4	列项——	
+affffffff2	列项·	
+affffffff3	目次、索引正文	
+affffffff4	其他标准称谓	
+affffffff5	其他发布部门	
+a2	三级无标题条	
+affffffff6	实施日期	
+a3	四级无标题条	
+affffffff9	无标题条	
+a4	五级无标题条	
+a0	一级无标题条	
+affffffffc	注:后续	
+affffffffd	注×:后续	
+affffffffe	标准文件_一级无标题	outline
+afffffffff	标准文件_五级无标题	outline
+afffffffff0	标准文件_三级无标题	outline
+afffffffff1	标准文件_二级无标题	outline
+afffffffff2	标准_四级无标题	
+afffffffff3	标准文件_四级无标题	outline
+aff1	标准文件_大写罗马数字编号列项	
+ae	标准文件_小写罗马数字编号列项	
+afffffffff4	标准文件_附录标题	outline
+afffffffff5	标准文件_二级项	
+af3	标准文件_三级项	
+affa	图表脚注说明	
+af5	标准文件_字母编号列项（一级）	
+afffffffff6	标准文件_索引字母	
+afffffffff7	标准文件_附录前	
+afffffffff8	标准文件_正文标准名称	
+afffffffff9	标准文件_表格	
+afff2	标准文件_注：	
+a5	标准文件_注×：	
+ac	标准文件_示例：	
+afa	标准文件_示例×：	
+Char	标准文件_段 Char	
+afffffffffb	标准文件_表格续	
+2	标准文件_二级项2	
+21	标准文件_三级项2	
+20	标准文件_一级项2	
+afffffffffe	标准文件_提示	
+affffffffff	标准文件_来源	
+affffffffff0	标准文件_图表说明	
+affffffffff1	其他发布日期	
+affffffffff2	其他实施日期	
+affffffffff3	标准文件_文件编号	
+affffffffff4	标准文件_替换文件编号	
+affffffffff5	标准文件_文件名称	
+af8	标准文件_附录图标号	
+afe	标准文件_附录表标号	
+a7	标准文件_引言一级条标题	
+a8	标准文件_引言二级条标题	
+a9	标准文件_引言三级条标题	
+aa	标准文件_引言四级条标题	
+ab	标准文件_引言五级条标题	
+affffffffff6	标准文件_注后	
+X	标准文件_注X后	
+affffffffff7	标准文件_示例后	
+X0	标准文件_示例X后	
+X1	标准文件_示例X后 字符	
+affffffffff8	标准文件_索引项	
+affffffffff9	标准文件_附录一级无标题	outline
+affffffffffa	标准文件_附录二级无标题	outline
+affffffffffb	标准文件_附录三级无标题	outline
+affffffffffc	标准文件_附录四级无标题	outline
+affffffffffd	标准文件_附录五级无标题	outline
+afffffffffa	标准文件_示例内容	
+affffffffffe	标准文件_引言一级无标题	
+afffffffffff	标准文件_引言二级无标题	
+afffffffffff0	标准文件_引言三级无标题	
+afffffffffff1	标准文件_引言四级无标题	
+afffffffffff2	标准文件_引言五级无标题	
+afffffffffff3	标准文件_索引标题	
+afffffffffff4	标准文件_脚注内容	
+afffffffffff5	标准文件_术语条一	
+afffffffffff6	标准文件_术语条二	
+afffffffffff7	标准文件_术语条三	
+afffffffffff8	标准文件_术语条四	
+afffffffffff9	标准文件_术语条五	
+
+## 地方标准 (DB) (地方标准_DB.dotx) — 168 GB styles
+afffa	页眉 字符	
+afffc	页脚 字符	
+afffe	批注框文本 字符	
+affff5	标准标志	
+affff6	标准称谓	
+affff7	标准文件_页脚偶数页	
+affff8	标准文件_页脚奇数页	
+affff9	标准书眉一	
+ICS	标准文件_ICS	
+affffa	标准文件_标准正文	
+affffc	标准文件_版本	
+affffd	标准文件_标准部门	
+affffe	标准文件_标准代替	
+afffff	标准文件_标准名称标题	
+afffff0	标准文件_页眉奇数页	
+afffff1	标准文件_页眉偶数页	
+afffff2	标准文件_参考文献标题	outline
+a	标准文件_参考文献条目	
+affffb	标准文件_段	
+affe	标准文件_二级条标题	outline
+afffff3	标准文件_发布	
+ad	标准文件_方框数字列项	
+afffff4	标准文件_封面标准编号	
+afffff5	标准文件_封面标准分类号	
+afffff6	标准文件_封面标准名称	
+afffff7	标准文件_封面标准英文名称	
+afffff8	标准文件_封面发布日期	
+afffff9	标准文件_封面密级	
+afffffa	标准文件_封面实施日期	
+afffffb	标准文件_封面抬头	
+aff3	标准文件_附录标识	outline
+aff	标准文件_附录表标题	
+aff4	标准文件_附录一级条标题	outline
+aff5	标准文件_附录二级条标题	outline
+afffffc	标准文件_附录公式	
+aff6	标准文件_附录三级条标题	outline
+aff7	标准文件_附录四级条标题	outline
+af9	标准文件_附录图标题	
+aff8	标准文件_附录五级条标题	outline
+af0	标准文件_附录英文标识	outline
+affffff	标准文件_附录章标题	outline
+affffff0	标准文件_公式后的破折号	
+a6	标准文件_前言、引言标题	outline
+affffff1	标准文件_目次、标准名称标题	
+affffff2	标准文件_目录标题	
+af1	标准文件_破折号列项	
+afc	标准文件_破折号列项（二级）	
+afff	标准文件_三级条标题	outline
+affffff4	标准文件_示例后续	
+aff9	标准文件_数字编号列项	
+afff0	标准文件_四级条标题	outline
+affffff6	脚注文本 字符	
+affffff7	标准文件_条文脚注	
+af4	标准文件_图表脚注	
+affffff9	标准文件_图表脚注内容	
+afff1	标准文件_五级条标题	outline
+affc	标准文件_章标题	outline
+affd	标准文件_一级条标题	outline
+affffffa	标准文件_一致程度	
+affffffb	标准文件_引言标题	outline
+affffffc	标准文件_英文图表脚注	
+af6	标准文件_数字编号列项（二级）	
+af	标准文件_英文注：	
+aff0	标准文件_英文注×：	
+aff2	标准文件_正文表标题	
+affffffd	标准文件_正文公式	
+afd	标准文件_正文图标题	
+afff3	标准文件_正文英文表标题	
+afb	标准文件_正文英文图标题	
+af7	标准文件_编号列项（三级）	
+a1	二级无标题条	
+afffffff	发布部门	
+afffffff0	发布日期	
+afffffff1	封面标准代替信息	
+afffffff2	封面标准名称	
+afffffff3	封面标准文稿编辑信息	
+afffffff4	封面标准文稿类别	
+afffffff5	封面标准英文名称	
+afffffff6	封面一致性程度标识	
+afffffff7	封面正文	
+afffffff8	附录二级无标题条	outline
+afffffff9	附录三级无标题条	outline
+afffffffa	附录四级无标题条	outline
+afffffffb	附录图	outline
+af2	标准文件_一级项	
+afffffffc	附录五级无标题条	outline
+afffffffd	附录性质	
+afffffffe	附录一级无标题条	outline
+affffffff1	脚注后续	
+afff4	列项——	
+affffffff2	列项·	
+affffffff3	目次、索引正文	
+affffffff4	其他标准称谓	
+affffffff5	其他发布部门	
+a2	三级无标题条	
+affffffff6	实施日期	
+a3	四级无标题条	
+affffffff9	无标题条	
+a4	五级无标题条	
+a0	一级无标题条	
+affffffffc	注:后续	
+affffffffd	注×:后续	
+affffffffe	标准文件_一级无标题	outline
+afffffffff	标准文件_五级无标题	outline
+afffffffff0	标准文件_三级无标题	outline
+afffffffff1	标准文件_二级无标题	outline
+afffffffff2	标准_四级无标题	
+afffffffff3	标准文件_四级无标题	outline
+aff1	标准文件_大写罗马数字编号列项	
+ae	标准文件_小写罗马数字编号列项	
+afffffffff4	标准文件_附录标题	outline
+afffffffff5	标准文件_二级项	
+af3	标准文件_三级项	
+affa	图表脚注说明	
+af5	标准文件_字母编号列项（一级）	
+afffffffff6	标准文件_索引字母	
+afffffffff7	标准文件_附录前	
+afffffffff8	标准文件_正文标准名称	
+afffffffff9	标准文件_表格	
+afff2	标准文件_注：	
+a5	标准文件_注×：	
+ac	标准文件_示例：	
+afa	标准文件_示例×：	
+Char	标准文件_段 Char	
+afffffffffb	标准文件_表格续	
+2	标准文件_二级项2	
+21	标准文件_三级项2	
+20	标准文件_一级项2	
+afffffffffe	标准文件_提示	
+affffffffff	标准文件_来源	
+affffffffff0	标准文件_图表说明	
+affffffffff1	其他发布日期	
+affffffffff2	其他实施日期	
+affffffffff3	标准文件_文件编号	
+affffffffff4	标准文件_替换文件编号	
+affffffffff5	标准文件_文件名称	
+af8	标准文件_附录图标号	
+afe	标准文件_附录表标号	
+a7	标准文件_引言一级条标题	
+a8	标准文件_引言二级条标题	
+a9	标准文件_引言三级条标题	
+aa	标准文件_引言四级条标题	
+ab	标准文件_引言五级条标题	
+affffffffff6	标准文件_注后	
+X	标准文件_注X后	
+affffffffff7	标准文件_示例后	
+X0	标准文件_示例X后	
+X1	标准文件_示例X后 字符	
+affffffffff8	标准文件_索引项	
+affffffffff9	标准文件_附录一级无标题	outline
+affffffffffa	标准文件_附录二级无标题	outline
+affffffffffb	标准文件_附录三级无标题	outline
+affffffffffc	标准文件_附录四级无标题	outline
+affffffffffd	标准文件_附录五级无标题	outline
+afffffffffa	标准文件_示例内容	
+affffffffffe	标准文件_引言一级无标题	
+afffffffffff	标准文件_引言二级无标题	
+afffffffffff0	标准文件_引言三级无标题	
+afffffffffff1	标准文件_引言四级无标题	
+afffffffffff2	标准文件_引言五级无标题	
+afffffffffff3	标准文件_索引标题	
+afffffffffff4	标准文件_脚注内容	
+afffffffffff5	标准文件_术语条一	
+afffffffffff6	标准文件_术语条二	
+afffffffffff7	标准文件_术语条三	
+afffffffffff8	标准文件_术语条四	
+afffffffffff9	标准文件_术语条五	
+afffffffffffa	发布	
+
+## 行业标准 (sector code/T) (行业标准.dotx) — 168 GB styles
+afffa	页眉 字符	
+afffc	页脚 字符	
+afffe	批注框文本 字符	
+affff5	标准标志	
+affff6	标准称谓	
+affff7	标准文件_页脚偶数页	
+affff8	标准文件_页脚奇数页	
+affff9	标准书眉一	
+ICS	标准文件_ICS	
+affffa	标准文件_标准正文	
+affffc	标准文件_版本	
+affffd	标准文件_标准部门	
+affffe	标准文件_标准代替	
+afffff	标准文件_标准名称标题	
+afffff0	标准文件_页眉奇数页	
+afffff1	标准文件_页眉偶数页	
+afffff2	标准文件_参考文献标题	outline
+a	标准文件_参考文献条目	
+affffb	标准文件_段	
+affe	标准文件_二级条标题	outline
+afffff3	标准文件_发布	
+ad	标准文件_方框数字列项	
+afffff4	标准文件_封面标准编号	
+afffff5	标准文件_封面标准分类号	
+afffff6	标准文件_封面标准名称	
+afffff7	标准文件_封面标准英文名称	
+afffff8	标准文件_封面发布日期	
+afffff9	标准文件_封面密级	
+afffffa	标准文件_封面实施日期	
+afffffb	标准文件_封面抬头	
+aff3	标准文件_附录标识	outline
+aff	标准文件_附录表标题	
+aff4	标准文件_附录一级条标题	outline
+aff5	标准文件_附录二级条标题	outline
+afffffc	标准文件_附录公式	
+aff6	标准文件_附录三级条标题	outline
+aff7	标准文件_附录四级条标题	outline
+af9	标准文件_附录图标题	
+aff8	标准文件_附录五级条标题	outline
+af0	标准文件_附录英文标识	outline
+affffff	标准文件_附录章标题	outline
+affffff0	标准文件_公式后的破折号	
+a6	标准文件_前言、引言标题	outline
+affffff1	标准文件_目次、标准名称标题	
+affffff2	标准文件_目录标题	
+af1	标准文件_破折号列项	
+afc	标准文件_破折号列项（二级）	
+afff	标准文件_三级条标题	outline
+affffff4	标准文件_示例后续	
+aff9	标准文件_数字编号列项	
+afff0	标准文件_四级条标题	outline
+affffff6	脚注文本 字符	
+affffff7	标准文件_条文脚注	
+af4	标准文件_图表脚注	
+affffff9	标准文件_图表脚注内容	
+afff1	标准文件_五级条标题	outline
+affc	标准文件_章标题	outline
+affd	标准文件_一级条标题	outline
+affffffa	标准文件_一致程度	
+affffffb	标准文件_引言标题	outline
+affffffc	标准文件_英文图表脚注	
+af6	标准文件_数字编号列项（二级）	
+af	标准文件_英文注：	
+aff0	标准文件_英文注×：	
+aff2	标准文件_正文表标题	
+affffffd	标准文件_正文公式	
+afd	标准文件_正文图标题	
+afff3	标准文件_正文英文表标题	
+afb	标准文件_正文英文图标题	
+af7	标准文件_编号列项（三级）	
+a1	二级无标题条	
+afffffff	发布部门	
+afffffff0	发布日期	
+afffffff1	封面标准代替信息	
+afffffff2	封面标准名称	
+afffffff3	封面标准文稿编辑信息	
+afffffff4	封面标准文稿类别	
+afffffff5	封面标准英文名称	
+afffffff6	封面一致性程度标识	
+afffffff7	封面正文	
+afffffff8	附录二级无标题条	outline
+afffffff9	附录三级无标题条	outline
+afffffffa	附录四级无标题条	outline
+afffffffb	附录图	outline
+af2	标准文件_一级项	
+afffffffc	附录五级无标题条	outline
+afffffffd	附录性质	
+afffffffe	附录一级无标题条	outline
+affffffff1	脚注后续	
+afff4	列项——	
+affffffff2	列项·	
+affffffff3	目次、索引正文	
+affffffff4	其他标准称谓	
+affffffff5	其他发布部门	
+a2	三级无标题条	
+affffffff6	实施日期	
+a3	四级无标题条	
+affffffff9	无标题条	
+a4	五级无标题条	
+a0	一级无标题条	
+affffffffc	注:后续	
+affffffffd	注×:后续	
+affffffffe	标准文件_一级无标题	outline
+afffffffff	标准文件_五级无标题	outline
+afffffffff0	标准文件_三级无标题	outline
+afffffffff1	标准文件_二级无标题	outline
+afffffffff2	标准_四级无标题	
+afffffffff3	标准文件_四级无标题	outline
+aff1	标准文件_大写罗马数字编号列项	
+ae	标准文件_小写罗马数字编号列项	
+afffffffff4	标准文件_附录标题	outline
+afffffffff5	标准文件_二级项	
+af3	标准文件_三级项	
+affa	图表脚注说明	
+af5	标准文件_字母编号列项（一级）	
+afffffffff6	标准文件_索引字母	
+afffffffff7	标准文件_附录前	
+afffffffff8	标准文件_正文标准名称	
+afffffffff9	标准文件_表格	
+afff2	标准文件_注：	
+a5	标准文件_注×：	
+ac	标准文件_示例：	
+afa	标准文件_示例×：	
+Char	标准文件_段 Char	
+afffffffffb	标准文件_表格续	
+2	标准文件_二级项2	
+21	标准文件_三级项2	
+20	标准文件_一级项2	
+afffffffffe	标准文件_提示	
+affffffffff	标准文件_来源	
+affffffffff0	标准文件_图表说明	
+affffffffff1	其他发布日期	
+affffffffff2	其他实施日期	
+affffffffff3	标准文件_文件编号	
+affffffffff4	标准文件_替换文件编号	
+affffffffff5	标准文件_文件名称	
+af8	标准文件_附录图标号	
+afe	标准文件_附录表标号	
+a7	标准文件_引言一级条标题	
+a8	标准文件_引言二级条标题	
+a9	标准文件_引言三级条标题	
+aa	标准文件_引言四级条标题	
+ab	标准文件_引言五级条标题	
+affffffffff6	标准文件_注后	
+X	标准文件_注X后	
+affffffffff7	标准文件_示例后	
+X0	标准文件_示例X后	
+X1	标准文件_示例X后 字符	
+affffffffff8	标准文件_索引项	
+affffffffff9	标准文件_附录一级无标题	outline
+affffffffffa	标准文件_附录二级无标题	outline
+affffffffffb	标准文件_附录三级无标题	outline
+affffffffffc	标准文件_附录四级无标题	outline
+affffffffffd	标准文件_附录五级无标题	outline
+afffffffffa	标准文件_示例内容	
+affffffffffe	标准文件_引言一级无标题	
+afffffffffff	标准文件_引言二级无标题	
+afffffffffff0	标准文件_引言三级无标题	
+afffffffffff1	标准文件_引言四级无标题	
+afffffffffff2	标准文件_引言五级无标题	
+afffffffffff3	标准文件_索引标题	
+afffffffffff4	标准文件_脚注内容	
+afffffffffff5	标准文件_术语条一	
+afffffffffff6	标准文件_术语条二	
+afffffffffff7	标准文件_术语条三	
+afffffffffff8	标准文件_术语条四	
+afffffffffff9	标准文件_术语条五	
+afffffffffffa	发布	
+
+## 企业标准 (Q/) (企业标准_Q.dotx) — 168 GB styles
+afffa	页眉 字符	
+afffc	页脚 字符	
+afffe	批注框文本 字符	
+affff5	标准标志	
+affff6	标准称谓	
+affff7	标准文件_页脚偶数页	
+affff8	标准文件_页脚奇数页	
+affff9	标准书眉一	
+ICS	标准文件_ICS	
+affffa	标准文件_标准正文	
+affffc	标准文件_版本	
+affffd	标准文件_标准部门	
+affffe	标准文件_标准代替	
+afffff	标准文件_标准名称标题	
+afffff0	标准文件_页眉奇数页	
+afffff1	标准文件_页眉偶数页	
+afffff2	标准文件_参考文献标题	outline
+a	标准文件_参考文献条目	
+affffb	标准文件_段	
+affe	标准文件_二级条标题	outline
+afffff3	标准文件_发布	
+ad	标准文件_方框数字列项	
+afffff4	标准文件_封面标准编号	
+afffff5	标准文件_封面标准分类号	
+afffff6	标准文件_封面标准名称	
+afffff7	标准文件_封面标准英文名称	
+afffff8	标准文件_封面发布日期	
+afffff9	标准文件_封面密级	
+afffffa	标准文件_封面实施日期	
+afffffb	标准文件_封面抬头	
+aff3	标准文件_附录标识	outline
+aff	标准文件_附录表标题	
+aff4	标准文件_附录一级条标题	outline
+aff5	标准文件_附录二级条标题	outline
+afffffc	标准文件_附录公式	
+aff6	标准文件_附录三级条标题	outline
+aff7	标准文件_附录四级条标题	outline
+af9	标准文件_附录图标题	
+aff8	标准文件_附录五级条标题	outline
+af0	标准文件_附录英文标识	outline
+affffff	标准文件_附录章标题	outline
+affffff0	标准文件_公式后的破折号	
+a6	标准文件_前言、引言标题	outline
+affffff1	标准文件_目次、标准名称标题	
+affffff2	标准文件_目录标题	
+af1	标准文件_破折号列项	
+afc	标准文件_破折号列项（二级）	
+afff	标准文件_三级条标题	outline
+affffff4	标准文件_示例后续	
+aff9	标准文件_数字编号列项	
+afff0	标准文件_四级条标题	outline
+affffff6	脚注文本 字符	
+affffff7	标准文件_条文脚注	
+af4	标准文件_图表脚注	
+affffff9	标准文件_图表脚注内容	
+afff1	标准文件_五级条标题	outline
+affc	标准文件_章标题	outline
+affd	标准文件_一级条标题	outline
+affffffa	标准文件_一致程度	
+affffffb	标准文件_引言标题	outline
+affffffc	标准文件_英文图表脚注	
+af6	标准文件_数字编号列项（二级）	
+af	标准文件_英文注：	
+aff0	标准文件_英文注×：	
+aff2	标准文件_正文表标题	
+affffffd	标准文件_正文公式	
+afd	标准文件_正文图标题	
+afff3	标准文件_正文英文表标题	
+afb	标准文件_正文英文图标题	
+af7	标准文件_编号列项（三级）	
+a1	二级无标题条	
+afffffff	发布部门	
+afffffff0	发布日期	
+afffffff1	封面标准代替信息	
+afffffff2	封面标准名称	
+afffffff3	封面标准文稿编辑信息	
+afffffff4	封面标准文稿类别	
+afffffff5	封面标准英文名称	
+afffffff6	封面一致性程度标识	
+afffffff7	封面正文	
+afffffff8	附录二级无标题条	outline
+afffffff9	附录三级无标题条	outline
+afffffffa	附录四级无标题条	outline
+afffffffb	附录图	outline
+af2	标准文件_一级项	
+afffffffc	附录五级无标题条	outline
+afffffffd	附录性质	
+afffffffe	附录一级无标题条	outline
+affffffff1	脚注后续	
+afff4	列项——	
+affffffff2	列项·	
+affffffff3	目次、索引正文	
+affffffff4	其他标准称谓	
+affffffff5	其他发布部门	
+a2	三级无标题条	
+affffffff6	实施日期	
+a3	四级无标题条	
+affffffff9	无标题条	
+a4	五级无标题条	
+a0	一级无标题条	
+affffffffc	注:后续	
+affffffffd	注×:后续	
+affffffffe	标准文件_一级无标题	outline
+afffffffff	标准文件_五级无标题	outline
+afffffffff0	标准文件_三级无标题	outline
+afffffffff1	标准文件_二级无标题	outline
+afffffffff2	标准_四级无标题	
+afffffffff3	标准文件_四级无标题	outline
+aff1	标准文件_大写罗马数字编号列项	
+ae	标准文件_小写罗马数字编号列项	
+afffffffff4	标准文件_附录标题	outline
+afffffffff5	标准文件_二级项	
+af3	标准文件_三级项	
+affa	图表脚注说明	
+af5	标准文件_字母编号列项（一级）	
+afffffffff6	标准文件_索引字母	
+afffffffff7	标准文件_附录前	
+afffffffff8	标准文件_正文标准名称	
+afffffffff9	标准文件_表格	
+afff2	标准文件_注：	
+a5	标准文件_注×：	
+ac	标准文件_示例：	
+afa	标准文件_示例×：	
+Char	标准文件_段 Char	
+afffffffffb	标准文件_表格续	
+2	标准文件_二级项2	
+21	标准文件_三级项2	
+20	标准文件_一级项2	
+afffffffffe	标准文件_提示	
+affffffffff	标准文件_来源	
+affffffffff0	标准文件_图表说明	
+affffffffff1	其他发布日期	
+affffffffff2	其他实施日期	
+affffffffff3	标准文件_文件编号	
+affffffffff4	标准文件_替换文件编号	
+affffffffff5	标准文件_文件名称	
+af8	标准文件_附录图标号	
+afe	标准文件_附录表标号	
+a7	标准文件_引言一级条标题	
+a8	标准文件_引言二级条标题	
+a9	标准文件_引言三级条标题	
+aa	标准文件_引言四级条标题	
+ab	标准文件_引言五级条标题	
+affffffffff6	标准文件_注后	
+X	标准文件_注X后	
+affffffffff7	标准文件_示例后	
+X0	标准文件_示例X后	
+X1	标准文件_示例X后 字符	
+affffffffff8	标准文件_索引项	
+affffffffff9	标准文件_附录一级无标题	outline
+affffffffffa	标准文件_附录二级无标题	outline
+affffffffffb	标准文件_附录三级无标题	outline
+affffffffffc	标准文件_附录四级无标题	outline
+affffffffffd	标准文件_附录五级无标题	outline
+afffffffffa	标准文件_示例内容	
+affffffffffe	标准文件_引言一级无标题	
+afffffffffff	标准文件_引言二级无标题	
+afffffffffff0	标准文件_引言三级无标题	
+afffffffffff1	标准文件_引言四级无标题	
+afffffffffff2	标准文件_引言五级无标题	
+afffffffffff3	标准文件_索引标题	
+afffffffffff4	标准文件_脚注内容	
+afffffffffff5	标准文件_术语条一	
+afffffffffff6	标准文件_术语条二	
+afffffffffff7	标准文件_术语条三	
+afffffffffff8	标准文件_术语条四	
+afffffffffff9	标准文件_术语条五	
+afffffffffffa	发布	
+
+## 团体标准 (T/) (团体标准_T.dotx) — 168 GB styles
+afffa	页眉 字符	
+afffc	页脚 字符	
+afffe	批注框文本 字符	
+affff5	标准标志	
+affff6	标准称谓	
+affff7	标准文件_页脚偶数页	
+affff8	标准文件_页脚奇数页	
+affff9	标准书眉一	
+ICS	标准文件_ICS	
+affffa	标准文件_标准正文	
+affffc	标准文件_版本	
+affffd	标准文件_标准部门	
+affffe	标准文件_标准代替	
+afffff	标准文件_标准名称标题	
+afffff0	标准文件_页眉奇数页	
+afffff1	标准文件_页眉偶数页	
+afffff2	标准文件_参考文献标题	outline
+a	标准文件_参考文献条目	
+affffb	标准文件_段	
+affe	标准文件_二级条标题	outline
+afffff3	标准文件_发布	
+ad	标准文件_方框数字列项	
+afffff4	标准文件_封面标准编号	
+afffff5	标准文件_封面标准分类号	
+afffff6	标准文件_封面标准名称	
+afffff7	标准文件_封面标准英文名称	
+afffff8	标准文件_封面发布日期	
+afffff9	标准文件_封面密级	
+afffffa	标准文件_封面实施日期	
+afffffb	标准文件_封面抬头	
+aff3	标准文件_附录标识	outline
+aff	标准文件_附录表标题	
+aff4	标准文件_附录一级条标题	outline
+aff5	标准文件_附录二级条标题	outline
+afffffc	标准文件_附录公式	
+aff6	标准文件_附录三级条标题	outline
+aff7	标准文件_附录四级条标题	outline
+af9	标准文件_附录图标题	
+aff8	标准文件_附录五级条标题	outline
+af0	标准文件_附录英文标识	outline
+affffff	标准文件_附录章标题	outline
+affffff0	标准文件_公式后的破折号	
+a6	标准文件_前言、引言标题	outline
+affffff1	标准文件_目次、标准名称标题	
+affffff2	标准文件_目录标题	
+af1	标准文件_破折号列项	
+afc	标准文件_破折号列项（二级）	
+afff	标准文件_三级条标题	outline
+affffff4	标准文件_示例后续	
+aff9	标准文件_数字编号列项	
+afff0	标准文件_四级条标题	outline
+affffff6	脚注文本 字符	
+affffff7	标准文件_条文脚注	
+af4	标准文件_图表脚注	
+affffff9	标准文件_图表脚注内容	
+afff1	标准文件_五级条标题	outline
+affc	标准文件_章标题	outline
+affd	标准文件_一级条标题	outline
+affffffa	标准文件_一致程度	
+affffffb	标准文件_引言标题	outline
+affffffc	标准文件_英文图表脚注	
+af6	标准文件_数字编号列项（二级）	
+af	标准文件_英文注：	
+aff0	标准文件_英文注×：	
+aff2	标准文件_正文表标题	
+affffffd	标准文件_正文公式	
+afd	标准文件_正文图标题	
+afff3	标准文件_正文英文表标题	
+afb	标准文件_正文英文图标题	
+af7	标准文件_编号列项（三级）	
+a1	二级无标题条	
+afffffff	发布部门	
+afffffff0	发布日期	
+afffffff1	封面标准代替信息	
+afffffff2	封面标准名称	
+afffffff3	封面标准文稿编辑信息	
+afffffff4	封面标准文稿类别	
+afffffff5	封面标准英文名称	
+afffffff6	封面一致性程度标识	
+afffffff7	封面正文	
+afffffff8	附录二级无标题条	outline
+afffffff9	附录三级无标题条	outline
+afffffffa	附录四级无标题条	outline
+afffffffb	附录图	outline
+af2	标准文件_一级项	
+afffffffc	附录五级无标题条	outline
+afffffffd	附录性质	
+afffffffe	附录一级无标题条	outline
+affffffff1	脚注后续	
+afff4	列项——	
+affffffff2	列项·	
+affffffff3	目次、索引正文	
+affffffff4	其他标准称谓	
+affffffff5	其他发布部门	
+a2	三级无标题条	
+affffffff6	实施日期	
+a3	四级无标题条	
+affffffff9	无标题条	
+a4	五级无标题条	
+a0	一级无标题条	
+affffffffc	注:后续	
+affffffffd	注×:后续	
+affffffffe	标准文件_一级无标题	outline
+afffffffff	标准文件_五级无标题	outline
+afffffffff0	标准文件_三级无标题	outline
+afffffffff1	标准文件_二级无标题	outline
+afffffffff2	标准_四级无标题	
+afffffffff3	标准文件_四级无标题	outline
+aff1	标准文件_大写罗马数字编号列项	
+ae	标准文件_小写罗马数字编号列项	
+afffffffff4	标准文件_附录标题	outline
+afffffffff5	标准文件_二级项	
+af3	标准文件_三级项	
+affa	图表脚注说明	
+af5	标准文件_字母编号列项（一级）	
+afffffffff6	标准文件_索引字母	
+afffffffff7	标准文件_附录前	
+afffffffff8	标准文件_正文标准名称	
+afffffffff9	标准文件_表格	
+afff2	标准文件_注：	
+a5	标准文件_注×：	
+ac	标准文件_示例：	
+afa	标准文件_示例×：	
+Char	标准文件_段 Char	
+afffffffffb	标准文件_表格续	
+2	标准文件_二级项2	
+21	标准文件_三级项2	
+20	标准文件_一级项2	
+afffffffffe	标准文件_提示	
+affffffffff	标准文件_来源	
+affffffffff0	标准文件_图表说明	
+affffffffff1	其他发布日期	
+affffffffff2	其他实施日期	
+affffffffff3	标准文件_文件编号	
+affffffffff4	标准文件_替换文件编号	
+affffffffff5	标准文件_文件名称	
+af8	标准文件_附录图标号	
+afe	标准文件_附录表标号	
+a7	标准文件_引言一级条标题	
+a8	标准文件_引言二级条标题	
+a9	标准文件_引言三级条标题	
+aa	标准文件_引言四级条标题	
+ab	标准文件_引言五级条标题	
+affffffffff6	标准文件_注后	
+X	标准文件_注X后	
+affffffffff7	标准文件_示例后	
+X0	标准文件_示例X后	
+X1	标准文件_示例X后 字符	
+affffffffff8	标准文件_索引项	
+affffffffff9	标准文件_附录一级无标题	outline
+affffffffffa	标准文件_附录二级无标题	outline
+affffffffffb	标准文件_附录三级无标题	outline
+affffffffffc	标准文件_附录四级无标题	outline
+affffffffffd	标准文件_附录五级无标题	outline
+afffffffffa	标准文件_示例内容	
+affffffffffe	标准文件_引言一级无标题	
+afffffffffff	标准文件_引言二级无标题	
+afffffffffff0	标准文件_引言三级无标题	
+afffffffffff1	标准文件_引言四级无标题	
+afffffffffff2	标准文件_引言五级无标题	
+afffffffffff3	标准文件_索引标题	
+afffffffffff4	标准文件_脚注内容	
+afffffffffff5	标准文件_术语条一	
+afffffffffff6	标准文件_术语条二	
+afffffffffff7	标准文件_术语条三	
+afffffffffff8	标准文件_术语条四	
+afffffffffff9	标准文件_术语条五	
+afffffffffffa	发布	
