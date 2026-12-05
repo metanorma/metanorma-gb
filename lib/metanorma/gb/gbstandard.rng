@@ -80,6 +80,9 @@
       <optional>
         <ref name="gbsecurityclassification"/>
       </optional>
+      <optional>
+        <ref name="gbdraftcategory"/>
+      </optional>
     </define>
     <define name="term-clause">
       <element name="clause">
@@ -230,6 +233,17 @@
   <define name="gbsecurityclassification">
     <element name="security-classification">
       <text/>
+    </element>
+  </define>
+  <define name="gbdraftcategory">
+    <element name="draftcategory">
+      <choice>
+        <value>working-group-discussion</value>
+        <value>draft-for-comments</value>
+        <value>review-discussion</value>
+        <value>draft-for-review</value>
+        <value>draft-for-approval</value>
+      </choice>
     </element>
   </define>
   <define name="gbcommittee">

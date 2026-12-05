@@ -118,18 +118,27 @@ module IsoDoc
         end
       end
 
+      # The 文稿类别 the document names (the draft-category attribute),
+      # for a draft whose category the stage alone does not settle
+      def draft_category(isoxml)
+        isoxml.at(ns("//bibdata/ext/draftcategory"))&.text
+      end
+
       def doctype(isoxml, out)
         super
         @lang == "zh" and set(:doctypelabel, get[:doctype_display])
       end
 
-      # The stage in the document language: the 文稿类别 of a draft, as
+      # The stage in the document language: the 文稿类别 of a draft —
+      # the one the document names, else the one its stage implies — as
       # the cover states it in parentheses and the stage band names it;
       # 标准/Standard once published; the stage abbreviation otherwise.
       def stage_name(docstatus)
-        key = docstatus.text
-        @i18n.get["stage_names"]&.[](key) ||
-          (@lang == "zh" && STAGE_ABBRS_CN[key.to_sym]) ||
+        labels = @i18n.get
+        key = draft_category(docstatus.document) ||
+          labels["stage_categories"]&.[](docstatus.text)
+        labels["draft_categories"]&.[](key) ||
+          (@lang == "zh" && STAGE_ABBRS_CN[docstatus.text.to_sym]) ||
           docstatus["abbreviation"]
       end
 

@@ -24,6 +24,7 @@ module Metanorma
         attribute :ccs, :string, collection: true
         attribute :plannumber, :string
         attribute :security_classification, :string
+        attribute :draft_category, :string
 
         xml do
           element "ext"
@@ -32,6 +33,7 @@ module Metanorma
           map_element "ccs", to: :ccs
           map_element "plannumber", to: :plannumber
           map_element "security-classification", to: :security_classification
+          map_element "draftcategory", to: :draft_category
         end
       end
     end
