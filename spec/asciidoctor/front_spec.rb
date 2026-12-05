@@ -350,7 +350,7 @@ RSpec.describe Metanorma::Gb do
   <legal-statement>
     <clause>
       
-      <p id="_">在提交反馈意见时，请将您知道的相关专利连同支持文件一并附上。</p>
+      <p id="_">在提交反馈意见时，请将您知道的相关专利连同支持性文件一并附上。</p>
       
     </clause>
   </legal-statement>
