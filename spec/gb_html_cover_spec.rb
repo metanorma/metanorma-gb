@@ -105,6 +105,16 @@ type="presentation" flavor="gb">
     expect(text_of(cover.at(".gb-cover-implemented"))).to eq("2027-07-01 Implementation Date")
   end
 
+  it "states the security classification when the document carries one" do
+    classified = zh_draft.sub("<plannumber>20190001</plannumber>",
+                              "<plannumber>20190001</plannumber>" \
+                              "<security-classification>内部</security-classification>")
+    cover, = cover(classified)
+    expect(text_of(cover.at(".gb-cover-security"))).to eq("密级：内部")
+    cover, = cover(zh_draft)
+    expect(cover.at(".gb-cover-security")).to be_nil
+  end
+
   it "falls back to the issuing bodies of the standard's scope" do
     cover, = cover(zh_draft.sub(%r{<contributor>.*?</contributor>}m, ""))
     expect(text_of(cover.at(".gb-cover-issuer"))).to include("国家标准化管理委员会")

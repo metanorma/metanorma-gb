@@ -17,6 +17,9 @@
     <span class="category-1">ICS {{ libraryid_ics }} </span>
     <span class="category-2">{{ libraryid_ccs }}</span>
   </div>
+  {% if security_line %}
+  <div class="coverpage-security"><span>{{ security_line }}</span></div>
+  {% endif %}
 
   <div class="coverpage-logo">
     <div class="coverpage-logo-gb-img">{{ standard_logo }}</div>

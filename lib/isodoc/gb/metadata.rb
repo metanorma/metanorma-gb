@@ -214,6 +214,13 @@ module IsoDoc
         set(:libraryid_ics, ics.empty? ? "XXX" : ics.join(", "))
         set(:libraryid_ccs, ccs.empty? ? "XXX" : ccs.join(", "))
         set(:libraryid_plan, p ? p.text : "XXX")
+        sc = isoxml.at(ns("//bibdata/ext/security-classification"))&.text
+        sc and set(:security_line, security_line(sc))
+      end
+
+      def security_line(classification)
+        colon = @lang == "zh" ? "：" : ": "
+        "#{@labels['security_lbl']}#{colon}#{classification}"
       end
 
       def part_label(partnumber, lang)

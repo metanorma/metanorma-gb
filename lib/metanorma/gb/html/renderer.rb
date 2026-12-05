@@ -90,7 +90,18 @@ module Metanorma
             "doc_id" => cover_doc_id(bibdata),
             "supersedes_label" => labels["supercedes_lbl"],
             "supersedes" => cover_supersedes(bibdata),
+            "security_line" => cover_security_line(bibdata, lang, labels),
           }
+        end
+
+        # The 密级 of a classified standard, as the document states it
+        def cover_security_line(bibdata, lang, labels)
+          sc = cover_date_text(
+            safe_attr(cover_ext(bibdata), :security_classification),
+          )
+          return nil if sc.to_s.empty?
+
+          "#{labels['security_lbl']}#{lang == 'zh' ? '：' : ': '}#{sc}"
         end
 
         # The class of the standard (its 称谓) and its issuing body: the
