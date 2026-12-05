@@ -1215,10 +1215,13 @@ DEPENDENCIES
   canon
   guard
   guard-rspec
+  isodoc (~> 3.7.9)
   kaleidl
   metanorma
   metanorma-gb!
+  metanorma-standoc (~> 3.5.42)
   rake
+  relaton (~> 3.1.8)
   rspec
   rubocop
   rubocop-performance
