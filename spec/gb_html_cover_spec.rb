@@ -124,6 +124,16 @@ type="presentation" flavor="gb">
     expect(text_of(cover.at(".gb-cover-draft"))).to eq("（送审讨论稿）")
   end
 
+  it "names a group standard 团体标准" do
+    national = "<gbscope>national</gbscope><gbprefix>GB</gbprefix>" \
+               "<gbmandate>recommended</gbmandate>"
+    group = zh_draft.sub(national,
+                         "<gbscope>group</gbscope><gbprefix>ABC</gbprefix>" \
+                         "<gbmandate>recommended</gbmandate>")
+    cover, = cover(group)
+    expect(text_of(cover.at(".gb-cover-class"))).to eq("团体标准")
+  end
+
   it "falls back to the issuing bodies of the standard's scope" do
     cover, = cover(zh_draft.sub(%r{<contributor>.*?</contributor>}m, ""))
     expect(text_of(cover.at(".gb-cover-issuer"))).to include("国家标准化管理委员会")

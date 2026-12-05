@@ -39,7 +39,7 @@ module Metanorma
         GB_6: { category: "Document Attributes",
                 error: "%s is not a recognised script", severity: 2 },
         GB_7: { category: "Document Attributes",
-                error: "%s is improperly formatted for social standards",
+                error: "%s is improperly formatted for group standards (团体标准)",
                 severity: 2 },
         GB_8: { category: "Document Attributes",
                 error: "%s is improperly formatted for enterprise standards",
@@ -72,6 +72,8 @@ module Metanorma
                  severity: 2 },
         GB_20: { category: "Style", error: "No Chinese Title Part!",
                  severity: 2 },
+        GB_21: { category: "Document Attributes",
+                 error: "%s is not a recognised scope", severity: 2 },
       }.freeze
 
       def log_messages
