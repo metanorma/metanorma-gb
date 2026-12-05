@@ -1,0 +1,122 @@
+# TCS 2010 (GB standard drafting template) Word style catalogue
+# Extracted from tcs-stylesheet.html (Word HTML export of TCS.doc): CSS class -> mso-style-name
+MsoNormal	
+MsoIndex1	
+MsoIndex2	
+MsoIndex3	
+MsoIndex4	
+MsoIndex5	
+MsoIndex6	
+MsoIndex7	
+MsoIndex8	
+MsoIndex9	
+MsoToc1	
+MsoToc2	
+MsoToc3	
+MsoToc4	
+MsoToc5	
+MsoToc6	
+MsoToc7	
+MsoToc8	
+MsoToc9	
+MsoFootnoteText	
+MsoHeader	
+MsoFooter	
+MsoIndexHeading	
+MsoCaption	
+MsoEndnoteText	
+MsoDocumentMap	
+a	段
+a0	一级条标题
+a1	标准书脚_奇数页
+a2	标准书眉_奇数页
+a3	章标题
+a4	二级条标题
+2	封面标准号2
+a5	列项——（一级）
+a6	列项●（二级）
+a7	目次、标准名称标题
+a8	三级条标题
+a9	示例
+aa	数字编号列项（二级）
+ab	四级条标题
+ac	五级条标题
+ad	注：
+ae	注×：
+af	字母编号列项（一级）
+af0	列项◆（三级）
+af1	编号列项（三级）
+af2	示例×：
+af3	二级无
+af4	注：（正文）
+af5	注×：（正文）
+af6	标准标志
+af7	标准称谓
+af8	标准书脚_偶数页
+af9	标准书眉_偶数页
+afa	标准书眉一
+afb	参考文献
+afc	参考文献、索引标题
+afe	发布部门
+aff	发布日期
+aff0	封面标准代替信息
+1	封面标准号1
+aff1	封面标准名称
+aff2	封面标准英文名称
+aff3	封面一致性程度标识
+aff4	封面标准文稿类别
+aff5	封面标准文稿编辑信息
+aff6	封面正文
+aff7	附录标识
+aff8	附录标题
+aff9	附录表标号
+affa	附录表标题
+affb	附录二级条标题
+affc	附录二级无
+affd	附录公式
+affe	附录公式编号制表符
+afff	附录三级条标题
+afff0	附录三级无
+afff1	附录数字编号列项（二级）
+afff2	附录四级条标题
+afff3	附录四级无
+afff4	附录图标号
+afff5	附录图标题
+afff6	附录五级条标题
+afff7	附录五级无
+afff8	附录章标题
+afff9	附录一级条标题
+afffa	附录一级无
+afffb	附录字母编号列项（一级）
+afffc	列项说明
+afffd	列项说明数字编号
+afffe	目次、索引正文
+affff	其他标准标志
+affff0	其他标准称谓
+affff1	其他发布部门
+affff2	前言、引言标题
+affff3	三级无
+affff4	实施日期
+affff5	示例后文字
+affff6	首示例
+affff7	四级无
+affff8	条文脚注
+affff9	图标脚注说明
+affffa	图表脚注说明
+affffb	图的脚注
+affffc	文献分类号
+affffd	五级无
+affffe	一级无
+afffff	正文表标题
+afffff0	正文公式编号制表符
+afffff1	正文图标题
+afffff2	终结线
+afffff3	其他发布日期
+afffff4	其他实施日期
+20	封面标准名称2
+21	封面标准英文名称2
+22	封面一致性程度标识2
+23	封面标准文稿类别2
+24	封面标准文稿编辑信息2
+afffff5	示例内容
+WordSection1	
