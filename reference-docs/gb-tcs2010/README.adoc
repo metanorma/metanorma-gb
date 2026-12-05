@@ -1,18 +1,12 @@
-= TCS 2010 — the GB standard drafting template
+= TCS 2010 — the earlier GB standard drafting template
 
-The reference Word template of the Chinese national standards (TCS 2010,
-the SAC template tool; its predecessor was TDS). This is the golden the GB
-DOCX output is built against.
+TCS 2010 (the SAC template tool of 2010; its predecessor was TDS) is kept
+for the styles it names that the current tool inherited. The current golden
+is SET 2025 in `gb-set2025/`.
 
 * `TCS.doc` — the template document (Word 97-2003). The cover is a protected
-  form; the protection password is `zhangcheng` (see the installation notes,
-  item 5). Unprotect it before converting the document to `.docx`.
-* `tcs-stylesheet.html` — Word's HTML export of the same document; carries the
-  full style table.
+  form; the protection password is `zhangcheng` (installation notes, item 5).
+* `tcs-stylesheet.html` — Word's HTML export of the same document.
 * `styles.txt` — the style catalogue extracted from that export: the HTML class
-  of each style and its Word style name (章标题 chapter title, 一级条标题
-  level-1 clause title, 封面标准号 cover standard number, 封面一致性程度标识
-  cover conformity identification, 发布部门 issuing department, 实施日期
-  implementation date, 文献分类号 classification number, the annex and list
-  variants, and so on). It is the source of a GB `style_mapping.yml`.
+  of each style and its Word style name.
 * `安装说明.txt` — the installation notes of the TCS 2010 revision (Chinese).

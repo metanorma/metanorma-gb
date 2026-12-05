@@ -1,0 +1,58 @@
+# SET 2025 template: industry (t4.dotx)
+
+## word/document.xml
+ICS
+FORMTEXT
+CCS
+FORMTEXT 点击此处添加CCS号
+FORMTEXT
+中华人民共和国 FORMTEXT      行业标准
+FORMTEXT XX/T  FORMTEXT XXXXX— FORMTEXT XXXX
+FORMTEXT 代替 XX/T
+900430270065500
+FORMTEXT 点击此处添加标准名称
+FORMTEXT 点击此处添加标准名称的英文译名
+FORMTEXT (点击此处添加与国际标准一致性程度的标识)
+FORMDROPDOWN
+FORMTEXT
+FORMDROPDOWN
+FORMTEXT XXXX -  FORMTEXT XX -  FORMTEXT XX发布
+FORMTEXT XXXX -  FORMTEXT XX -  FORMTEXT XX实施
+FORMTEXT        发布
+899795925322000
+点击此处添加标准名称
+范围
+==请在此处编写适用范围==
+规范性引用文件
+下列文件中的内容通过文中的规范性引用而构成本文件必不可少的条款。其中，注日期的引用文件，仅该日期对应的版本适用于本文件；不注日期的引用文件，其最新版本（包括所有的修改单）适用于本文件。
+==请在此处逐条编写规范性引用文件==
+术语和定义
+点击并选择适当的引导语
+==请在此处继续编写术语和定义==
+==请在此处继续编写正文==
+
+## word/footnotes.xml
+
+## word/header1.xml
+Q/LB.□XXXXX-XXXX
+
+## word/footer1.xml
+PAGE   \* MERGEFORMAT2
+
+## word/header2.xml
+
+## word/footer2.xml
+
+## word/header3.xml
+STYLEREF  标准文件_文件编号  \* MERGEFORMAT XX/T XXXXX—XXXX
+
+## word/header4.xml
+STYLEREF  标准文件_文件编号  \* MERGEFORMAT XX/T XXXXX—XXXX
+
+## word/footer3.xml
+PAGE   \* MERGEFORMAT1
+
+## word/glossary/document.xml
+单击或点击此处输入文字。
+选择一项。
+选择一项。
