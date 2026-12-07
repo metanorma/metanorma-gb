@@ -1,0 +1,396 @@
+# SET 2025 Word style → metanorma construct mapping.
+#
+# MECE partition of data/gb/style_inventory.yml: every style name of the six
+# SET 2025 templates is listed exactly once, under `constructs`, `not_emitted`
+# or `todo`. spec/data/gb/style_inventory_spec.rb re-derives the inventory
+# from the binaries and asserts that partition, so a style added, renamed or
+# dropped by a template revision fails the suite until this file follows.
+#
+# * `constructs` maps a Word style name to the semantic XML construct it
+#   renders — a list where one style serves several contexts. The keys are
+#   defined in `construct_vocabulary`, where `[N]` stands for every depth;
+#   the bracket predicates give the clause depth, the variant and the language.
+# * `not_emitted` records, with its reason, a style that no construct renders
+#   through: Word's own defaults, linked character styles, collaboration UI.
+# * `todo` is an undecided mapping. It is never guessed: the style stays here
+#   with the open question, and moves once evidence settles it.
+#
+# Evidence used for each decision: the static parts of the templates (cover,
+# headers, footers), the numbering a style binds to (data/gb/numbering.yml),
+# and the style names the SET 2025 add-in applies (StandardEditor.dll).
+# A style's numId is NOT stable across templates — resolve it through the
+# inventory of the template in hand, never through this file.
+#
+# Issues: metanorma-gb#237 (this extraction), #227 (goldens and mapping),
+# #212 (SET 2025 port). The DocumentStyle consumer of both files is
+# metanorma/standoc-models#62.
+
+construct_vocabulary:
+  # ── Body text and clauses ──
+  p: a body paragraph
+  clause/title[N]: title of a numbered clause at depth N; 1 is 章, 2 is 一级条, … 6 is 五级条
+  clause[titleless][N]: a titleless clause at depth N — its number leads the text
+  clause[titleless]: a titleless clause of no fixed depth (generic style)
+  body/title: the standard's name opening the body, under the NEW_STAND_NAME content control
+  # ── Foreword, introduction ──
+  foreword/title: the 前言 heading
+  introduction/title: the 引言 heading
+  introduction/clause/title[N]: title of a clause at depth N inside the introduction
+  introduction/clause[titleless][N]: a titleless clause at depth N inside the introduction
+  # ── Annexes ──
+  annex/title: the title text of an annex
+  annex/title/label: the annex label 附录A (outline level 0, upperLetter numbering)
+  annex/title/label[@language=en]: the English annex label 附 录(Annex) A
+  annex/title/normativity: （规范性） / （资料性）
+  annex/clause/title[N]: title of a clause at depth N inside an annex (A.1 is N = 2); N = 1 is unnumbered
+  annex/clause[titleless][N]: a titleless clause at depth N inside an annex
+  annex/figure: the paragraph carrying a figure inside an annex
+  annex/figure/name: an annex figure caption 图A.1
+  annex/figure/label: the annex letter of an annex figure number
+  annex/table/name: an annex table caption 表A.1
+  annex/table/label: the annex letter of an annex table number
+  annex/formula: a formula inside an annex
+  # ── Notes and examples ──
+  note: an unnumbered note 注：
+  note[numbered]: a numbered note 注1：
+  note/p: a paragraph continuing a note
+  note[numbered]/p: a paragraph continuing a numbered note
+  note[@language=en]: an English note
+  note[numbered][@language=en]: a numbered English note
+  example: an unnumbered example 示例：
+  example[numbered]: a numbered example 示例1：
+  example/p: a paragraph continuing an example
+  example[numbered]/p: a paragraph continuing a numbered example
+  # ── Figures, tables, formulas ──
+  figure/name: a figure caption 图1
+  figure/name[@language=en]: an English figure caption Figure 1
+  figure/footnote: a lettered footnote to a figure (a, b, c)
+  figure/footnote[@language=en]: an English footnote to a figure
+  table/name: a table caption 表1
+  table/name[@language=en]: an English table caption Table 1
+  table/footnote: a lettered footnote below a table (a, b, c)
+  table/footnote[@language=en]: an English footnote below a table
+  table//p: a paragraph in a table cell
+  formula: a formula
+  # ── Lists ──
+  ul/li[dash]: a dash list item ——
+  ul/li[dash][level=2]: a second-level dash list item
+  ul/li[unmarked][level=2]: a second-level list item without a marker
+  ul/li[bullet]: a bullet list item
+  ul/li[bullet][level=3]: a third-level bullet list item
+  ol/li[decimal]: a decimal list item 1)
+  ol/li[decimal][level=2]: a second-level decimal list item
+  ol/li[paren-decimal][level=3]: a third-level decimal list item (3)
+  ol/li[letter]: a lettered list item a)
+  ol/li[roman-upper]: an upper-roman list item I)
+  ol/li[roman-lower]: a lower-roman list item i)
+  ol/li[boxed-decimal]: a boxed-number list item [1]
+  # ── Terms ──
+  term[N]: a term entry at depth N (3.1 is N = 1)
+  term/termsource: the term source ［来源：…］
+  # ── Footnotes ──
+  fn/reference: the footnote reference mark in the text
+  fn/p: a footnote's text
+  # ── Back matter ──
+  bibliography/title: the 参考文献 heading
+  bibliography/bibitem: a bibliography entry [1]
+  indexsect/title: the 索引 heading
+  indexsect/letter: an index letter heading
+  indexsect/index: an index entry
+  # ── Table of contents ──
+  toc/title: the 目次 heading
+  toc/entry[N]: a table-of-contents entry at depth N
+  # ── Inline ──
+  strong: strongly emphasised text
+  em: emphasised text
+  link: a hyperlink
+  quote: a quotation
+  # ── Cover and page furniture (rendered from bibdata) ──
+  cover/kind: the kind-of-document line 中华人民共和国国家标准
+  cover/identifier: the document number GB/T 20223—2026
+  cover/identifier-replaces: the number of the standard replaced
+  cover/title: the standard's name on the cover
+  cover/title[@language=en]: the standard's English name on the cover
+  cover/ics: the ICS number
+  cover/ccs: the CCS number (中国标准文献分类号)
+  cover/conformity: the conformity identifier IDT / MOD / NEQ
+  cover/draft-category: the draft category 征求意见稿, 送审稿, 报批稿 …
+  cover/date-issued: the issue date 发布
+  cover/date-implemented: the implementation date 实施
+  cover/issuer: the issuing body 发布部门
+  cover/security-classification: the security classification 密级
+  header: a page header paragraph; the cover's ICS and CCS lines use it too
+  header[odd]: the running head of odd pages
+  header[even]: the running head of even pages
+  footer: a page footer paragraph
+  footer[odd]: the page footer of odd pages
+  footer[even]: the page footer of even pages
+  footer/page-number: the page number field
+
+constructs:
+  # ── Body text and clauses ──
+  标准文件_段: p
+  标准文件_标准正文: p
+  标准文件_正文标准名称: body/title
+  标准文件_章标题: clause/title[1]
+  标准文件_一级条标题: clause/title[2]
+  标准文件_二级条标题: clause/title[3]
+  标准文件_三级条标题: clause/title[4]
+  标准文件_四级条标题: clause/title[5]
+  标准文件_五级条标题: clause/title[6]
+  标准文件_一级无标题: clause[titleless][2]
+  标准文件_二级无标题: clause[titleless][3]
+  标准文件_三级无标题: clause[titleless][4]
+  标准文件_四级无标题: clause[titleless][5]
+  标准文件_五级无标题: clause[titleless][6]
+  # the 条 family is the auto-numbered counterpart of the 无标题 family
+  一级无标题条: clause[titleless][2]
+  二级无标题条: clause[titleless][3]
+  三级无标题条: clause[titleless][4]
+  四级无标题条: clause[titleless][5]
+  五级无标题条: clause[titleless][6]
+  无标题条: clause[titleless]
+  # a stray duplicate whose name lost the 文件 (level 4 = depth 5)
+  标准_四级无标题: clause[titleless][5]
+
+  # ── Foreword, introduction ──
+  "标准文件_前言、引言标题": [foreword/title, introduction/title]
+  前言标题: foreword/title
+  标准文件_引言标题: introduction/title
+  标准文件_引言一级条标题: introduction/clause/title[1]
+  标准文件_引言二级条标题: introduction/clause/title[2]
+  标准文件_引言三级条标题: introduction/clause/title[3]
+  标准文件_引言四级条标题: introduction/clause/title[4]
+  标准文件_引言五级条标题: introduction/clause/title[5]
+  标准文件_引言一级无标题: introduction/clause[titleless][1]
+  标准文件_引言二级无标题: introduction/clause[titleless][2]
+  标准文件_引言三级无标题: introduction/clause[titleless][3]
+  标准文件_引言四级无标题: introduction/clause[titleless][4]
+  标准文件_引言五级无标题: introduction/clause[titleless][5]
+
+  # ── Annexes ──
+  标准文件_附录标识: annex/title/label
+  标准文件_附录英文标识: annex/title/label[@language=en]
+  附录性质: annex/title/normativity
+  标准文件_附录标题: annex/title
+  标准文件_附录章标题: annex/clause/title[1]
+  标准文件_附录一级条标题: annex/clause/title[2]
+  标准文件_附录二级条标题: annex/clause/title[3]
+  标准文件_附录三级条标题: annex/clause/title[4]
+  标准文件_附录四级条标题: annex/clause/title[5]
+  标准文件_附录五级条标题: annex/clause/title[6]
+  标准文件_附录一级无标题: annex/clause[titleless][2]
+  标准文件_附录二级无标题: annex/clause[titleless][3]
+  标准文件_附录三级无标题: annex/clause[titleless][4]
+  标准文件_附录四级无标题: annex/clause[titleless][5]
+  标准文件_附录五级无标题: annex/clause[titleless][6]
+  附录一级无标题条: annex/clause[titleless][2]
+  附录二级无标题条: annex/clause[titleless][3]
+  附录三级无标题条: annex/clause[titleless][4]
+  附录四级无标题条: annex/clause[titleless][5]
+  附录五级无标题条: annex/clause[titleless][6]
+  附录图: annex/figure
+  标准文件_附录图标题: annex/figure/name
+  标准文件_附录图标号: annex/figure/label
+  标准文件_附录表标题: annex/table/name
+  标准文件_附录表标号: annex/table/label
+  标准文件_附录公式: annex/formula
+
+  # ── Notes and examples ──
+  标准文件_注：: note
+  标准文件_注×：: note[numbered]
+  标准文件_英文注：: note[@language=en]
+  标准文件_英文注×：: note[numbered][@language=en]
+  "注:后续": note/p
+  "注×:后续": note[numbered]/p
+  标准文件_注后: note/p
+  标准文件_注X后: note[numbered]/p
+  标准文件_示例：: example
+  标准文件_示例×：: example[numbered]
+  标准文件_示例后续: example/p
+  标准文件_示例后: example/p
+  标准文件_示例内容: example/p
+  标准文件_示例X后: example[numbered]/p
+
+  # ── Figures, tables, formulas ──
+  标准文件_正文图标题: figure/name
+  标准文件_正文英文图标题: figure/name[@language=en]
+  标准文件_正文表标题: table/name
+  标准文件_正文英文表标题: table/name[@language=en]
+  标准文件_图表脚注: [figure/footnote, table/footnote]
+  图表脚注说明: [figure/footnote, table/footnote]
+  标准文件_英文图表脚注: ["figure/footnote[@language=en]", "table/footnote[@language=en]"]
+  # a character style: the lettering of a figure or table footnote's text
+  标准文件_图表脚注内容: [figure/footnote, table/footnote]
+  标准文件_表格: table//p
+  标准文件_正文公式: formula
+
+  # ── Lists ──
+  标准文件_破折号列项: ul/li[dash]
+  标准文件_破折号列项（二级）: ul/li[dash][level=2]
+  列项——: ul/li[dash]
+  列项·: ul/li[bullet]
+  标准文件_数字编号列项: ol/li[decimal]
+  标准文件_数字编号列项（二级）: ol/li[decimal][level=2]
+  标准文件_编号列项（三级）: ol/li[paren-decimal][level=3]
+  标准文件_字母编号列项（一级）: ol/li[letter]
+  标准文件_大写罗马数字编号列项: ol/li[roman-upper]
+  标准文件_小写罗马数字编号列项: ol/li[roman-lower]
+  标准文件_方框数字列项: ol/li[boxed-decimal]
+  # the 项 family is the three-level list the add-in applies to pasted items
+  标准文件_一级项: ul/li[dash]
+  标准文件_二级项: ul/li[unmarked][level=2]
+  标准文件_三级项: ul/li[bullet][level=3]
+  标准文件_一级项2: ul/li[dash]
+  标准文件_二级项2: ul/li[unmarked][level=2]
+  标准文件_三级项2: ul/li[bullet]
+
+  # ── Terms ──
+  标准文件_术语条一: term[1]
+  标准文件_术语条二: term[2]
+  标准文件_术语条三: term[3]
+  标准文件_术语条四: term[4]
+  标准文件_术语条五: term[5]
+  标准文件_来源: term/termsource
+
+  # ── Footnotes ──
+  footnote reference: fn/reference
+  footnote text: fn/p
+  标准文件_条文脚注: fn/p
+  标准文件_脚注内容: fn/p
+  脚注后续: fn/p
+
+  # ── Back matter ──
+  标准文件_参考文献标题: bibliography/title
+  标准文件_参考文献条目: bibliography/bibitem
+  标准文件_索引标题: indexsect/title
+  标准文件_索引字母: indexsect/letter
+  标准文件_索引项: indexsect/index
+
+  # ── Table of contents ──
+  标准文件_目录标题: toc/title
+  toc 1: toc/entry[1]
+  toc 2: toc/entry[2]
+  toc 3: toc/entry[3]
+  toc 4: toc/entry[4]
+  toc 5: toc/entry[5]
+  toc 6: toc/entry[6]
+  toc 7: toc/entry[7]
+  目录 21: toc/entry[1]
+  目录 31: toc/entry[2]
+  目录 41: toc/entry[3]
+  目录 51: toc/entry[4]
+  目录 61: toc/entry[5]
+  目录 71: toc/entry[6]
+  目录 81: toc/entry[7]
+  目录 91: toc/entry[8]
+
+  # ── Inline ──
+  Strong: strong
+  Emphasis: em
+  Hyperlink: link
+  Quote: quote
+
+  # ── Cover and page furniture ──
+  标准称谓: cover/kind
+  标准文件_文件编号: cover/identifier
+  标准文件_封面标准编号: cover/identifier
+  标准文件_替换文件编号: cover/identifier-replaces
+  标准文件_标准代替: cover/identifier-replaces
+  封面标准代替信息: cover/identifier-replaces
+  标准文件_文件名称: cover/title
+  标准文件_封面标准名称: cover/title
+  封面标准名称: cover/title
+  标准文件_封面标准英文名称: cover/title[@language=en]
+  封面标准英文名称: cover/title[@language=en]
+  标准文件_ICS: cover/ics
+  标准文件_封面标准分类号: cover/ccs
+  文献分类号: cover/ccs
+  封面一致性程度标识: cover/conformity
+  封面标准文稿类别: cover/draft-category
+  发布日期: cover/date-issued
+  其他发布日期: cover/date-issued
+  标准文件_封面发布日期: cover/date-issued
+  实施日期: cover/date-implemented
+  其他实施日期: cover/date-implemented
+  标准文件_封面实施日期: cover/date-implemented
+  发布部门: cover/issuer
+  其他发布部门: cover/issuer
+  标准文件_封面密级: cover/security-classification
+  header: header
+  标准文件_页眉奇数页: header[odd]
+  标准文件_页眉偶数页: header[even]
+  标准书眉一: header
+  footer: footer
+  标准文件_页脚奇数页: footer[odd]
+  标准文件_页脚偶数页: footer[even]
+  page number: footer/page-number
+
+not_emitted:
+  # ── Word's document defaults ──
+  Normal: "the document's default paragraph style; a paragraph without a pStyle resolves to it"
+  Default Paragraph Font: "the document's default character style"
+  Normal Table: "the document's default table style"
+  No List: "the document's default numbering style"
+  Default: "a WPS artifact carrying no formatting of its own"
+  Table Grid: "Word's built-in bordered table style; SET 2025 tables use 标准文件_表格"
+  Normal Indent: "Word's built-in indented body text; the base of its list paragraphs"
+  Body Text: "Word's built-in body text; SET 2025 body text is 标准文件_段"
+  Title: "Word's built-in document title; the cover uses 标准文件_文件名称"
+  Placeholder Text: "the placeholder Word shows in an empty content control"
+  Subtle Reference: "Word's citation and bibliography built-in"
+  table of figures: "Word's table-of-figures style; a GB standard carries no list of figures"
+  Balloon Text: "Word's comment balloon text"
+  个人撰写风格: "a collaboration style: text Word attributes to the author"
+  个人答复风格: "a collaboration style: text Word attributes to a reply"
+
+  # ── Word's built-in headings; SET 2025 numbers clauses through 章标题 and 条标题 ──
+  heading 1: "Word built-in heading 1; outline level 0 is 标准文件_章标题"
+  heading 2: "Word built-in heading 2; outline level 1 is 标准文件_一级条标题"
+  heading 3: "Word built-in heading 3; outline level 2 is 标准文件_二级条标题"
+  heading 4: "Word built-in heading 4; outline level 3 is 标准文件_三级条标题"
+  heading 5: "Word built-in heading 5; outline level 4 is 标准文件_四级条标题"
+  heading 6: "Word built-in heading 6; outline level 5 is 标准文件_五级条标题"
+  heading 7: "Word built-in heading 7; no SET 2025 clause reaches outline level 6"
+  heading 8: "Word built-in heading 8; no SET 2025 clause reaches outline level 7"
+  heading 9: "Word built-in heading 9; no SET 2025 clause reaches outline level 8"
+
+  # ── Linked character styles: Word derives them from the paragraph style ──
+  标题 1 字符: "linked character style of heading 1"
+  标题 2 字符: "linked character style of heading 2"
+  标题 3 字符: "linked character style of heading 3"
+  标题 4 字符: "linked character style of heading 4"
+  标题 5 字符: "linked character style of heading 5"
+  标题 6 字符: "linked character style of heading 6"
+  标题 7 字符: "linked character style of heading 7"
+  标题 8 字符: "linked character style of heading 8"
+  标题 9 字符: "linked character style of heading 9"
+  标题 字符: "linked character style of Title"
+  正文文本 字符: "linked character style of Body Text"
+  引用 字符: "linked character style of Quote"
+  批注框文本 字符: "linked character style of Balloon Text"
+  脚注文本 字符: "linked character style of footnote text"
+  页眉 字符: "linked character style of header"
+  页脚 字符: "linked character style of footer"
+  标准文件_段 Char: "linked character style of 标准文件_段"
+  标准文件_示例X后 字符: "linked character style of 标准文件_示例X后"
+
+todo:
+  标准标志: "the top line of the cover — empty in five templates, the '/' of the number in the enterprise one; an emblem line?"
+  标准文件_封面抬头: "cover letterhead line? unused in the static parts of every template"
+  封面正文: "cover body text — the patent notice? unused in the static parts of every template"
+  封面标准文稿编辑信息: "likely the draft-completed line （本草案完成时间：）, which the templates set in 封面标准英文名称"
+  其他标准称谓: "a kind-of-document line for another kind of document? unused in the static parts of every template"
+  发布: "a character style present in the four non-national templates only; role unknown"
+  标准文件_发布: "a character style; likely the word 发布 in the issuer line — unconfirmed"
+  标准文件_版本: "role unknown; unused in the static parts of every template"
+  标准文件_标准部门: "the proposing or overseeing body? role unknown"
+  标准文件_标准名称标题: "a title style based on Normal; unused in the static parts of every template"
+  标准文件_目次、标准名称标题: "a heading shared by 目次 and the standard's name? unused in the static parts of every template"
+  标准文件_一致程度: "likely the foreword sentence stating the degree of consistency with the international standard — unconfirmed"
+  标准文件_公式后的破折号: "the 式中 lead-in after a formula, or a dash item following one? unconfirmed"
+  标准文件_图表说明: "a figure/table description; how it differs from the 图表脚注 family is not evidenced"
+  标准文件_提示: "an editorial prompt to the drafter, or document content? role unknown"
+  标准文件_表格续: "likely the caption of a continued table 表1（续） — unconfirmed"
+  目次、索引正文: "a paragraph of the table of contents or the index; role unknown"
+  标准文件_附录前: "a break paragraph before an annex? role unknown"
