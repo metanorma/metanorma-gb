@@ -19,6 +19,9 @@ scheme:
     etalCount: 4
     etalDisplay: 3
   locale:
+    # GB/T 7714 writes the 文献类型标识 directly after the title, with no space
+    punct:
+      medium-lead-space: ""
     others: "et al."
     in: ""
     at: ""

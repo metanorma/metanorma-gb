@@ -101,24 +101,24 @@ RSpec.describe Metanorma::Gb::CitationStyle do
 
   it "renders a standard by its title with the [S] type marker" do
     expect(render("zh", standard))
-      .to eq("GB/T 20000.1—2014 标准化工作指南 第1部分：标准化和相关活动的通用术语 [S]. " \
+      .to eq("GB/T 20000.1—2014 标准化工作指南 第1部分：标准化和相关活动的通用术语[S]. " \
              "北京: 中国标准出版社, 2014.")
   end
 
   it "renders a monograph with its edition, production and page" do
     expect(render("zh", monograph))
-      .to eq("陈登原. 国史旧闻 [M]. 2版. 北京: 中华书局, 2000: 29.")
+      .to eq("陈登原. 国史旧闻[M]. 2版. 北京: 中华书局, 2000: 29.")
   end
 
   it "renders a journal article with 等 and 卷(期): 页码" do
     expect(render("zh", article))
-      .to eq("袁训来, 陈哲, 肖书海, 等. 蓝田生物群: 一个认识多细胞生物起源和早期演化的新窗口 [J]. " \
+      .to eq("袁训来, 陈哲, 肖书海, 等. 蓝田生物群: 一个认识多细胞生物起源和早期演化的新窗口[J]. " \
              "科学通报, 2012, 57(34): 3219-3227.")
   end
 
   it "renders an online resource with its access date after the date" do
     expect(render("zh", online)).to eq(
-      "中国互联网络信息中心. 第29次中国互联网络发展现状统计报告 [EB/OL]. (2012)[2013-03-04]. " \
+      "中国互联网络信息中心. 第29次中国互联网络发展现状统计报告[EB/OL]. (2012)[2013-03-04]. " \
       "<span class='biburl'><fmt-link target='http://www.cnnic.net.cn/dtygg/dtgg/201201/t20120116_26411.htm'>" \
       "http://www.cnnic.net.cn/dtygg/dtgg/201201/t20120116_26411.htm</fmt-link></span>.",
     )
@@ -126,17 +126,17 @@ RSpec.describe Metanorma::Gb::CitationStyle do
 
   it "renders names in the GB/T 7714 form in English documents" do
     expect(render("en", report))
-      .to eq("MASLOW A, SMITH J, DOE J, et al. A theory of human motivation [R]. " \
+      .to eq("MASLOW A, SMITH J, DOE J, et al. A theory of human motivation[R]. " \
              "Geneva: World Health Organization, 2019.")
     expect(render("en", monograph))
-      .to eq("陈登原. 国史旧闻 [M]. 2nd ed. 北京: 中华书局, 2000: 29.")
+      .to eq("陈登原. 国史旧闻[M]. 2nd ed. 北京: 中华书局, 2000: 29.")
   end
 
   it "feeds the GB reference entries of the presentation phase" do
     expect(convert_references(standard, monograph, article)).to eq(
-      ["GB/T\u00A020000.1—2014 标准化工作指南 第1部分：标准化和相关活动的通用术语 [S]. 北京: 中国标准出版社, 2014.",
-       "陈登原. 国史旧闻 [M]. 2版. 北京: 中华书局, 2000: 29.",
-       "袁训来, 陈哲, 肖书海, 等. 蓝田生物群: 一个认识多细胞生物起源和早期演化的新窗口 [J]. " \
+      ["GB/T\u00A020000.1—2014 标准化工作指南 第1部分：标准化和相关活动的通用术语[S]. 北京: 中国标准出版社, 2014.",
+       "陈登原. 国史旧闻[M]. 2版. 北京: 中华书局, 2000: 29.",
+       "袁训来, 陈哲, 肖书海, 等. 蓝田生物群: 一个认识多细胞生物起源和早期演化的新窗口[J]. " \
        "科学通报, 2012, 57(34): 3219-3227."],
     )
   end
