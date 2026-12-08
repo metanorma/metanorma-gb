@@ -3,7 +3,7 @@ require "tmpdir"
 
 # The card specifies this path for the package and checker integration spec.
 RSpec.describe Set2025::StyleSetCheck do # rubocop:disable RSpec/SpecFilePathFormat
-  def fixture(paragraph: "Body", run: "Emphasis", defined: true)
+  def fixture(paragraph: "Body", run: "Emphasis", defined: true, names: {})
     namespace = Set2025::DocxPackage::WORD_NAMESPACE
     document = <<~XML
       <w:document xmlns:w="#{namespace}">
@@ -21,8 +21,8 @@ RSpec.describe Set2025::StyleSetCheck do # rubocop:disable RSpec/SpecFilePathFor
       </w:document>
     XML
     definitions = <<~XML if defined
-      <w:style w:styleId="#{paragraph}" w:type="paragraph"/>
-      <w:style w:styleId="#{run}" w:type="character"/>
+      <w:style w:styleId="#{paragraph}" w:type="paragraph"><w:name w:val="#{names.fetch(paragraph, paragraph)}"/></w:style>
+      <w:style w:styleId="#{run}" w:type="character"><w:name w:val="#{names.fetch(run, run)}"/></w:style>
     XML
     styles = <<~XML
       <w:styles xmlns:w="#{namespace}">
@@ -65,6 +65,24 @@ RSpec.describe Set2025::StyleSetCheck do # rubocop:disable RSpec/SpecFilePathFor
     expect(violations)
       .to contain_exactly("Foreign style: ForeignBody",
                           "Foreign style: ForeignRun")
+  end
+
+  it "accepts allowlisted display names when the style IDs differ" do
+    package = fixture(names: { "Body" => "标准文件_标准正文",
+                               "Emphasis" => "Character emphasis" })
+
+    violations = described_class.violations(package,
+                                            ["标准文件_标准正文", "Character emphasis"])
+
+    expect(violations).to be_empty
+  end
+
+  it "reports the foreign display name even when its ID is allowlisted" do
+    package = fixture(names: { "Body" => "Foreign body" })
+
+    violations = described_class.violations(package, %w[Body Emphasis])
+
+    expect(violations).to eq(["Foreign style: Foreign body"])
   end
 
   it "names every missing definition even when the style is allowed" do
