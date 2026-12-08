@@ -27,7 +27,7 @@ RSpec.describe RuboCop::CLI do
     )
     raise "git ls-files failed" unless status.success?
 
-    paths.split("\0").select { |path| File.exist?(File.join(root, path)) }
+    paths.split("\0")
   end
 
   it "inspects a Ruby file with an empty cache and no network access" do
