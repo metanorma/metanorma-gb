@@ -14,8 +14,63 @@ module IsoDoc
       # annex1 title prefixing is inherited: the isodoc annex1 now emits
       # the fmt-title markup itself
 
+      # GB/T 1.1—2020 sets the figure number and title apart with an
+      # ideographic space, not the ISO em dash; a subfigure follows its
+      # figure letter without a space (图1a).
+      def subfigure_delim
+        ""
+      end
+
+      def figure_delim(_elem)
+        "　"
+      end
+
+      # GB/T 1.1—2020 sets the English term on its own line under the
+      # Chinese term; designations in different languages are never
+      # merged onto one line (the language sits on the preferred
+      # element, the expression itself carries none).
+      def merge_preferred_eligible?(first, second)
+        orig_first, orig_second, = merge_preferred_eligible_prep(first, second)
+        designation_language(orig_first) == designation_language(orig_second) and super
+      end
+
+      def designation_language(preferred)
+        preferred["language"] || preferred.at(ns("./expression"))&.[]("language")
+      end
+
+      # GB/T 1.1—2020 sets the source straight after the colon:
+      # ［来源：GB/T 1.1—2020，3.1］
+      def termsource_label(elem, sources)
+        return super unless @lang == "zh"
+
+        elem.replace(l10n("[#{@i18n.source}:#{esc sources}]"))
+      end
+
+      # GB/T 1.1—2020 sets the identifier and the title of a reference
+      # apart with an ideographic space, never a comma.
+      def norm_ref_entry_code(_ordinal, ids, _standard, datefn, _bib)
+        ret = esc((ids[:ordinal] || ids[:content] || ids[:metanorma] ||
+                   ids[:sdo]).to_s)
+        (ids[:ordinal] || ids[:metanorma]) && ids[:sdo] and
+          ret += "　#{esc ids[:sdo]}"
+        ret += datefn
+        ret.empty? and return ret
+        ids[:sdo] and ret += "　"
+        ret.gsub(/[　 ]/, "").empty? and return ""
+        "#{ret} "
+      end
+
+      def biblio_ref_entry_code(ordinal, ids, _standard, datefn, _bib)
+        ret = esc(ids[:ordinal]) || esc(ids[:content]) ||
+          esc(ids[:metanorma]) || "[#{esc ordinal.to_s}]"
+        ret = prefix_bracketed_ref("#{ret}#{datefn}")
+        if ids[:sdo] && !ids[:sdo].empty?
+          ret += "#{esc ids[:sdo]}　"
+        end
+        ret
+      end
+
       include Init
     end
   end
 end
-

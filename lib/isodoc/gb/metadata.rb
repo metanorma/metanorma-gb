@@ -113,8 +113,33 @@ module IsoDoc
                                             isoxml&.at(ns("//bibdata/ext/doctype"))&.text))
           set(:status, STATUS_CSS[docstatus.text.to_sym])
           unpublished(docstatus.text) and
-            set(:stageabbr, docstatus["abbreviation"])
+            set(:stageabbr, stage_name(docstatus))
+          set(:stagelabel, stage_name(docstatus))
         end
+      end
+
+      # The 文稿类别 the document names (the draft-category attribute),
+      # for a draft whose category the stage alone does not settle
+      def draft_category(isoxml)
+        isoxml.at(ns("//bibdata/ext/draftcategory"))&.text
+      end
+
+      def doctype(isoxml, out)
+        super
+        @lang == "zh" and set(:doctypelabel, get[:doctype_display])
+      end
+
+      # The stage in the document language: the 文稿类别 of a draft —
+      # the one the document names, else the one its stage implies — as
+      # the cover states it in parentheses and the stage band names it;
+      # 标准/Standard once published; the stage abbreviation otherwise.
+      def stage_name(docstatus)
+        labels = @i18n.get
+        key = draft_category(docstatus.document) ||
+          labels.dig("stage_categories", docstatus.text)
+        labels.dig("draft_categories", key) ||
+          (@lang == "zh" && STAGE_ABBRS_CN[docstatus.text.to_sym]) ||
+          docstatus["abbreviation"]
       end
 
       def unpublished(status)
@@ -190,13 +215,19 @@ module IsoDoc
       end
 
       def gb_library_identifier(isoxml)
-        ccs = []
         ics = isoxml.xpath(ns("//bibdata/ext/ics/code")).map(&:text)
-        isoxml.xpath(ns("//bibdata/ext/ccs")).each { |i| ccs << i.text }
+        ccs = isoxml.xpath(ns("//bibdata/ext/ccs")).map(&:text)
         p = isoxml.at(ns("//bibdata/ext/plannumber"))
         set(:libraryid_ics, ics.empty? ? "XXX" : ics.join(", "))
         set(:libraryid_ccs, ccs.empty? ? "XXX" : ccs.join(", "))
         set(:libraryid_plan, p ? p.text : "XXX")
+        sc = isoxml.at(ns("//bibdata/ext/security-classification"))&.text
+        sc and set(:security_line, security_line(sc))
+      end
+
+      def security_line(classification)
+        colon = @lang == "zh" ? "：" : ": "
+        "#{@labels['security_lbl']}#{colon}#{classification}"
       end
 
       def part_label(partnumber, lang)

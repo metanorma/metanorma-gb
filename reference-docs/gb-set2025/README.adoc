@@ -1,0 +1,34 @@
+= SET 2025 — the current GB standard drafting template
+
+SET 2025 (Standard Editor for WORD & WPS, V2.3.22.25) is the current SAC
+template tool for Chinese standards; it supersedes TCS 2010 (kept in
+`gb-tcs2010/`). This directory is the golden the GB output is built against
+(metanorma-gb#212, #213).
+
+* `templates/` — the six Word templates the installer carries, one per kind of
+  standards document. Each is a `.dotx` whose cover is a protected form.
+  **国家标准_GB-T.dotx**:: the national standard (`GB`, `GB/T` by mandate)
+  **国家标准化指导性技术文件_GB-Z.dotx**:: the guidance technical document (`GB/Z`)
+  **地方标准_DB.dotx**:: the local standard (`DB` plus the place code)
+  **行业标准.dotx**:: the sector standard (sector code + `/T`)
+  **企业标准_Q.dotx**:: the enterprise standard (`Q/` plus the enterprise code)
+  **团体标准_T.dotx**:: the social-organization standard (`T/` plus the code)
+* `styles.txt` — the GB style catalogue of every template: Word styleId, style
+  name (章标题, 一级条标题 … 五级条标题 and their 无标题条 variants, 注/注×,
+  示例/示例×, 图/表标题 and the 英文 bilingual variants, the 附录 family, the
+  列项 variants including 方框数字 and the Roman numerals, 术语条一 … 术语条五,
+  参考文献/索引, 页眉/页脚, 来源), and whether the style carries an outline level.
+  It is the source of a GB `style_mapping.yml`.
+* `structure/` — the paragraph skeleton of each template: the cover form
+  fields with their placeholders and dropdown options, the fixed lead-in
+  sentences (the normative-references wording of GB/T 1.1—2020), the headers
+  and footers with their fields (STYLEREF of the document number, PAGE).
+* `config/` — the tool's own configuration: `styles.config` (the style names
+  it manages), `templatelist.config` (the companion documents of the drafting
+  process — 标准编制说明, 会签页, 复审汇总表, 函审报告/函审单), `unit.config`,
+  `update.config`, `StandardEditor.ini`.
+
+The cover fields the forms capture: ICS, CCS, 标准称谓, 文件编号 (prefix,
+number, year), 替换文件编号, 标准名称, 英文名称, 一致性程度标识, 文稿类别
+(工作组讨论稿, 征求意见稿, 送审讨论稿, 送审稿, 报批稿), 草案完成时间, the
+patent feedback notice for drafts, 发布日期, 实施日期, 发布部门, 密级.

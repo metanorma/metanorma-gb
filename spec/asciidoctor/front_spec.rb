@@ -56,7 +56,7 @@ RSpec.describe "GB front matter conversion", type: :feature do
 <title language="zh" format="plain" type="title-main">Title 5</title>
 
 <title language="zh" format="plain" type="title-part">Title 6</title>
-<docidentifier type="gb">GB 123-1999</docidentifier><docnumber>123</docnumber><date type="published"><on>2018-01-01</on></date><contributor><role type="author"/><person>
+<docidentifier type="gb">GB 123—1999</docidentifier><docnumber>123</docnumber><date type="published"><on>2018-01-01</on></date><contributor><role type="author"/><person>
 <name><surname>Fred Bloggs</surname></name>
 </person></contributor><contributor><role type="technical-committee"/><organization><name>Technical</name></organization></contributor><contributor><role type="author"/><person>
 <name><surname>Joe Schmoe</surname></name>
@@ -129,7 +129,7 @@ RSpec.describe "GB front matter conversion", type: :feature do
 </organization></owner></copyright><relation type="adoptedFrom"><description>nonequivalent</description><bibitem>
 <title> Televisual Frequencies</title>
 <docidentifier>ISO 1012</docidentifier></bibitem>
-</relation><ext><doctype>recommendation</doctype><structuredidentifier><project-number>T/AAA 123</project-number></structuredidentifier><stagename>International standard</stagename><gbtype><gbscope>social-group</gbscope><gbprefix>AAA</gbprefix><gbmandate>recommendation</gbmandate><gbtopic>basic</gbtopic></gbtype></ext></bibdata><metanorma-extension><semantic-metadata><stage-published>false</stage-published></semantic-metadata>
+</relation><ext><doctype>recommendation</doctype><structuredidentifier><project-number>T/AAA 123</project-number></structuredidentifier><stagename>International standard</stagename><gbtype><gbscope>group</gbscope><gbprefix>AAA</gbprefix><gbmandate>recommendation</gbmandate><gbtopic>basic</gbtopic></gbtype></ext></bibdata><metanorma-extension><semantic-metadata><stage-published>false</stage-published></semantic-metadata>
 <presentation-metadata><document-scheme>2024</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels></presentation-metadata></metanorma-extension>
 <boilerplate>
   
@@ -350,7 +350,7 @@ RSpec.describe "GB front matter conversion", type: :feature do
   <legal-statement>
     <clause>
       
-      <p id="_">在提交反馈意见时，请将您知道的相关专利连同支持文件一并附上。</p>
+      <p id="_">在提交反馈意见时，请将您知道的相关专利连同支持性文件一并附上。</p>
       
     </clause>
   </legal-statement>

@@ -100,13 +100,7 @@ RSpec.describe "GB section input conversion", type: :feature do
 
 
 <terms id="_" obligation="normative">
-<title id="_">Terms and definitions</title><p id="_">For the purposes of this document, the following terms and definitions apply.</p><p id="_">ISO and IEC maintain terminology databases for use in standardization at the following addresses:</p>
-
-<ul id="_"><li><p id="_">ISO Online browsing platform: available at <link target="https://www.iso.org/obp"/></p>
-</li>
-<li><p id="_">IEC Electropedia: available at <link target="https://www.electropedia.org"/></p>
-</li>
-</ul>
+<title id="_">Terms and definitions</title><p id="_">For the purposes of this document, the following terms and definitions apply.</p>
 <term id="_" anchor="term-Term1"><preferred language="zh"><expression><name>1</name></expression></preferred> <preferred language="en"><expression><name>Term1</name></expression></preferred>
  </term>
 </terms>
@@ -114,13 +108,7 @@ RSpec.describe "GB section input conversion", type: :feature do
 <clause id="_" obligation="normative" type="terms">
 <title id="_">Terms, definitions, symbols and abbreviated terms</title>
 <terms id="_" obligation="normative">
-<title id="_">Normal Terms</title><p id="_">For the purposes of this document, the following terms and definitions apply.</p><p id="_">ISO and IEC maintain terminology databases for use in standardization at the following addresses:</p>
-
-<ul id="_"><li><p id="_">ISO Online browsing platform: available at <link target="https://www.iso.org/obp"/></p>
-</li>
-<li><p id="_">IEC Electropedia: available at <link target="https://www.electropedia.org"/></p>
-</li>
-</ul>
+<title id="_">Normal Terms</title><p id="_">For the purposes of this document, the following terms and definitions apply.</p>
 <term id="_" anchor="term-Term2"><preferred language="zh"><expression><name>2</name></expression></preferred> <preferred language="en"><expression><name>Term2</name></expression></preferred>
  </term>
 </terms>
@@ -265,11 +253,7 @@ OUTPUT
 
 
 <terms id="_" obligation="normative">
-<title id="_">术语和定义</title><p id="_">下列术语和定义适用于本文件。</p><p id="_">ISO和IEC用于标准化的术语数据库地址如下：</p><ul id="_"><li><p id="_">ISO在线浏览平台：位于https：//www。iso。org/obp［］</p>
-</li>
-<li><p id="_">IEC Electropedia：位于https：//www。electropedia。org［］</p>
-</li>
-</ul>
+<title id="_">术语和定义</title><p id="_">下列术语和定义适用于本文件。</p>
 <term id="_" anchor="term-Term1"><preferred language="zh"><expression><name>1</name></expression></preferred> <preferred language="en"><expression><name>Term1</name></expression></preferred>
  </term>
 </terms>
@@ -277,11 +261,7 @@ OUTPUT
 <clause id="_" obligation="normative" type="terms">
 <title id="_">术语、定义、符号、代号和缩略语</title>
 <terms id="_" obligation="normative">
-<title id="_">Normal Terms</title><p id="_">下列术语和定义适用于本文件。</p><p id="_">ISO和IEC用于标准化的术语数据库地址如下：</p><ul id="_"><li><p id="_">ISO在线浏览平台：位于https：//www。iso。org/obp［］</p>
-</li>
-<li><p id="_">IEC Electropedia：位于https：//www。electropedia。org［］</p>
-</li>
-</ul>
+<title id="_">Normal Terms</title><p id="_">下列术语和定义适用于本文件。</p>
 <term id="_" anchor="term-Term2"><preferred language="zh"><expression><name>2</name></expression></preferred> <preferred language="en"><expression><name>Term2</name></expression></preferred>
  </term>
 </terms>
@@ -360,13 +340,7 @@ OUTPUT
 <boilerplate>
   
 </boilerplate><sections><terms id="_" obligation="normative">
-<title id="_">Terms and definitions</title><p id="_">No terms and definitions are listed in this document.</p><p id="_">ISO and IEC maintain terminology databases for use in standardization at the following addresses:</p>
-
-<ul id="_"><li><p id="_">ISO Online browsing platform: available at <link target="https://www.iso.org/obp"/></p>
-</li>
-<li><p id="_">IEC Electropedia: available at <link target="https://www.electropedia.org"/></p>
-</li>
-</ul>
+<title id="_">Terms and definitions</title><p id="_">No terms and definitions are listed in this document.</p>
 </terms>
 </sections>
 </metanorma>

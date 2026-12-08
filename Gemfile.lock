@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    metanorma-gb (1.5.16)
+    metanorma-gb (1.5.23)
       gb-agencies (~> 0.0.4)
       htmlentities (~> 4.3.4)
       isodoc (~> 3.7.42)
@@ -1395,7 +1395,7 @@ CHECKSUMS
   metanorma (2.5.36) sha256=aa829d7a6b3f3ba8af78dc2e0049fb00ede080c65501e048f426bc9b7471ce79
   metanorma-core (0.2.15) sha256=341992c5fdb6892807d342d50fea3a2edb3120c99b04083eab25bad9a0bbe4c9
   metanorma-document (0.5.29) sha256=61a3510a8617111ce199028044e3558b340bc4727f96c444c6cc31577a1dbf9f
-  metanorma-gb (1.5.16)
+  metanorma-gb (1.5.23)
   metanorma-iso (3.5.50) sha256=396a46d322174c91103aafc0551a19b2373a905e8fd36e864c51c2c03fb5a0c7
   metanorma-mirror (1.0.0) sha256=46bcfd1ea62b5225b031e4f8262ce4917107f65c5939ba45afaccaaf796c24d0
   metanorma-plugin-glossarist (0.5.13) sha256=a2576add8406f2572a89e872022ee9fee903c57833badcce709bdbc1be4c60a4

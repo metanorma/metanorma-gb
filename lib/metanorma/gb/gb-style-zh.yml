@@ -1,0 +1,91 @@
+# The metanorma-gb CitationStyle instance, Chinese forms: GB/T 7714—2015
+# 顺序编码制 entries. The 文献类型标识 ([S], [M], [J] …) follows the
+# title; a standard cites by its number (the biblio-tag) and its title.
+name: "GB/T 7714—2015 (metanorma-gb flavour, zh)"
+scheme:
+  system: numeric
+  shortFromReference: false
+  homeDocidType: []
+  nameForm:
+    initials: true
+    initialsSeparator: " "
+    initialsPeriod: false
+    surnameUpcase: true
+    subsequentSurnameUpcase: false
+    invertedAll: true
+    completenameUpcase: false
+    orgUpcase: false
+    editorsMarked: false
+    etalCount: 4
+    etalDisplay: 3
+  locale:
+    # GB/T 7714 writes the 文献类型标识 directly after the title, with no space
+    punct:
+      medium-lead-space: ""
+    others: "等"
+    in: ""
+    at: ""
+    availableAt: ""
+    labels:
+      "and": ""
+      oxford_comma: ""
+      edition: "版"
+      edition_ordinal: "{{ var1 }}版"
+      page: "%"
+      pages: "%"
+      volume: "%"
+      issue: "(%)"
+      date_range: "-"
+      viewed: "引用日期"
+      medium_standard: "[S]"
+      medium_techreport: "[R]"
+      medium_report: "[R]"
+      medium_book: "[M]"
+      medium_booklet: "[M]"
+      medium_manual: "[M]"
+      medium_proceedings: "[C]"
+      medium_thesis: "[D]"
+      medium_article: "[J]"
+      medium_article-journal: "[J]"
+      medium_article-magazine: "[J]"
+      medium_journal: "[J]"
+      medium_serial: "[J]"
+      medium_inbook: "[M]"
+      medium_incollection: "[M]"
+      medium_inproceedings: "[C]"
+      medium_patent: "[P]"
+      medium_online: "[EB/OL]"
+      medium_webpage: "[EB/OL]"
+      medium_website: "[EB/OL]"
+      medium_webdoc: "[EB/OL]"
+      medium_webresource: "[EB/OL]"
+      medium_software: "[CP]"
+      medium_dataset: "[DB]"
+      medium_unpublished: "[Z]"
+templates:
+  titleOpen: ""
+  titleClose: ""
+  identifierMode: first
+  citation: "({{surname}}, {{date}})"
+  name: "{{surname}} {{givenNames}}"
+  uri: "<span class='biburl'><fmt-link target='{{uri}}'>{{uri}}</fmt-link></span>"
+  reference: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{production}}, {{date}}: {{extent}}."
+perType:
+  - type: report
+    template: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{production}}, {{date}}."
+  - type: monograph
+    template: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{production}}, {{date}}: {{extent}}."
+    fallbacks:
+      date: "无日期"
+  - type: component_part
+    template: "{{creator}}. {{title}}{{medium}}//{{componentpart}}. {{extent}}."
+  - type: continuing
+    template: "{{title}}{{medium}}. {{date}}, {{extent}}"
+  - type: serial_part
+    template: "{{creator}}. {{title}}{{medium}}. {{series}}, {{date}}, {{extent}}."
+  - type: patent
+    template: "{{creator}}. {{title}}{{medium}}. {{date}}."
+  - type: online
+    template: "{{creator}}. {{title}}{{medium}}. ({{date}}){{access}}. {{location}}."
+  - type: webdoc
+    template: "{{creator}}. {{title}}{{medium}}. ({{date}}){{access}}. {{location}}."

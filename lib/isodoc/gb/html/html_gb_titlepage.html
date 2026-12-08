@@ -6,6 +6,9 @@
     <span class="category-1">ICS {{ libraryid_ics }} </span>
     <span class="category-2">{{ libraryid_ccs }}</span>
   </div>
+  {% if security_line %}
+  <div class="coverpage-security"><span>{{ security_line }}</span></div>
+  {% endif %}
 
   <div class="coverpage-logo">
     <div class="coverpage-logo-gb-img">{{ standard_logo }}</div>
@@ -17,11 +20,6 @@
   <div class="coverpage-doc-identity-first">
     <div class="coverpage_docnumber">
       <span class="docnumber">{{ docidentifier }}</span>
-      <span class="docnumber-separator">
-      {{ draftinfo }}
-    {%- if isostandard and gbequivalence == "IDT" -%}
-       /<span class="docnumber">{{ isostandard }}</span>
-    {%- endif -%}
     </div>
 
     <div class="coverpage-doc-relations">

@@ -77,6 +77,12 @@
       <optional>
         <ref name="gbplannumber"/>
       </optional>
+      <optional>
+        <ref name="gbsecurityclassification"/>
+      </optional>
+      <optional>
+        <ref name="gbdraftcategory"/>
+      </optional>
     </define>
     <define name="term-clause">
       <element name="clause">
@@ -224,6 +230,22 @@
       <text/>
     </element>
   </define>
+  <define name="gbsecurityclassification">
+    <element name="security-classification">
+      <text/>
+    </element>
+  </define>
+  <define name="gbdraftcategory">
+    <element name="draftcategory">
+      <choice>
+        <value>working-group-discussion</value>
+        <value>draft-for-comments</value>
+        <value>review-discussion</value>
+        <value>draft-for-review</value>
+        <value>draft-for-approval</value>
+      </choice>
+    </element>
+  </define>
   <define name="gbcommittee">
     <element name="gbcommittee">
       <attribute name="type">
@@ -252,7 +274,7 @@
         <value>professional</value>
         <value>local</value>
         <value>enterprise</value>
-        <value>social-group</value>
+        <value>group</value>
       </choice>
     </element>
   </define>

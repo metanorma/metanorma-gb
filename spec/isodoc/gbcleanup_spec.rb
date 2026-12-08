@@ -107,8 +107,9 @@ RSpec.describe IsoDoc::Gb::HtmlConvert do
 <?xml version="1.0"?>
 <html>
 <body>
-    <p class="Terms" lang="zh">Text&#x3000;Text2</p>
-    
+    <p class="Terms" lang="zh">Text</p>
+    <p class="Terms" lang="en">Text2</p>
+
     <p class="AltTerms" lang="zh">Text&#x3000;Text2</p>
     
     <p class="DeprecatedTerms" lang="zh">DEPRECATED: Text&#x3000;Text2</p>

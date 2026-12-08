@@ -62,16 +62,16 @@ article, aside, canvas, details, embed,
 figure, figcaption, footer, header, hgroup,
 menu, nav, output, ruby, section, summary,
 time, mark, audio, video {
-  font-family: Arial;
+  font-family: "SimSun", serif;
 }
 
 code, pre, tt, kbd, samp {
-  font-family: Courier New;
+  font-family: "Courier New", monospace;
   font-variant-ligatures: none;
 }
 
 code *, pre *, tt *, kbd *, samp * {
-  font-family: Courier New !important;
+  font-family: "Courier New", monospace !important;
   font-variant-ligatures: none;
 }
 
@@ -97,11 +97,11 @@ table {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: Arial;
+  font-family: "SimHei", sans-serif;
 }
 
 .h1, .h2, .h3, .h4, .h5, .h6 {
-  font-family: Arial;
+  font-family: "SimHei", sans-serif;
 }
 
 blockquote, q {
@@ -113,7 +113,7 @@ blockquote::before, blockquote::after, q::before, q::after {
 }
 
 .h2Annex {
-  font-family: Arial;
+  font-family: "SimHei", sans-serif;
 }
 
 dl {
@@ -531,6 +531,11 @@ span.title {
   text-align: left;
 }
 
+.coverpage-security {
+  float: right;
+  text-align: right;
+}
+
 .coverpage-logo {
   color: #485094;
 }
@@ -595,7 +600,7 @@ span.date-active {
   flex-wrap: wrap;
   justify-content: center;
   /* flex-direction: column; */
-  font-family: Arial;
+  font-family: "SimHei", sans-serif;
 }
 
 .coverpage-title-zh span {
@@ -609,7 +614,7 @@ span.date-active {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  font-family: Arial;
+  font-family: "SimHei", sans-serif;
 }
 
 .coverpage-title-en span {
@@ -630,7 +635,7 @@ span.date-active {
   font-size: 14pt;
   width: 100%;
   margin-top: 25mm;
-  font-family: Arial;
+  font-family: "SimHei", sans-serif;
   border-bottom: 1px solid #000;
 }
 
@@ -697,7 +702,7 @@ body {
   margin-left: auto;
   margin-right: auto;
   max-width: 100%;
-  font-size: Arial;
+  font-size: 1em;
   font-weight: 400;
   line-height: 1.3;
   color: black;
@@ -966,7 +971,7 @@ nav a {
 }
 
 #myBtn {
-  font-family: Courier New;
+  font-family: "Courier New", monospace;
   font-variant-ligatures: none;
   display: none;
   position: fixed;
@@ -1122,7 +1127,7 @@ p.Biblio, p.NormRef {
 }
 
 pre {
-  font-family: Courier New;
+  font-family: "Courier New", monospace;
   font-variant-ligatures: none;
   background-color: #f7f7f7;
   font-size: 0.8em;

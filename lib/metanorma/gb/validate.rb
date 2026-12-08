@@ -62,8 +62,9 @@ module Metanorma
       def prefix_validate(root)
         prefix = root&.at("//gbprefix")&.text
         scope = root&.at("//gbscope")&.text
+        scope_validate(scope)
         case scope
-        when "social-group"
+        when "group"
           /^[A-Za-z]{3,6}$/.match(prefix) or
             @log.add(:GB_7, nil, params: [prefix])
         when "enterprise"
@@ -85,11 +86,15 @@ module Metanorma
         end
       end
 
+      def scope_validate(scope)
+        Scopes::ALL.include?(scope) or @log.add(:GB_21, nil, params: [scope])
+      end
+
       def issuer_validate(root)
         issuer = root&.at("//bibdata/contributor[role/@type = 'issuer']/"\
                           "organization/name")&.text
         scope = root&.at("//gbscope")&.text
-        if %w(enterprise social).include?(scope) && issuer == "GB"
+        if %w(enterprise group).include?(scope) && issuer == "GB"
           @log.add(:GB_12, nil, params: [scope])
         end
       end

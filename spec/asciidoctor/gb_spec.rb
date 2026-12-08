@@ -342,6 +342,57 @@ RSpec.describe "GB AsciiDoc conversion", type: :feature do
     expect(html).to match %r{<img class="logo" src="data:image/gif;base64,[^"]+" alt="[^"]*" width="18" height="18" />}
   end
 
+  it "states the security classification on the cover" do
+    xml = Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
+      = Document title
+      Author
+      :docfile: test.adoc
+      :no-pdf:
+      :language: zh
+      :script: Hans
+      :security-classification: 内部
+
+    INPUT
+    expect(xml).to include("<security-classification>内部</security-classification>")
+    html = File.read("test.html", encoding: "utf-8")
+    expect(html).to match(%r{<div class="coverpage-security"><span>密级：内部</span></div>})
+  end
+
+  it "states the draft category the document names" do
+    xml = Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
+      = Document title
+      Author
+      :docfile: test.adoc
+      :no-pdf:
+      :language: zh
+      :script: Hans
+      :docstage: 40
+      :draft-category: 送审讨论稿
+
+    INPUT
+    expect(xml).to include("<draftcategory>review-discussion</draftcategory>")
+    html = File.read("test.html", encoding: "utf-8")
+    expect(html).to match(%r{<span class="stage-if-draft">（送审讨论稿）</span>})
+  end
+
+  it "names a 团体标准 a group standard on both covers" do
+    xml = Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
+      = Document title
+      Author
+      :docfile: test.adoc
+      :no-pdf:
+      :language: zh
+      :script: Hans
+      :scope: group
+      :prefix: T/T/ABC
+      :issuer: ABC
+
+    INPUT
+    expect(xml).to include("<gbscope>group</gbscope>")
+    html = File.read("test.html", encoding: "utf-8")
+    expect(html).to match(%r{<span class="coverpage-logo-text">团体标准</span>})
+  end
+
   it "does contributor cleanup" do
     FileUtils.rm_f "test.doc"
     expect(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)).to be_xml_equivalent_to(<<~"OUTPUT").with_profile(:spec_friendly)
@@ -561,24 +612,6 @@ RSpec.describe "GB AsciiDoc conversion", type: :feature do
           <terms id='_' obligation='normative'>
             <title id='_'>Terms and definitions</title>
             <p id='_'>For the purposes of this document, the following terms and definitions apply.</p>
-            <p id='_'>
-              ISO and IEC maintain terminology databases for use in standardization at
-              the following addresses:
-            </p>
-            <ul id='_'>
-              <li>
-                <p id='_'>
-                  ISO Online browsing platform: available at 
-                  <link target='https://www.iso.org/obp'/>
-                </p>
-              </li>
-              <li>
-                <p id='_'>
-                  IEC Electropedia: available at 
-                  <link target='https://www.electropedia.org'/>
-                </p>
-              </li>
-            </ul>
             <p id='_'>I am boilerplate</p>
             <ul id='_'>
               <li>
@@ -1435,7 +1468,7 @@ RSpec.describe "GB AsciiDoc conversion", type: :feature do
         <bibliography>
           <references id='_' normative='true' obligation='informative'>
             <title id='_'>规范性引用文件</title>
-            <p id='_'>下列文件对于本文件的应用是必不可少的。凡是注日期的引用文件，仅注日期的版本适用于本文件。凡是不注日期的引用文件，其最新版本（包括所有的修改单）适用于本文件。</p>
+            <p id='_'>下列文件中的内容通过文中的规范性引用而构成本文件必不可少的条款。其中，注日期的引用文件，仅该日期对应的版本适用于本文件；不注日期的引用文件，其最新版本（包括所有的修改单）适用于本文件。</p>
             <bibitem id='_' type='standard' schema-version='v1.5.6' anchor='iso123'>
               <fetched>#{Date.today}</fetched>
               <title format='text/plain' language='zh' script='Hans'>棉短绒</title>

@@ -97,11 +97,15 @@ module Metanorma
       end
 
       def get_scope(node)
-        node.attr("scope") and return node.attr("scope")
+        if (scope = node.attr("scope"))
+          return scope
+        end
+
         scope = if %r{^[TQ]/}.match node.attr("prefix")
                   m = node.attr("prefix").split(%{/})
-                  mandate = m[0] == "T" ? "social-group" :
-                    m[0] == "Q" ? "enterprise" : nil
+                  if m[0] == "T" then Scopes::GROUP
+                  else m[0] == "Q" ? Scopes::ENTERPRISE : nil
+                  end
                 end
         return scope unless scope.nil?
         @log.add(:GB_1, nil)
@@ -157,6 +161,30 @@ module Metanorma
         end
         l = node.attr("library-plan")
         l && xml.plannumber { |plan| plan << l }
+        sc = node.attr("security-classification")
+        sc && xml.send(:"security-classification") { |s| s << sc }
+        dc = node.attr("draft-category")
+        dc && xml.draftcategory { |d| d << draft_category_key(dc) }
+      end
+
+      # The 文稿类别 keywords, as the SAC template's 草案版次选择 lists
+      # them (Chinese and English spellings both accepted)
+      DRAFT_CATEGORIES = {
+        "工作组讨论稿" => "working-group-discussion",
+        "working group discussion draft" => "working-group-discussion",
+        "征求意见稿" => "draft-for-comments",
+        "draft for comments" => "draft-for-comments",
+        "送审讨论稿" => "review-discussion",
+        "draft for review discussion" => "review-discussion",
+        "送审稿" => "draft-for-review",
+        "draft for review" => "draft-for-review",
+        "报批稿" => "draft-for-approval",
+        "draft for approval" => "draft-for-approval",
+      }.freeze
+
+      def draft_category_key(value)
+        text = value.strip.downcase
+        DRAFT_CATEGORIES[text] || text
       end
 
       def metadata_author(node, xml)

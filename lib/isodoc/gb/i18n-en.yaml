@@ -1,4 +1,5 @@
 publicationdate_lbl: Issuance Date
+security_lbl: Security classification
 implementationdate_lbl: Implementation Date
 supercedes_lbl: Supercedes
 partly_supercedes_lbl: Partly Supercedes
@@ -8,4 +9,19 @@ industry_standard: " Industry Standard"
 local_standard: " Local Standard"
 local_issuer: " Quality and Technical Inspection Bureau"
 enterprise_standard: " Enterprise Standard"
-social_standard: Social Standard
+group_standard: Group Standard
+term_def_boilerplate: ""
+note_delimiter: ": "
+stage_categories:
+  "20": working-group-discussion
+  "30": draft-for-comments
+  "40": draft-for-review
+  "50": draft-for-approval
+  "60": standard
+draft_categories:
+  working-group-discussion: Working group discussion draft
+  draft-for-comments: Draft for comments
+  review-discussion: Draft for review discussion
+  draft-for-review: Draft for review
+  draft-for-approval: Draft for approval
+  standard: Standard

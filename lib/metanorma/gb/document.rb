@@ -17,6 +17,7 @@ return unless iso_document_models
 module Metanorma
   module Gb
     autoload :Registers, "metanorma/gb/registers"
+    autoload :Scopes, "metanorma/gb/scopes"
   end
 end
 
