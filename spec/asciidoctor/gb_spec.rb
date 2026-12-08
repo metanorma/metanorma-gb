@@ -323,16 +323,18 @@ RSpec.describe Metanorma::Gb do
   end
 
   it "uses specified images" do
-    images = File.expand_path("examples", __dir__)
+    fixtures = File.join(__dir__, "examples")
+    images = %w[a.gif b.gif c.gif].map { |name| File.join(fixtures, name) }
+    FileUtils.cp(images, ".")
     Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
       = Document title
       Author
       :docfile: test.adoc
       :novalid:
       :script: Hans
-      :standard-logo-img: #{images}/a.gif
-      :standard-class-img: #{images}/b.gif
-      :standard-issuer-img: #{images}/c.gif
+      :standard-logo-img: a.gif
+      :standard-class-img: b.gif
+      :standard-issuer-img: c.gif
       :no-pdf:
 
     INPUT
