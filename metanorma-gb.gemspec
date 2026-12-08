@@ -30,6 +30,7 @@ Gem::Specification.new do |spec|
   spec.required_ruby_version = Gem::Requirement.new(">= 3.3.0")
 
   spec.add_dependency "metanorma-iso", "~> 3.5.50"
+  spec.add_runtime_dependency "relaton", ">= 3.1.35"
   spec.add_dependency "rhoella", "~> 0.3.0"
   spec.add_dependency "gb-agencies", "~> 0.0.4"
   spec.add_dependency "htmlentities", "~> 4.3.4"
