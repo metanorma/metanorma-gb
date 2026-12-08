@@ -4,7 +4,7 @@ require "fileutils"
 require "relaton/gb"
 require "tmpdir"
 
-RSpec.describe "GB AsciiDoc conversion", type: :feature do
+RSpec.describe Metanorma::Gb do
   around do |example|
     Dir.mktmpdir("gb-conversion-spec") do |directory|
       Dir.chdir(directory) { example.run }

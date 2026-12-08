@@ -33,6 +33,5 @@ Gem::Specification.new do |spec|
   spec.add_dependency "htmlentities", "~> 4.3.4"
   spec.add_dependency "isodoc", "~> 3.7.42"
   spec.add_dependency "metanorma-iso", "~> 3.5.50"
-  spec.add_dependency "relaton", "~> 3.1.34"
   spec.add_dependency "rhoella", "~> 0.3.0"
 end

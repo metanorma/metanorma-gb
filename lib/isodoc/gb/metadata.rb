@@ -136,8 +136,8 @@ module IsoDoc
       def stage_name(docstatus)
         labels = @i18n.get
         key = draft_category(docstatus.document) ||
-          labels.dig("stage_categories", docstatus.text)
-        labels.dig("draft_categories", key) ||
+          labels["stage_categories"]&.[](docstatus.text)
+        labels["draft_categories"]&.[](key) ||
           (@lang == "zh" && STAGE_ABBRS_CN[docstatus.text.to_sym]) ||
           docstatus["abbreviation"]
       end
@@ -215,8 +215,10 @@ module IsoDoc
       end
 
       def gb_library_identifier(isoxml)
-        ics = isoxml.xpath(ns("//bibdata/ext/ics/code")).map(&:text)
-        ccs = isoxml.xpath(ns("//bibdata/ext/ccs")).map(&:text)
+        ics = []
+        ccs = []
+        isoxml.xpath(ns("//bibdata/ext/ics/code")).each { |i| ics << i.text }
+        isoxml.xpath(ns("//bibdata/ext/ccs")).each { |i| ccs << i.text }
         p = isoxml.at(ns("//bibdata/ext/plannumber"))
         set(:libraryid_ics, ics.empty? ? "XXX" : ics.join(", "))
         set(:libraryid_ccs, ccs.empty? ? "XXX" : ccs.join(", "))
