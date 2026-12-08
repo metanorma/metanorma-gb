@@ -25,6 +25,14 @@ RSpec.describe "Gem packaging and dependencies", type: :feature do
     expect(files.grep(%r{\A(?:test[._]|reference-docs/)})).to be_empty
   end
 
+  it "leaves the lockfile out of the source changes shipped to CI" do
+    root = File.expand_path("..", __dir__)
+    tracked, status = Open3.capture2("git", "-C", root, "ls-files", "--",
+                                     "Gemfile.lock")
+    present = !tracked.empty? && File.exist?(File.join(root, "Gemfile.lock"))
+    expect([status.exitstatus, present]).to eq([0, false])
+  end
+
   it "declares isodoc as a runtime dependency at the supported floor" do
     gemspec = File.expand_path("../metanorma-gb.gemspec", __dir__)
     dependencies = Gem::Specification.load(gemspec).runtime_dependencies
