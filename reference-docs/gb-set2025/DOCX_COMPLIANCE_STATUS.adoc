@@ -1,0 +1,40 @@
+= SET 2025 DOCX compliance spec: status of its prerequisites
+
+Status report for metanorma-gb#234 (validate the generated .docx against
+`styles.config` with a golden diff per document kind). Checked against
+`origin/main` at a76cf80.
+
+== Present on main
+
+* `reference-docs/gb-set2025/config/styles.config` (not `config/styles.config`
+  as #234 expects), with the other tool configs beside it.
+* The six `.dotx` templates in `reference-docs/gb-set2025/templates/`, which
+  give the six document kinds: national standard GB/T, guidance document GB/Z,
+  local DB, sector standard 行业标准, enterprise Q, group standard T.
+* `styles.txt`, `structure/*.txt`, and `data/gb/style_inventory.yml`,
+  `style_mapping.yml`, `numbering.yml` with `spec/data/gb/style_inventory_spec.rb`.
+
+== Missing (the compliance spec cannot run without them)
+
+. A DOCX writer. Word output is still the html2doc `.doc` route
+  (`lib/isodoc/gb/word_convert.rb`, `lib/isodoc/gb/html/word_gb_*.html`);
+  nothing in `lib/` writes a `.docx`.
+. A decision on where `styles.config` lives (`reference-docs/gb-set2025/config/`
+  today versus `config/` in #234).
+. A golden `.docx` per kind (six); none exists under `lib`, `spec`, `scripts`
+  or `reference-docs`.
+. A sample input document per kind to generate each golden from.
+
+== Branches checked
+
+* `origin/fix/word-cover-well-formed` (10 commits ahead): a well-formed Word
+  cover, the ICS number in the cover metadata, and the TCS 2010 template as a
+  reference. No DOCX writer.
+* `origin/lane/366-01-land-the-tcs-reference-docs-and-the-gems` (7 commits
+  ahead): TCS reference docs, gemspec and bundle-floor cleanup. TCS 2010 is
+  the template SET 2025 supersedes. No DOCX writer.
+
+== Deferred follow-up
+
+Run the style checkers on all six kinds and add that run to CI. It waits for
+the writer, the six goldens and the sample inputs.
