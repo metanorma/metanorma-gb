@@ -1,10 +1,11 @@
 PATH
   remote: .
   specs:
-    metanorma-gb (1.5.23)
+    metanorma-gb (1.5.24)
       gb-agencies (~> 0.0.4)
       htmlentities (~> 4.3.4)
       metanorma-iso (~> 3.5.50)
+      relaton (>= 3.1.35)
       rhoella (~> 0.3.0)
 
 GEM
@@ -1033,7 +1034,7 @@ CHECKSUMS
   metanorma (2.5.43)
   metanorma-core (0.2.15)
   metanorma-document (0.5.30)
-  metanorma-gb (1.5.23)
+  metanorma-gb (1.5.24)
   metanorma-iso (3.5.54)
   metanorma-mirror (1.0.0)
   metanorma-mko (1.1.2)
