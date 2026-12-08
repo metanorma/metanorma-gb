@@ -41,6 +41,13 @@ RSpec.describe RuboCop::CLI do
     expect(tracked_paths("Gemfile.lock")).to be_empty
   end
 
+  it "ignores a locally generated lockfile" do
+    _, status = Open3.capture2(
+      "git", "check-ignore", "--no-index", "Gemfile.lock", chdir: root
+    )
+    expect(status).to be_success
+  end
+
   it "keeps generated render outputs out of version control" do
     patterns = %w[.asciidoc.log.txt test.* test_compliant.html test_htmlimages/]
     expect(tracked_paths(*patterns)).to be_empty
