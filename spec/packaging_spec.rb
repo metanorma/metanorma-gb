@@ -19,10 +19,10 @@ RSpec.describe "Gem packaging and dependencies", type: :feature do
       .to eq([0, artifacts.sort])
   end
 
-  it "leaves generated root output out of the gem manifest" do
+  it "excludes generated output and reference documents from the gem" do
     gemspec = File.expand_path("../metanorma-gb.gemspec", __dir__)
     files = Gem::Specification.load(gemspec).files
-    expect(files.grep(/\Atest[._]/)).to be_empty
+    expect(files.grep(%r{\A(?:test[._]|reference-docs/)})).to be_empty
   end
 
   it "declares isodoc as a runtime dependency at the supported floor" do
