@@ -23,6 +23,9 @@ RSpec.describe Set2025 do
   let(:mapping) { Set2025::Mapping.load }
   let(:templates) { inventory["templates"] }
   let(:template_keys) { templates.map { |template| template["key"] } }
+  let(:mapped_names) { mapping["constructs"].keys }
+  let(:mapped_ids) { mapped_names.to_h { |name| [name, ids_of(name).first] } }
+  let(:first_name) { mapped_names.first }
   let(:style_names) do
     templates.flat_map { |template| template["styles"].map { |style| style["name"] } }.uniq
   end
@@ -167,14 +170,30 @@ RSpec.describe Set2025 do
       expect(unused).to be_empty, "vocabulary entries no style uses: #{unused}"
     end
 
+    # The styleIds the inventory gives a name across the templates.
+    def ids_of(name)
+      template_keys.filter_map { |key| style_of(key, name)&.fetch("id") }.uniq
+    end
+
+    # The mapped names that resolve to no style, to several styleIds, or to a
+    # styleId other than the one expected for them.
+    def unresolved_styles(names, expected_ids)
+      names.reject { |name| ids_of(name) == [expected_ids[name]] }
+    end
+
     it "gives every mapped style its styleId through the inventory" do
-      mapping["constructs"].each_key do |name|
-        ids = template_keys.map { |key| style_of(key, name) }
-          .compact.map { |style| style["id"] }
-        expect(ids).not_to be_empty, "#{name} resolves to no style"
-        expect(ids.uniq.size).to eq(1), "#{name} resolves to several styleIds"
-      end
-      expect(style_of("national", "no such style")).to be_nil
+      expect(unresolved_styles(mapped_names, mapped_ids)).to be_empty
+    end
+
+    it "reports a mapped style with a misspelled name" do
+      misspelled = ["#{first_name}x"] + mapped_names.drop(1)
+      expect(unresolved_styles(misspelled, mapped_ids))
+        .to eq(["#{first_name}x"])
+    end
+
+    it "reports a mapped style with a wrong styleId" do
+      wrong = mapped_ids.merge(first_name => "#{mapped_ids[first_name]}x")
+      expect(unresolved_styles(mapped_names, wrong)).to eq([first_name])
     end
 
     it "maps the clause ladder onto consecutive outline levels" do
