@@ -11,6 +11,7 @@ require "canon/rspec_matchers"
 require "htmlentities"
 require "metanorma"
 require "metanorma/gb"
+require_relative "support/set2025/docx_sections"
 
 RSpec.configure do |config|
   # Enable flags like --only-failures and --next-failure
