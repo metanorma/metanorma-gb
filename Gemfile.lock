@@ -139,7 +139,7 @@ GEM
       table_tennis
       thor (~> 1.0)
       yeptris (~> 0.6.69)
-    faraday (2.15.1)
+    faraday (2.16.0)
       faraday-net_http (>= 2.0, < 3.6)
       json
       logger
@@ -963,7 +963,7 @@ CHECKSUMS
   emfsvg (0.1.5)
   excavate (1.1.1)
   expressir (2.5.10-arm64-darwin)
-  faraday (2.15.1)
+  faraday (2.16.0)
   faraday-follow_redirects (0.5.0)
   faraday-net_http (3.5.0)
   faraday-net_http_persistent (2.3.1)
