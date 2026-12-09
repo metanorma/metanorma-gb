@@ -22,6 +22,7 @@ require "stringio"
 require "yaml"
 require "zip"
 require "moxml"
+require_relative "../lib/isodoc/gb/set2025"
 
 # The Word style and numbering profile of the SAC SET 2025 template set.
 module Set2025
@@ -32,24 +33,7 @@ module Set2025
   NUMBERING_PATH = File.join(DATA_DIR, "numbering.yml")
   MAPPING_PATH = File.join(DATA_DIR, "style_mapping.yml")
 
-  # key is the routing name; gbscope is the model's kind of standards document
-  # and prefix the document number the template's cover form carries.
-  Template = Struct.new(:key, :file, :gbscope, :prefix, keyword_init: true)
-
-  TEMPLATES = [
-    Template.new(key: "national", file: "国家标准_GB-T.dotx",
-      gbscope: "national", prefix: "GB/T"),
-    Template.new(key: "guidance", file: "国家标准化指导性技术文件_GB-Z.dotx",
-      gbscope: "national", prefix: "GB/Z"),
-    Template.new(key: "local", file: "地方标准_DB.dotx",
-      gbscope: "local", prefix: "DB"),
-    Template.new(key: "sector", file: "行业标准.dotx",
-      gbscope: "sector", prefix: "sector code + /T"),
-    Template.new(key: "enterprise", file: "企业标准_Q.dotx",
-      gbscope: "enterprise", prefix: "Q/ + enterprise code"),
-    Template.new(key: "group", file: "团体标准_T.dotx",
-      gbscope: "group", prefix: "T/ + social-organization code"),
-  ].freeze
+  TEMPLATES = IsoDoc::Gb::Set2025::TEMPLATES
 
   STYLES_PART = "word/styles.xml"
   NUMBERING_PART = "word/numbering.xml"
