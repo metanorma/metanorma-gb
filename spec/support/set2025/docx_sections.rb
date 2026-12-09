@@ -116,7 +116,13 @@ module Set2025
     def relationship_targets(zip)
       rels = read_xml(zip, "word/_rels/document.xml.rels")
       rels.root.elements.to_h do |rel|
-        [rel["Id"], File.join("word", rel["Target"])]
+        target = rel["Target"]
+        part = if target.start_with?("/")
+                 target.delete_prefix("/")
+               else
+                 File.join("word", target)
+               end
+        [rel["Id"], part]
       end
     end
 

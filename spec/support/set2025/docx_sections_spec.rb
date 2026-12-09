@@ -45,10 +45,10 @@ RSpec.describe Set2025::DocxSections do
   end
 
   context "with a synthetic package" do
-    def synthetic_package(title_pg, header_body)
+    def synthetic_package(title_pg, header_body, target = "header1.xml")
       File.join(Dir.mktmpdir, "synthetic.docx").tap do |file|
         Zip::OutputStream.open(file) do |zip|
-          synthetic_parts(title_pg, header_body).each do |name, xml|
+          synthetic_parts(title_pg, header_body, target).each do |name, xml|
             zip.put_next_entry(name)
             zip.write xml
           end
@@ -56,7 +56,7 @@ RSpec.describe Set2025::DocxSections do
       end
     end
 
-    def synthetic_parts(title_pg, header_body)
+    def synthetic_parts(title_pg, header_body, target)
       base = "http://schemas.openxmlformats.org"
       ns = %(xmlns:w="#{base}/wordprocessingml/2006/main" ) +
         %(xmlns:r="#{base}/officeDocument/2006/relationships")
@@ -67,9 +67,9 @@ RSpec.describe Set2025::DocxSections do
           '<w:headerReference w:type="default" r:id="rId1"/>' \
           "#{title_pg}</w:sectPr></w:body></w:document>",
         "word/_rels/document.xml.rels" =>
-          %(<Relationships xmlns="#{rels}">) \
-          '<Relationship Id="rId1" Type="header" Target="header1.xml"/>' \
-          "</Relationships>",
+          %(<Relationships xmlns="#{rels}">) +
+            %(<Relationship Id="rId1" Type="header" Target="#{target}"/>) \
+            "</Relationships>",
         "word/header1.xml" => "<w:hdr #{ns}><w:p>#{header_body}</w:p></w:hdr>",
       }
     end
@@ -80,6 +80,17 @@ RSpec.describe Set2025::DocxSections do
     def synthetic
       described_class.new(synthetic_package(title_pg, header_body))
         .sections.first
+    end
+
+    context "when a relationship target is an absolute part name" do
+      let(:header_body) { '<w:fldSimple w:instr=" PAGE "/>' }
+
+      it "resolves the part from the package root and reads its fields" do
+        path = synthetic_package(title_pg, header_body, "/word/header1.xml")
+        section = described_class.new(path).sections.first
+        expect(section.headers["default"])
+          .to have_attributes(target: "word/header1.xml", fields: ["PAGE"])
+      end
     end
 
     context "when an instruction is split across runs" do
