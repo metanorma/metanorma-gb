@@ -64,4 +64,8 @@ RSpec.describe IsoDoc::Gb::PdfConvert do
                                   "2026-12-20 发布", "2027-07-01 实施",
                                   "征求意见稿")
   end
+
+  it "carries the renamed national emblem title into the cover FO" do
+    expect(cover_text).to include("gb-emblem-gb")
+  end
 end
