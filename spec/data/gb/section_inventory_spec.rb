@@ -140,4 +140,24 @@ RSpec.describe Set2025::Sections do # rubocop:disable RSpec/SpecFilePathFormat
         .to eq([" STYLEREF 标准文件_文件编号 ", " PAGE "])
     end
   end
+
+  context "with local build artifacts" do
+    def ignored?(path)
+      system("git", "check-ignore", "--no-index", "--quiet", "--", path,
+             chdir: Set2025::ROOT)
+    end
+
+    it "ignores the locally resolved lockfile" do
+      expect(ignored?("Gemfile.lock")).to be(true)
+    end
+
+    %w[
+      .asciidoc.log.txt test.err.html test.pdf test.pdf.err test.pdf.fo.xml
+      test.presentation.xml test_compliant.html test_htmlimages/render.gif
+    ].each do |path|
+      it "ignores generated output at #{path}" do
+        expect(ignored?(path)).to be(true)
+      end
+    end
+  end
 end
