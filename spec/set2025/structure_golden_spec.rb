@@ -118,13 +118,34 @@ RSpec.describe Set2025::StructureSummary do # rubocop:disable RSpec/SpecFilePath
     expect(fixture(document_xml: changed).differences(golden)).to be_empty
   end
 
-  it "ignores additional instances of the same numbering definition" do
-    restarted = numbering.sub(
+  def restarted_numbering
+    numbering.sub(
       "</w:numbering>",
       '<w:num w:numId="2"><w:abstractNumId w:val="0"/></w:num></w:numbering>',
     )
+  end
 
-    expect(fixture(numbering_xml: restarted).differences(golden)).to be_empty
+  it "ignores additional instances of the same numbering definition" do
+    candidate = fixture(numbering_xml: restarted_numbering)
+    expect(candidate.differences(golden)).to be_empty
+  end
+
+  %w[1 2].each do |id|
+    it "names lost numbering instance #{id} when an equivalent remains" do
+      broken = without(restarted_numbering, "//w:num[@w:numId='#{id}']")
+      reference = fixture(numbering_xml: restarted_numbering)
+
+      expect(fixture(numbering_xml: broken).differences(reference))
+        .to eq(["Missing numbering definition: num #{id}"])
+    end
+  end
+
+  it "names a lost legacy form field whose name is empty" do
+    unnamed = document.sub('w:val="DocumentNumber"', 'w:val=""')
+    broken = fixture(document_xml: without(unnamed, "//w:ffData"))
+
+    expect(broken.differences(fixture(document_xml: unnamed)))
+      .to eq(["Missing cover field: unnamed form field"])
   end
 
   it "extracts both numbering definitions" do

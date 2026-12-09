@@ -98,7 +98,8 @@ module Set2025
       when "sdtPr"
         control_name(node)
       when "ffData"
-        values(node, "w:name/@w:val").first || "unnamed form field"
+        name = values(node, "w:name/@w:val").first
+        name.to_s.empty? ? "unnamed form field" : name
       end
     end
 
@@ -132,12 +133,17 @@ module Set2025
     end
 
     def numbering_differences(golden)
+      # Require every golden ID, but allow extra restarts of known definitions.
+      missing = golden.numbering.to_a - numbering.to_a
+      missing.map do |name, _|
+        "Missing numbering definition: #{name}"
+      end + extra_numbering_definitions(golden)
+    end
+
+    def extra_numbering_definitions(golden)
       actual = numbering.invert
-      expected = golden.numbering.invert
-      names = expected.merge(actual)
-      label = "numbering definition"
-      item_differences(actual.keys, expected.keys, label) do |definition|
-        names.fetch(definition)
+      (actual.keys - golden.numbering.values).map do |definition|
+        "Extra numbering definition: #{actual.fetch(definition)}"
       end
     end
 
