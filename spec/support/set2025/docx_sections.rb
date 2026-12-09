@@ -27,7 +27,9 @@ module Set2025
       Zip::File.open(path) do |zip|
         document = read_xml(zip, "word/document.xml")
         rels = relationship_targets(zip)
-        @sections = document.xpath("//w:sectPr", NAMESPACES).map do |sect|
+        current = document.xpath("//w:sectPr[not(ancestor::w:sectPrChange)]",
+                                 NAMESPACES)
+        @sections = current.map do |sect|
           build_section(zip, sect, rels)
         end
       end

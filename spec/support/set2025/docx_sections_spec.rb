@@ -82,6 +82,23 @@ RSpec.describe Set2025::DocxSections do
         .sections.first
     end
 
+    context "with a tracked change to the section properties" do
+      let(:title_pg) do
+        <<~XML
+          <w:titlePg/>
+          <w:sectPrChange w:id="1" w:author="a">
+            <w:sectPr/>
+          </w:sectPrChange>
+        XML
+      end
+
+      it "reads only the current section properties" do
+        path = synthetic_package(title_pg, header_body)
+        sections = described_class.new(path).sections
+        expect(sections.map(&:title_page)).to eq [true]
+      end
+    end
+
     context "when a relationship target is an absolute part name" do
       let(:header_body) { '<w:fldSimple w:instr=" PAGE "/>' }
 
