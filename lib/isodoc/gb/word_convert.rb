@@ -65,7 +65,56 @@ module IsoDoc
 
       def word_cleanup(docxml)
         @cleanup.title_cleanup(docxml.at('//div[@class="WordSection2"]'))
+        merge_untitled_clause_paragraphs(docxml)
         super
+      end
+
+      UNTITLED_CLAUSE_STYLES = %w[
+        UntitledClause UntitledClause1 UntitledClause2 UntitledClause3
+        UntitledClause4 UntitledClause5
+      ].freeze
+      UNTITLED_CLAUSE_PARAGRAPHS = UNTITLED_CLAUSE_STYLES
+        .map { |style| "p.#{style}" }.join(", ").freeze
+
+      def clause_name(node, title, div, _header_class)
+        style = untitled_clause_style(node, title) or return super
+        untitled_clause_number(node, title, div, style)
+      end
+
+      def clause_parse_title(node, div, title, _out, _header_class = {})
+        style = untitled_clause_style(node, title) or return super
+        untitled_clause_number(node, title, div, style)
+      end
+
+      def untitled_clause_style(node, title)
+        return unless title && title.parent == node
+        return unless node.at_xpath(ns(<<~XPATH))
+          self::clause[not(./title) and not(@inline-header = 'false')]
+            [@inline-header = 'true' or @untitled = 'true']
+            [./fmt-title//semx[@element = 'autonum']]
+        XPATH
+
+        depth = clause_title_depth(node, title).to_i
+        UNTITLED_CLAUSE_STYLES[depth - 1] if (1..6).cover?(depth)
+      end
+
+      def untitled_clause_number(node, title, div, style)
+        # Keep the number resolved in Presentation XML, including custom labels.
+        # The paragraph style links to the Word list for subsequent editing.
+        div.p(class: style, style: "mso-list:none") do |p|
+          inline_header_title(p, node, title)
+        end
+      end
+
+      def merge_untitled_clause_paragraphs(docxml)
+        docxml.css(UNTITLED_CLAUSE_PARAGRAPHS).each do |number|
+          body = number.next_element
+          next unless body&.name == "p"
+
+          body["class"] = number["class"]
+          body["style"] = "#{body['style']}#{number['style']}"
+          body.prepend_child(number.remove.children)
+        end
       end
 
       def example_table_parse(node, out)
