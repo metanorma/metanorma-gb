@@ -288,7 +288,8 @@ module Set2025
       # through the paragraph carrying the first section break (inclusive).
       # id resolves an omitted pStyle to the default paragraph style; name comes
       # from styles.xml. text joins w:t runs (field results, not instructions),
-      # retaining placeholder whitespace.
+      # retaining placeholder whitespace. dropdowns preserves each legacy form
+      # dropdown's options and any result/default indices from the field data.
     TEXT
 
     module_function
@@ -322,8 +323,21 @@ module Set2025
 
     def entry(paragraph, by_id, default)
       id = Xml.child(paragraph, "w:pPr/w:pStyle") || default.fetch("id")
-      { "id" => id, "name" => by_id.fetch(id).fetch("name"),
-        "text" => paragraph.xpath("descendant::w:t").map(&:text).join }
+      text = paragraph.xpath("descendant::w:t").map(&:text).join
+      record = { "id" => id, "name" => by_id.fetch(id).fetch("name"),
+                 "text" => text }
+      lists = paragraph.xpath("descendant::w:ffData/w:ddList")
+      dropdowns = lists.map { |list| dropdown(list) }
+      record["dropdowns"] = dropdowns unless dropdowns.empty?
+      record
+    end
+
+    def dropdown(list)
+      options = Xml.each_with(list, "w:listEntry") do |option|
+        Xml.attr(option, "w:val")
+      end
+      { "options" => options, "result" => Xml.child(list, "w:result"),
+        "default" => Xml.child(list, "w:default") }.compact
     end
   end
 

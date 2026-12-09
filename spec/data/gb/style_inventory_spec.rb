@@ -235,6 +235,38 @@ RSpec.describe Set2025::CoverLayout do
   end
 
   {
+    "cover/draft-category" => ["草案版次选择", []],
+    "cover/patent-notice" => [
+      "在提交反馈意见时，请将您知道的相关专利连同支持性文件一并附上。",
+      ["enterprise"],
+    ],
+  }.each do |construct, (option, excluded)|
+    context "with the #{construct} dropdown" do
+      let(:covers_with_option) do
+        described_class.page.fetch("templates").filter_map do |cover|
+          paragraph = cover.fetch("paragraphs").find do |record|
+            record.fetch("dropdowns", []).any? do |dropdown|
+              dropdown.fetch("options")[1] == option &&
+                dropdown.fetch("result") == "1"
+            end
+          end
+          [cover.fetch("key"), paragraph.fetch("name")] if paragraph
+        end
+      end
+
+      it "preserves the option and result in the expected covers" do
+        expected = (Set2025::TEMPLATES.map(&:key) - excluded)
+          .map { |key| [key, "封面标准英文名称"] }
+        expect(covers_with_option).to eq(expected)
+      end
+
+      it "maps the dropdown's paragraph style to its construct" do
+        expect(mapping.fetch("封面标准英文名称")).to include(construct)
+      end
+    end
+  end
+
+  {
     "cover/title[@language=en]" => /标准名称的英文译名/,
     "cover/conformity" => /与国际标准一致性程度的标识/,
     "cover/draft-metadata" => /本草案完成时间/,

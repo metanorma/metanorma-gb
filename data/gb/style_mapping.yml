@@ -118,6 +118,7 @@ construct_vocabulary:
   cover/ccs: the CCS number (中国标准文献分类号)
   cover/conformity: the conformity identifier IDT / MOD / NEQ
   cover/draft-category: the draft category 征求意见稿, 送审稿, 报批稿 …
+  cover/patent-notice: the request for patent information and supporting documents when submitting feedback
   cover/date-issued: the issue date 发布
   cover/date-implemented: the implementation date 实施
   cover/issuer: the issuing body 发布部门
@@ -337,11 +338,14 @@ constructs:
   封面标准名称: cover/title
   标准文件_封面标准英文名称: cover/title[@language=en]
   # cover_layout.yml shows this style on the English title, the conformity
-  # marker (national, guidance, sector), and 本草案完成时间 (national).
+  # marker (national, guidance, sector), 本草案完成时间 (national), and the
+  # draft-category and patent-notice dropdowns.
   封面标准英文名称:
     - cover/title[@language=en]
     - cover/conformity
     - cover/draft-metadata
+    - cover/draft-category
+    - cover/patent-notice
   标准文件_ICS: cover/ics
   标准文件_封面标准分类号: cover/ccs
   文献分类号: cover/ccs
@@ -419,12 +423,12 @@ not_emitted:
 
 todo:
   # These names suggest cover roles, but no extracted cover uses them.
-  # The conformity and draft-completed lines use 封面标准英文名称 instead;
-  # none of the six static covers contains a patent notice.
+  # The conformity and draft-completed lines and the patent-notice dropdown
+  # use 封面标准英文名称 instead.
   标准文件_一致程度: "candidate conformity style; the static covers use 封面标准英文名称"
   封面一致性程度标识: "candidate conformity style; the static covers use 封面标准英文名称"
   封面标准文稿编辑信息: "candidate draft metadata style; 本草案完成时间 uses 封面标准英文名称"
-  封面正文: "candidate patent notice/body style; no patent notice or use of this style in the static covers"
+  封面正文: "candidate cover body style; the patent-notice dropdown uses 封面标准英文名称"
 
   # Static evidence is complete for these four: none of them is applied in
   # word/document.xml of any of the six templates (verified by styleId).

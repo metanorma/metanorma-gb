@@ -6,7 +6,8 @@
 # through the paragraph carrying the first section break (inclusive).
 # id resolves an omitted pStyle to the default paragraph style; name comes
 # from styles.xml. text joins w:t runs (field results, not instructions),
-# retaining placeholder whitespace.
+# retaining placeholder whitespace. dropdowns preserves each legacy form
+# dropdown's options and any result/default indices from the field data.
 ---
 templates:
 - key: national
@@ -26,9 +27,9 @@ templates:
   - {id: afffffff5, name: 封面标准英文名称, text: "     "}
   - {id: afff5, name: Normal, text: ''}
   - {id: afffffff5, name: 封面标准英文名称, text: "(点击此处添加与国际标准一致性程度的标识)"}
-  - {id: afffffff5, name: 封面标准英文名称, text: ''}
+  - {id: afffffff5, name: 封面标准英文名称, text: '', dropdowns: [{options: [" ", 草案版次选择, "（工作组讨论稿）", "（征求意见稿）", "（送审讨论稿）", "（送审稿）", "（报批稿）"], result: '1'}]}
   - {id: afffffff5, name: 封面标准英文名称, text: "（本草案完成时间：）"}
-  - {id: afffffff5, name: 封面标准英文名称, text: ''}
+  - {id: afffffff5, name: 封面标准英文名称, text: '', dropdowns: [{options: [" ", 在提交反馈意见时，请将您知道的相关专利连同支持性文件一并附上。], result: '1'}]}
   - {id: affffffffff1, name: 其他发布日期, text: XXXX - XX - XX发布}
   - {id: affffffffff2, name: 其他实施日期, text: XXXX - XX - XX实施}
   - {id: afff5, name: Normal, text: ''}
@@ -49,9 +50,9 @@ templates:
   - {id: afffffff5, name: 封面标准英文名称, text: 点击此处添加标准名称的英文译名}
   - {id: afff5, name: Normal, text: ''}
   - {id: afffffff5, name: 封面标准英文名称, text: "(点击此处添加与国际标准一致性程度的标识)"}
-  - {id: afffffff5, name: 封面标准英文名称, text: ''}
+  - {id: afffffff5, name: 封面标准英文名称, text: '', dropdowns: [{options: [" ", 草案版次选择, "（工作组讨论稿）", "（征求意见稿）", "（送审讨论稿）", "（送审稿）", "（报批稿）"], result: '1'}]}
   - {id: afffffff5, name: 封面标准英文名称, text: "     "}
-  - {id: afffffff5, name: 封面标准英文名称, text: ''}
+  - {id: afffffff5, name: 封面标准英文名称, text: '', dropdowns: [{options: [" ", 在提交反馈意见时，请将您知道的相关专利连同支持性文件一并附上。], result: '1'}]}
   - {id: affffffffff1, name: 其他发布日期, text: XXXX - XX - XX发布}
   - {id: affffffffff2, name: 其他实施日期, text: XXXX - XX - XX实施}
   - {id: afff5, name: Normal, text: "`"}
@@ -73,9 +74,9 @@ templates:
   - {id: afffffff5, name: 封面标准英文名称, text: 点击此处添加标准名称的英文译名}
   - {id: afff5, name: Normal, text: ''}
   - {id: afffffff5, name: 封面标准英文名称, text: ''}
-  - {id: afffffff5, name: 封面标准英文名称, text: ''}
+  - {id: afffffff5, name: 封面标准英文名称, text: '', dropdowns: [{options: [" ", 草案版次选择, "（工作组讨论稿）", "（征求意见稿）", "（送审讨论稿）", "（送审稿）", "（报批稿）"], result: '1'}]}
   - {id: afffffff5, name: 封面标准英文名称, text: "     "}
-  - {id: afffffff5, name: 封面标准英文名称, text: ''}
+  - {id: afffffff5, name: 封面标准英文名称, text: '', dropdowns: [{options: [" ", 在提交反馈意见时，请将您知道的相关专利连同支持性文件一并附上。], result: '1'}]}
   - {id: affffffffff1, name: 其他发布日期, text: XXXX - XX - XX发布}
   - {id: affffffffff2, name: 其他实施日期, text: XXXX - XX - XX实施}
   - {id: affffffff5, name: 其他发布部门, text: "       发布"}
@@ -98,9 +99,9 @@ templates:
   - {id: afffffff5, name: 封面标准英文名称, text: 点击此处添加标准名称的英文译名}
   - {id: afff5, name: Normal, text: ''}
   - {id: afffffff5, name: 封面标准英文名称, text: "(点击此处添加与国际标准一致性程度的标识)"}
-  - {id: afffffff5, name: 封面标准英文名称, text: ''}
+  - {id: afffffff5, name: 封面标准英文名称, text: '', dropdowns: [{options: [" ", 草案版次选择, "（工作组讨论稿）", "（征求意见稿）", "（送审讨论稿）", "（送审稿）", "（报批稿）"], result: '1'}]}
   - {id: afffffff5, name: 封面标准英文名称, text: "     "}
-  - {id: afffffff5, name: 封面标准英文名称, text: ''}
+  - {id: afffffff5, name: 封面标准英文名称, text: '', dropdowns: [{options: [" ", 在提交反馈意见时，请将您知道的相关专利连同支持性文件一并附上。], result: '1'}]}
   - {id: affffffffff1, name: 其他发布日期, text: XXXX - XX - XX发布}
   - {id: affffffffff2, name: 其他实施日期, text: XXXX - XX - XX实施}
   - {id: affffffff5, name: 其他发布部门, text: "       发布"}
@@ -121,7 +122,7 @@ templates:
   - {id: afffffff5, name: 封面标准英文名称, text: 点击此处添加标准名称的英文译名}
   - {id: afff5, name: Normal, text: ''}
   - {id: afffffff5, name: 封面标准英文名称, text: ''}
-  - {id: afffffff5, name: 封面标准英文名称, text: ''}
+  - {id: afffffff5, name: 封面标准英文名称, text: '', dropdowns: [{options: [" ", 草案版次选择, "（工作组讨论稿）", "（征求意见稿）", "（送审讨论稿）", "（送审稿）", "（报批稿）"], result: '1'}]}
   - {id: afffffff5, name: 封面标准英文名称, text: "     "}
   - {id: afffffff5, name: 封面标准英文名称, text: ''}
   - {id: affffffffff1, name: 其他发布日期, text: XXXX - XX - XX发布}
@@ -146,9 +147,9 @@ templates:
   - {id: afffffff5, name: 封面标准英文名称, text: 点击此处添加标准名称的英文译名}
   - {id: afff5, name: Normal, text: ''}
   - {id: afffffff5, name: 封面标准英文名称, text: ''}
-  - {id: afffffff5, name: 封面标准英文名称, text: ''}
+  - {id: afffffff5, name: 封面标准英文名称, text: '', dropdowns: [{options: [" ", 草案版次选择, "（工作组讨论稿）", "（征求意见稿）", "（送审讨论稿）", "（送审稿）", "（报批稿）"], result: '1'}]}
   - {id: afffffff5, name: 封面标准英文名称, text: "     "}
-  - {id: afffffff5, name: 封面标准英文名称, text: ''}
+  - {id: afffffff5, name: 封面标准英文名称, text: '', dropdowns: [{options: [" ", 在提交反馈意见时，请将您知道的相关专利连同支持性文件一并附上。], result: '1'}]}
   - {id: affffffffff1, name: 其他发布日期, text: XXXX - XX - XX发布}
   - {id: affffffffff2, name: 其他实施日期, text: XXXX - XX - XX实施}
   - {id: affffffff5, name: 其他发布部门, text: "       发布"}
