@@ -160,7 +160,7 @@ RSpec.describe Set2025 do
       "封面标准英文名称" => "cover/title[@language=en]",
     }.each do |name, construct|
       it "preserves the established cover assignment for #{name}" do
-        expect(mapping.fetch("constructs")).to include(name => construct)
+        expect(Array(mapping.fetch("constructs")[name])).to include(construct)
       end
     end
 
@@ -366,14 +366,13 @@ RSpec.describe Set2025::CoverLayout do
         expect(paragraphs.last.fetch("name")).to eq("Normal")
       end
 
-      def spacer_or_break?(paragraph, index)
-        paragraph.fetch("name") == "Normal" &&
-          (paragraph.fetch("text").empty? || index == paragraphs.size - 1)
+      def empty_default_paragraph?(paragraph)
+        paragraph.fetch("name") == "Normal" && paragraph.fetch("text").empty?
       end
 
       it "maps paragraphs other than default spacers and the section break" do
-        paragraphs.each_with_index do |paragraph, index|
-          next if spacer_or_break?(paragraph, index)
+        paragraphs.each do |paragraph|
+          next if empty_default_paragraph?(paragraph)
 
           constructs = mapping.fetch("constructs")[paragraph.fetch("name")]
           expect(Array(constructs)).to include(a_string_starting_with("cover/"))

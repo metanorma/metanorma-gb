@@ -346,7 +346,10 @@ constructs:
   标准文件_封面标准名称: cover/title
   封面标准名称: cover/title
   标准文件_封面标准英文名称: cover/title[@language=en]
-  封面标准英文名称: cover/title[@language=en]
+  封面标准英文名称:
+    - cover/title[@language=en]
+    - cover/conformity
+    - cover/draft-metadata
   标准文件_ICS: cover/ics
   标准文件_封面标准分类号: cover/ccs
   文献分类号: cover/ccs
