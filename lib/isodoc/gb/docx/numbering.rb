@@ -16,10 +16,12 @@ module IsoDoc
           "note" => "标准文件_注×：",
           "example" => "标准文件_示例×：",
           "figure-table-footnote" => "标准文件_图表脚注",
-        }.merge(%w[一 二 三 四 五].each_with_index.each_with_object({}) do |(name, i), styles|
-          styles["clause-#{i + 1}"] = "标准文件_#{name}级条标题"
-          styles["untitled-#{i}"] = "#{name}级无标题条"
-        end).freeze
+        }.merge(
+          %w[一 二 三 四 五].each_with_index.with_object({}) do |(name, i), styles|
+            styles["clause-#{i + 1}"] = "标准文件_#{name}级条标题"
+            styles["untitled-#{i}"] = "#{name}级无标题条"
+          end,
+        ).freeze
         LIST_STYLES = {
           "dash" => "标准文件_一级项",
           "decimal" => "标准文件_数字编号列项",
@@ -40,54 +42,81 @@ module IsoDoc
         # level is a zero-based index within the family. Depth keys use 0.
         def resolve(family, level: 0)
           family = family.to_s
-          name = STYLE_NAMES.fetch(family) do
-            raise ArgumentError, "Unknown SET 2025 numbering family #{family.inspect}"
-          end
-          style = @styles.find { |entry| entry.fetch("name") == name }
+          style = family_style(family)
           num = numbering_instance(style)
-          definition = @numbering.fetch("abstract_nums").find do |entry|
-            entry.fetch("id") == num.fetch("abstract_num_id")
-          end
-          levels = family_levels(family, definition.fetch("levels"), style)
-          unless level.is_a?(Integer) && level >= 0 && levels[level]
-            raise ArgumentError,
-                  "Level #{level.inspect} for #{family.inspect} is beyond what the template defines"
-          end
-
+          levels = family_levels(family, definition_levels(num), style)
+          validate_level(family, levels, level)
           result(num, levels.fetch(level), style, family)
         end
 
         private
 
+        def family_style(family)
+          name = STYLE_NAMES.fetch(family) do
+            raise ArgumentError,
+                  "Unknown SET 2025 numbering family #{family.inspect}"
+          end
+          @styles.find { |entry| entry.fetch("name") == name }
+        end
+
+        def definition_levels(num)
+          @numbering.fetch("abstract_nums").find do |entry|
+            entry.fetch("id") == num.fetch("abstract_num_id")
+          end.fetch("levels")
+        end
+
+        def validate_level(family, levels, level)
+          return if level.is_a?(Integer) && level >= 0 && levels[level]
+
+          raise ArgumentError,
+                "Level #{level.inspect} for #{family.inspect} " \
+                "is beyond what the template defines"
+        end
+
         def inventory(file, template)
-          YAML.safe_load_file(File.join(DATA_DIR, "#{file}.yml"))
-            .fetch("templates").find { |entry| entry.fetch("key") == template.to_s } ||
-            raise(ArgumentError, "Unknown SET 2025 template #{template.inspect}")
+          templates = YAML.safe_load_file(File.join(DATA_DIR, "#{file}.yml"))
+            .fetch("templates")
+          templates.find { |entry| entry.fetch("key") == template.to_s } ||
+            raise(ArgumentError,
+                  "Unknown SET 2025 template #{template.inspect}")
         end
 
         def numbering_instance(style)
           source = style
-          source = @styles_by_id.fetch(source.fetch("based_on")) until source["num_id"]
-          @numbering.fetch("nums").find { |num| num.fetch("id") == source.fetch("num_id") }
+          until source["num_id"]
+            source = @styles_by_id.fetch(source.fetch("based_on"))
+          end
+          @numbering.fetch("nums").find do |num|
+            num.fetch("id") == source.fetch("num_id")
+          end
         end
 
         def family_levels(family, levels, style)
           if LIST_STYLES.key?(family)
             return levels.select { |entry| entry["p_style"] }
-              .sort_by { |entry| entry.fetch("ilvl").to_i }
+                .sort_by { |entry| entry.fetch("ilvl").to_i }
           end
 
-          [levels.find { |entry| entry["p_style"] == style.fetch("id") } ||
-            levels.find { |entry| entry.fetch("ilvl") == style.fetch("ilvl", "0") }]
+          [depth_level(levels, style)]
+        end
+
+        def depth_level(levels, style)
+          levels.find { |entry| entry["p_style"] == style.fetch("id") } ||
+            levels.find do |entry|
+              entry.fetch("ilvl") == style.fetch("ilvl", "0")
+            end
         end
 
         def result(num, entry, style, family)
-          style = @styles_by_id.fetch(entry.fetch("p_style")) if LIST_STYLES.key?(family)
+          if LIST_STYLES.key?(family)
+            style = @styles_by_id.fetch(entry.fetch("p_style"))
+          end
           {
-            num_id: num.fetch("id"), abstract_num_id: num.fetch("abstract_num_id"),
+            num_id: num.fetch("id"),
+            abstract_num_id: num.fetch("abstract_num_id"),
             ilvl: entry.fetch("ilvl"), text: entry.fetch("text"),
             format: entry.fetch("format"), style_id: style.fetch("id"),
-            style_name: style.fetch("name"),
+            style_name: style.fetch("name")
           }
         end
       end

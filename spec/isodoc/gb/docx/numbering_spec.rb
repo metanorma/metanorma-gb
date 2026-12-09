@@ -16,7 +16,8 @@ RSpec.describe IsoDoc::Gb::Docx::Numbering do # rubocop:disable RSpec/SpecFilePa
     "dash" => [["af2", "0", "%1——", "none"], ["2", "1", "\uF0B7", "none"],
                ["af3", "2", "\uF075", "bullet"]],
     "decimal" => [["aff9", "0", "%1)", "decimal"]],
-    "alpha" => [["af5", "0", "%1)", "lowerLetter"], ["af6", "1", "%2)", "decimal"],
+    "alpha" => [["af5", "0", "%1)", "lowerLetter"],
+                ["af6", "1", "%2)", "decimal"],
                 ["af7", "2", "(%3)", "decimal"]],
     "roman-upper" => [["aff1", "0", "%1)", "upperRoman"]],
     "roman-lower" => [["ae", "0", "%1)", "lowerRoman"]],
@@ -31,34 +32,53 @@ RSpec.describe IsoDoc::Gb::Docx::Numbering do # rubocop:disable RSpec/SpecFilePa
   end
 
   data = File.expand_path("../../../../data/gb", __dir__)
-  numbering = YAML.safe_load_file(File.join(data, "numbering.yml")).fetch("templates")
-  styles = YAML.safe_load_file(File.join(data, "style_inventory.yml")).fetch("templates")
+  numbering = YAML.safe_load_file(File.join(data,
+                                            "numbering.yml")).fetch("templates")
 
   numbering.each do |template|
-    key = template.fetch("key")
-    context "with the #{key} template" do
-      let(:resolver) { described_class.new(template: key) }
+    context "with the #{template.fetch('key')} template" do
+      let(:resolver) { described_class.new(template: template.fetch("key")) }
       let(:styles_by_id) do
-        styles.find { |entry| entry.fetch("key") == key }.fetch("styles")
+        path = File.expand_path("../../../../data/gb/style_inventory.yml",
+                                __dir__)
+        styles = YAML.safe_load_file(path).fetch("templates")
+        styles.find { |entry| entry.fetch("key") == template.fetch("key") }
+          .fetch("styles")
           .to_h { |style| [style.fetch("id"), style] }
       end
 
       cases.each do |family, levels|
         levels.each_with_index do |(id, ilvl, text, format), level|
-          it "resolves #{family} at family level #{level}" do
-            result = resolver.resolve(family, level: level)
-            style = styles_by_id.fetch(id)
-            expect(result).to include(style_id: id, style_name: style.fetch("name"),
-                                      ilvl: ilvl, text: text, format: format)
-            num = template.fetch("nums").find { |entry| entry.fetch("id") == result[:num_id] }
-            definition = template.fetch("abstract_nums").find do |entry|
-              entry.fetch("id") == num.fetch("abstract_num_id")
+          context "with #{family} at family level #{level}" do
+            let(:result) { resolver.resolve(family, level: level) }
+            let(:num) do
+              template.fetch("nums").find do |entry|
+                entry.fetch("id") == result[:num_id]
+              end
             end
-            expect(result[:abstract_num_id]).to eq(definition.fetch("id"))
-            expect(definition.fetch("levels")).to include(
-              a_hash_including("ilvl" => ilvl, "text" => text, "format" => format,
-                               "p_style" => id),
-            )
+            let(:definition) do
+              template.fetch("abstract_nums").find do |entry|
+                entry.fetch("id") == num.fetch("abstract_num_id")
+              end
+            end
+
+            it "resolves the style and numbering format" do
+              expect(result).to include(
+                style_id: id, style_name: styles_by_id.fetch(id).fetch("name"),
+                ilvl: ilvl, text: text, format: format
+              )
+            end
+
+            it "resolves the abstract numbering ID" do
+              expect(result[:abstract_num_id]).to eq(definition.fetch("id"))
+            end
+
+            it "uses a level bound to the style" do
+              expect(definition.fetch("levels")).to include(
+                a_hash_including("ilvl" => ilvl, "text" => text,
+                                 "format" => format, "p_style" => id),
+              )
+            end
           end
         end
       end
@@ -71,7 +91,8 @@ RSpec.describe IsoDoc::Gb::Docx::Numbering do # rubocop:disable RSpec/SpecFilePa
 
   it "rejects a second level on a depth key" do
     expect { resolver.resolve("clause-1", level: 1) }
-      .to raise_error(ArgumentError, /clause-1.*beyond what the template defines/)
+      .to raise_error(ArgumentError,
+                      /clause-1.*beyond what the template defines/)
   end
 
   it "rejects the level after the last bound dash level" do
@@ -81,6 +102,7 @@ RSpec.describe IsoDoc::Gb::Docx::Numbering do # rubocop:disable RSpec/SpecFilePa
 
   it "rejects unknown families" do
     expect { resolver.resolve("missing") }
-      .to raise_error(ArgumentError, /Unknown SET 2025 numbering family "missing"/)
+      .to raise_error(ArgumentError,
+                      /Unknown SET 2025 numbering family "missing"/)
   end
 end
