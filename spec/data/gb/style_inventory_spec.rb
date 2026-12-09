@@ -234,6 +234,54 @@ RSpec.describe Set2025::CoverLayout do
     expect(identities).to eq(Set2025::TEMPLATES.map { |t| [t.key, t.file] })
   end
 
+  {
+    "cover/title[@language=en]" => /标准名称的英文译名/,
+    "cover/conformity" => /与国际标准一致性程度的标识/,
+    "cover/draft-metadata" => /本草案完成时间/,
+  }.each do |construct, placeholder|
+    context "with the #{construct} placeholder" do
+      let(:paragraphs) do
+        cover_layout.fetch("templates")
+          .flat_map { |template| template.fetch("paragraphs") }
+          .select { |paragraph| placeholder.match?(paragraph.fetch("text")) }
+      end
+
+      it "occurs in the extracted covers" do
+        expect(paragraphs).not_to be_empty
+      end
+
+      it "maps every occurrence to its semantic construct" do
+        paragraphs.each do |paragraph|
+          expect(Array(mapping.fetch(paragraph.fetch("name"))))
+            .to include(construct)
+        end
+      end
+    end
+  end
+
+  context "with unevidenced draft, conformity and patent styles" do
+    let(:unevidenced) do
+      %w[封面标准文稿编辑信息 标准文件_一致程度 封面一致性程度标识 封面正文]
+    end
+    let(:names) do
+      cover_layout.fetch("templates")
+        .flat_map { |template| template.fetch("paragraphs") }
+        .map { |paragraph| paragraph.fetch("name") }
+    end
+
+    it "has no occurrences in the extracted covers" do
+      expect(names & unevidenced).to be_empty
+    end
+
+    it "keeps the styles in todo" do
+      expect(Set2025::Mapping.load.fetch("todo").keys).to include(*unevidenced)
+    end
+
+    it "does not assign constructs by name alone" do
+      expect(mapping.keys & unevidenced).to be_empty
+    end
+  end
+
   Set2025::TEMPLATES.zip([20, 20, 22, 22, 20, 22]).each do |template, count|
     context "with the #{template.key} cover" do
       let(:paragraphs) do

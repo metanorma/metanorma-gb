@@ -124,7 +124,7 @@ construct_vocabulary:
   cover/emblem: the emblem line above the kind line (the GB art on the national cover, the / of the Q/ prefix)
   cover/issuance-word: the word 发布 closing the issuer line
   cover/draft-metadata: the draft manuscript line 本草案完成时间：
-  cover/p: a generic cover body paragraph (e.g. the D.1 patent solicitation on draft covers)
+  cover/p: a generic cover paragraph, including empty spacers and the section-break paragraph
   cover/security-classification: the security classification 密级
   header: a page header paragraph; the cover's ICS and CCS lines use it too
   header[odd]: the running head of odd pages
@@ -319,16 +319,6 @@ constructs:
   标准文件_目次、标准名称标题:
     - cover/title
     - toc/title
-  # The cover consistency line of 图E.5 (（与国际标准一致性程度的标识）
-  # under the English name), not the foreword sentence this file once
-  # guessed
-  标准文件_一致程度: cover/conformity
-  # The draft manuscript line 本草案完成时间： (FORMTEXT in the cover
-  # region of the structure extracts)
-  封面标准文稿编辑信息: cover/draft-metadata
-  # The generic cover paragraph the add-in inserts — e.g. the D.1 patent
-  # solicitation on draft covers; unused in the static parts
-  封面正文: cover/p
   # One body-paragraph style serves the 目次 entries and the 索引 entries
   目次、索引正文:
     - toc/paragraph
@@ -346,11 +336,15 @@ constructs:
   标准文件_封面标准名称: cover/title
   封面标准名称: cover/title
   标准文件_封面标准英文名称: cover/title[@language=en]
-  封面标准英文名称: cover/title[@language=en]
+  # cover_layout.yml shows this style on the English title, the conformity
+  # marker (national, guidance, sector), and 本草案完成时间 (national).
+  封面标准英文名称:
+    - cover/title[@language=en]
+    - cover/conformity
+    - cover/draft-metadata
   标准文件_ICS: cover/ics
   标准文件_封面标准分类号: cover/ccs
   文献分类号: cover/ccs
-  封面一致性程度标识: cover/conformity
   封面标准文稿类别: cover/draft-category
   发布日期: cover/date-issued
   其他发布日期: cover/date-issued
@@ -424,6 +418,14 @@ not_emitted:
   标准文件_示例X后 字符: "linked character style of 标准文件_示例X后"
 
 todo:
+  # These names suggest cover roles, but no extracted cover uses them.
+  # The conformity and draft-completed lines use 封面标准英文名称 instead;
+  # none of the six static covers contains a patent notice.
+  标准文件_一致程度: "candidate conformity style; the static covers use 封面标准英文名称"
+  封面一致性程度标识: "candidate conformity style; the static covers use 封面标准英文名称"
+  封面标准文稿编辑信息: "candidate draft metadata style; 本草案完成时间 uses 封面标准英文名称"
+  封面正文: "candidate patent notice/body style; no patent notice or use of this style in the static covers"
+
   # Static evidence is complete for these four: none of them is applied in
   # word/document.xml of any of the six templates (verified by styleId).
   # Their roles live in the add-in's dynamic behaviour (StandardEditor.dll)
