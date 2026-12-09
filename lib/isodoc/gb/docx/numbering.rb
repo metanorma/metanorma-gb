@@ -117,7 +117,7 @@ module IsoDoc
             ilvl: entry.fetch("ilvl"), text: entry.fetch("text"),
             format: entry.fetch("format"), style_id: style.fetch("id"),
             style_name: style.fetch("name")
-          }
+          }.transform_values(&:dup)
         end
       end
     end

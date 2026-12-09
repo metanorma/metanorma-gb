@@ -85,6 +85,12 @@ RSpec.describe IsoDoc::Gb::Docx::Numbering do # rubocop:disable RSpec/SpecFilePa
     end
   end
 
+  it "keeps later lookups intact when a caller edits the marker text" do
+    resolver.resolve("dash").fetch(:text) << "MUT"
+
+    expect(resolver.resolve("dash")).to include(text: "%1——")
+  end
+
   it "defaults to the first family level" do
     expect(resolver.resolve("clause-1")).to include(ilvl: "2")
   end
