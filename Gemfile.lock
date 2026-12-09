@@ -667,7 +667,7 @@ GEM
     readline (0.0.4)
       reline
     regexp_parser (2.13.4)
-    relaton (3.1.42)
+    relaton (3.1.43)
       addressable (~> 2.8)
       algolia (~> 2.3.0)
       base64 (~> 0.3)
@@ -1107,7 +1107,7 @@ CHECKSUMS
   rdf-xsd (3.3.0)
   readline (0.0.4)
   regexp_parser (2.13.4)
-  relaton (3.1.42)
+  relaton (3.1.43)
   relaton-iev (2.0.2)
   reline (0.7.0)
   rexml (3.4.7)
