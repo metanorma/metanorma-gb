@@ -1,6 +1,6 @@
 require "spec_helper"
 
-RSpec.describe IsoDoc::Gb::HtmlConvert do
+RSpec.describe IsoDoc::Gb do
     it "processes clause names" do
           expect(strip_date(IsoDoc::Gb::PresentationXMLConvert.new({}).convert("test", <<~"INPUT", true).sub(%r{<localized-strings>.*</localized-strings>}m, ""))).to be_xml_equivalent_to strip_date(<<~"OUTPUT")
         <gb-standard xmlns="http://riboseinc.com/gbstandard">

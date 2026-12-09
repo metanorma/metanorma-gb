@@ -1,51 +1,10 @@
 require "spec_helper"
 require "fileutils"
 
-RSpec.describe IsoDoc::Gb::HtmlConvert do
-  it "cleans up formulas" do
-    input = <<~"INPUT"
-          <html>
-          <body>
-            <table class="dl">
-              <p>Text</p>
-            </div>
-          </body>
-          </html>
-    INPUT
-    pres_output = IsoDoc::Gb::PresentationXMLConvert.new({})
-      .convert("test", input, true)
-    expect(strip_guid(IsoDoc::Gb::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(/^.*<body/m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to be_xml_equivalent_to strip_guid(<<~"OUTPUT")
-<body lang="zh"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"></div></body>
-    OUTPUT
-  end
-
-  it "cleans up examples" do
-    input = <<~"INPUT"
-          <html>
-          <body>
-            <table class="Note">
-              <p>Text</p>
-            </div>
-          </body>
-          </html>
-    INPUT
-    pres_output = IsoDoc::Gb::PresentationXMLConvert.new({})
-      .convert("test", input, true)
-    expect(strip_guid(IsoDoc::Gb::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(/^.*<body/m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to be_xml_equivalent_to strip_guid(<<~"OUTPUT")
-<body lang="zh"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"></div></body>
-    OUTPUT
-  end
+RSpec.describe IsoDoc::Gb do
 
   it "cleans up titles" do
-    gbc = IsoDoc::Gb::HtmlConvert.new({})
+    gbc = IsoDoc::Gb::WordConvert.new({})
     docxml, filename, dir = gbc.convert_init(<<~"INPUT", "test", true)
     <gb-standard xmlns="http://riboseinc.com/gbstandard">
 <bibdata>
@@ -76,7 +35,7 @@ RSpec.describe IsoDoc::Gb::HtmlConvert do
   end
 
   it "cleans up terms" do
-    gbc = IsoDoc::Gb::HtmlConvert.new({})
+    gbc = IsoDoc::Gb::WordConvert.new({})
     docxml, filename, dir = gbc.convert_init(<<~"INPUT", "test", true)
     <gb-standard xmlns="http://riboseinc.com/gbstandard">
 <bibdata>
@@ -141,5 +100,4 @@ RSpec.describe IsoDoc::Gb::HtmlConvert do
     
 OUTPUT
     end
-
 end
