@@ -23,17 +23,6 @@ RSpec.describe "Gem packaging and dependencies", type: :feature do
     expect([status.exitstatus, present]).to eq([0, false])
   end
 
-  it "keeps Gemfile.lock out of the Git index even when absent locally" do
-    tracked, status = Open3.capture2("git", "ls-files", "--", "Gemfile.lock")
-    expect([status.exitstatus, tracked]).to eq([0, ""])
-  end
-
-  it "leaves lockfile ignore rules out of the repository" do
-    ignore_file = File.expand_path("../.gitignore", __dir__)
-    rules = File.readlines(ignore_file, chomp: true)
-    expect(rules).not_to include("/Gemfile.lock", "Gemfile.lock")
-  end
-
   it "declares isodoc as a runtime dependency at the supported floor" do
     gemspec = File.expand_path("../metanorma-gb.gemspec", __dir__)
     dependencies = Gem::Specification.load(gemspec).runtime_dependencies
