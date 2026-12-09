@@ -2,8 +2,9 @@ PATH
   remote: .
   specs:
     metanorma-gb (1.5.25)
-      gb-agencies (~> 0.0.4)
+      gb-agencies (~> 0.0.9)
       htmlentities (~> 4.3.4)
+      isodoc (~> 3.7.42)
       metanorma-iso (~> 3.5.50)
       relaton (>= 3.1.35)
       rhoella (~> 0.3.0)
