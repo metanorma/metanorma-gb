@@ -361,7 +361,10 @@ constructs:
   发布部门: cover/issuer
   其他发布部门: cover/issuer
   标准文件_封面密级: cover/security-classification
-  header: header
+  # The cover tables use this same style for their ICS and CCS paragraphs.
+  header: [header, cover/ics, cover/ccs]
+  # Empty cover spacers and the GB/Z section-break paragraph use the default.
+  Normal: cover/p
   标准文件_页眉奇数页: header[odd]
   标准文件_页眉偶数页: header[even]
   标准书眉一: header
@@ -374,7 +377,6 @@ not_emitted:
   标准文件_提示: "the add-in's editorial prompt (StandardEditor.dll UI), not document content — no construct renders it"
   标准文件_附录前: "the page break before an annex: metanorma derives the annex page break from the annex boundary itself, so the break paragraph renders through nothing"
   # ── Word's document defaults ──
-  Normal: "the document's default paragraph style; a paragraph without a pStyle resolves to it"
   Default Paragraph Font: "the document's default character style"
   Normal Table: "the document's default table style"
   No List: "the document's default numbering style"

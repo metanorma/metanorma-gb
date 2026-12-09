@@ -218,3 +218,90 @@ RSpec.describe Set2025 do
     end
   end
 end
+
+RSpec.describe Set2025::CoverLayout do
+  let(:cover_layout) { YAML.load_file(Set2025::COVER_LAYOUT_PATH) }
+  let(:mapping) { Set2025::Mapping.load.fetch("constructs") }
+
+  it "equals a fresh extraction from the six templates" do
+    expect(cover_layout).to eq(described_class.page)
+  end
+
+  it "lists all six templates in routing order" do
+    identities = cover_layout.fetch("templates").map do |template|
+      template.values_at("key", "file")
+    end
+    expect(identities).to eq(Set2025::TEMPLATES.map { |t| [t.key, t.file] })
+  end
+
+  Set2025::TEMPLATES.zip([20, 20, 22, 22, 20, 22]).each do |template, count|
+    context "with the #{template.key} cover" do
+      let(:paragraphs) do
+        cover_layout.fetch("templates").find do |cover|
+          cover.fetch("key") == template.key
+        end.fetch("paragraphs")
+      end
+
+      it "includes every paragraph through the first section break" do
+        expect(paragraphs.size).to eq(count)
+      end
+
+      it "starts with the classification table" do
+        label = template.key == "enterprise" ? "CCS  " : "ICS  "
+        expect(paragraphs.first).to eq(
+          "id" => "afff9", "name" => "header", "text" => label,
+        )
+      end
+
+      it "ends with the default-style break paragraph" do
+        expect(paragraphs.last.fetch("name")).to eq("Normal")
+      end
+
+      it "maps every paragraph style to a cover construct" do
+        paragraphs.each do |paragraph|
+          constructs = Array(mapping[paragraph.fetch("name")])
+          expect(constructs).to include(a_string_starting_with("cover/"))
+        end
+      end
+    end
+  end
+
+  context "with a section containing a table and a field" do
+    let(:document) do
+      Moxml.parse(<<~XML)
+        <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+          <w:body>
+            <w:tbl><w:tr><w:tc><w:p><w:pPr><w:pStyle w:val="title"/></w:pPr>
+              <w:r><w:t>Title </w:t></w:r><w:r><w:t>placeholder</w:t></w:r>
+            </w:p></w:tc></w:tr></w:tbl>
+            <w:p/>
+            <w:p><w:pPr><w:sectPr/></w:pPr>
+              <w:r><w:instrText> FORMTEXT </w:instrText></w:r>
+              <w:r><w:t>result</w:t></w:r>
+            </w:p>
+            <w:p><w:r><w:t>Body</w:t></w:r></w:p>
+          </w:body>
+        </w:document>
+      XML
+    end
+    let(:styles) do
+      [
+        { "id" => "normal", "name" => "Normal", "type" => "paragraph",
+          "default" => true },
+        { "id" => "title", "name" => "Cover title", "type" => "paragraph" },
+      ]
+    end
+    let(:expected) do
+      [
+        { "id" => "title", "name" => "Cover title",
+          "text" => "Title placeholder" },
+        { "id" => "normal", "name" => "Normal", "text" => "" },
+        { "id" => "normal", "name" => "Normal", "text" => "result" },
+      ]
+    end
+
+    it "keeps cells, spacers and field results through the section break" do
+      expect(described_class.paragraphs(document, styles)).to eq(expected)
+    end
+  end
+end
