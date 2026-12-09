@@ -37,27 +37,26 @@ RSpec.describe Set2025::NextStyleChain do
         zip.put_next_entry("word/styles.xml")
         zip.write(styles)
       end
-      Set2025::DocxPackage.new(path)
+      yield path
     end
   end
 
-  it "reads unstyled paragraphs and missing declarations" do
-    expect(fixture(broken: false)).to have_attributes(
-      paragraph_sequence: ["Heading", "List", "List", nil],
-      next_styles_by_id: { "Heading" => "List",
-                           "List" => "Normal", "Normal" => nil },
-    )
+  it "reports missing declarations" do
+    fixture(broken: false) do |path|
+      expect(described_class.violations(path, { "Normal" => "Normal" }))
+        .to include("Style Normal: expected w:next Normal, found (missing)")
+    end
   end
 
   it "accepts the allowed transitions and declarations" do
-    expect(described_class.violations(fixture(broken: false),
-                                      chain)).to be_empty
+    fixture(broken: false) do |path|
+      expect(described_class.violations(path, chain)).to be_empty
+    end
   end
 
   it "reports the paragraph and the declaration that break the chain" do
-    package = fixture(broken: true)
-
-    expect(described_class.violations(package, chain)).to contain_exactly(
+    errors = fixture(broken: true) { |p| described_class.violations(p, chain) }
+    expect(errors).to contain_exactly(
       "Paragraph 1 (Heading): expected next style List, found Normal",
       "Style Heading: expected w:next List, found Normal",
     )
