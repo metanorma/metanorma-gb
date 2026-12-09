@@ -65,9 +65,19 @@ module Set2025
     # a single-section document without an explicit page break is all cover.
     def cover_field_names(document)
       nodes = document.xpath("/w:document/w:body//*", NAMESPACES)
-      nodes.take_while { |node| !cover_boundary?(node) }.filter_map do |node|
-        field_name(node)
+      closing_paragraph = nil
+      cover_nodes = nodes.take_while do |node|
+        break_outside = closing_paragraph &&
+          !node.ancestors.include?(closing_paragraph)
+        next false if break_outside
+        next true unless cover_boundary?(node)
+
+        # Paragraph-level section properties end the section after its content.
+        closing_paragraph = node.at_xpath(
+          "self::w:sectPr/parent::w:pPr/parent::w:p", NAMESPACES
+        )
       end
+      cover_nodes.filter_map { |node| field_name(node) }
     end
 
     def field_name(node)

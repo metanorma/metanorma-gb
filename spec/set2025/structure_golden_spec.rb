@@ -60,6 +60,16 @@ RSpec.describe Set2025::StructureSummary do # rubocop:disable RSpec/SpecFilePath
     )
   end
 
+  def golden_with_closing_field
+    closing = document.sub(
+      "</w:sectPr></w:pPr></w:p>",
+      "</w:sectPr></w:pPr>" \
+      '<w:sdt><w:sdtPr><w:tag w:val="ClosingTitle"/></w:sdtPr>' \
+      "<w:sdtContent><w:r/></w:sdtContent></w:sdt></w:p>",
+    )
+    fixture(document_xml: closing)
+  end
+
   def fixture(document_xml: document, numbering_xml: numbering)
     Dir.mktmpdir do |dir|
       path = File.join(dir, "fixture.docx")
@@ -98,6 +108,11 @@ RSpec.describe Set2025::StructureSummary do # rubocop:disable RSpec/SpecFilePath
 
   it "extracts cover fields without including body fields" do
     expect(golden.cover_fields).to contain_exactly("Title", "DocumentNumber")
+  end
+
+  it "names a lost cover field in the paragraph ending the cover section" do
+    expect(golden.differences(golden_with_closing_field))
+      .to eq(["Missing cover field: ClosingTitle"])
   end
 
   it "counts paragraph, run and table styles" do
