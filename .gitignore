@@ -6,6 +6,7 @@ gb-issuer-default.gif
 test.html
 test.xml
 /pkg/
+/Gemfile.lock
 /test.doc
 /test.pdf
 /test.pdf.err
