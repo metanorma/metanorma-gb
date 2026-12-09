@@ -23,6 +23,7 @@ module Set2025
     private
 
     def read_document_structure(document)
+      document.xpath("//w:sectPrChange", NAMESPACES).remove
       @sections = document.xpath("//w:sectPr", NAMESPACES).map do |section|
         structure(section)
       end
@@ -39,15 +40,25 @@ module Set2025
     end
 
     def structural_attributes(node)
-      node.attribute_nodes.reject { |attribute| editing_id?(attribute) }
+      node.attribute_nodes.reject { |attribute| local_id?(node, attribute) }
         .map do |attribute|
         [attribute.namespace&.href.to_s, attribute.name, attribute.value]
       end.sort
     end
 
-    def editing_id?(attribute)
-      attribute.namespace&.href == WORD_NAMESPACE &&
-        attribute.name.start_with?("rsid")
+    def local_id?(node, attribute)
+      return relationship_id?(node, attribute) unless
+        attribute.namespace&.href == WORD_NAMESPACE
+
+      attribute.name.start_with?("rsid") ||
+        (node.name == "num" && attribute.name == "numId")
+    end
+
+    def relationship_id?(node, attribute)
+      namespace = "http://schemas.openxmlformats.org/" \
+                  "officeDocument/2006/relationships"
+      %w[headerReference footerReference].include?(node.name) &&
+        attribute.namespace&.href == namespace && attribute.name == "id"
     end
 
     def numbering_definitions(zip)
@@ -121,8 +132,13 @@ module Set2025
     end
 
     def numbering_differences(golden)
-      item_differences(numbering.to_a, golden.numbering.to_a,
-                       "numbering definition", &:first)
+      actual = numbering.invert
+      expected = golden.numbering.invert
+      names = expected.merge(actual)
+      label = "numbering definition"
+      item_differences(actual.keys, expected.keys, label) do |definition|
+        names.fetch(definition)
+      end
     end
 
     def style_differences(golden)

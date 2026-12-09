@@ -102,6 +102,31 @@ RSpec.describe Set2025::StructureSummary do # rubocop:disable RSpec/SpecFilePath
     expect(golden.sections.size).to eq(2)
   end
 
+  it "ignores renumbered header and footer relationships" do
+    renumbered = document.sub("rId1", "rId9").sub("rId2", "rId10")
+    candidate = fixture(document_xml: renumbered)
+
+    expect(candidate.differences(golden)).to be_empty
+  end
+
+  it "ignores historical section properties in tracked changes" do
+    changed = document.sub(
+      "</w:sectPr>",
+      '<w:sectPrChange w:id="1"><w:sectPr/></w:sectPrChange></w:sectPr>',
+    )
+
+    expect(fixture(document_xml: changed).differences(golden)).to be_empty
+  end
+
+  it "ignores additional instances of the same numbering definition" do
+    restarted = numbering.sub(
+      "</w:numbering>",
+      '<w:num w:numId="2"><w:abstractNumId w:val="0"/></w:num></w:numbering>',
+    )
+
+    expect(fixture(numbering_xml: restarted).differences(golden)).to be_empty
+  end
+
   it "extracts both numbering definitions" do
     expect(golden.numbering.keys).to contain_exactly("abstractNum 0", "num 1")
   end
