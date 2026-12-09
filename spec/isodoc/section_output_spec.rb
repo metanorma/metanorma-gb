@@ -72,6 +72,34 @@ RSpec.describe IsoDoc::Gb::HtmlConvert do
       entries = word.css('p[class^="MsoToc"] a[href^="#_Toc"]')
       expect(entries.map(&:text)).to contain_exactly(include("Titled chapter"))
     end
+
+    context "when untitled clauses start with blocks" do
+      let(:input) do
+        super().sub("</clause>", <<~XML)
+          <clause id="table-first" untitled="true">
+            <table id="t1">
+              <name>Tab</name><tbody><tr><td>x</td></tr></tbody>
+            </table>
+          </clause>
+          <clause id="code-first" untitled="true">
+            <sourcecode id="s1">puts 1</sourcecode><p>After</p>
+          </clause>
+          </clause>
+        XML
+      end
+
+      it "keeps the number separate from a table caption" do
+        caption = word.at_css("p.TableTitle")
+        expect([caption&.text, caption&.previous_element&.text])
+          .to eq(["Table 1\u00A0— Tab", "1.1\u3000"])
+      end
+
+      it "keeps the number separate from a source code paragraph" do
+        code = word.at_css("p.Sourcecode")
+        expect([code&.text, code&.previous_element&.text])
+          .to eq(["puts 1", "1.2\u3000"])
+      end
+    end
   end
 
     it "processes clause names" do

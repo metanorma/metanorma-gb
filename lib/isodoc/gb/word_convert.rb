@@ -73,8 +73,6 @@ module IsoDoc
         UntitledClause UntitledClause1 UntitledClause2 UntitledClause3
         UntitledClause4 UntitledClause5
       ].freeze
-      UNTITLED_CLAUSE_PARAGRAPHS = UNTITLED_CLAUSE_STYLES
-        .map { |style| "p.#{style}" }.join(", ").freeze
 
       def clause_name(node, title, div, _header_class)
         style = untitled_clause_style(node, title) or return super
@@ -106,15 +104,31 @@ module IsoDoc
         end
       end
 
-      def merge_untitled_clause_paragraphs(docxml)
-        docxml.css(UNTITLED_CLAUSE_PARAGRAPHS).each do |number|
-          body = number.next_element
-          next unless body&.name == "p"
-
-          body["class"] = number["class"]
-          body["style"] = "#{body['style']}#{number['style']}"
-          body.prepend_child(number.remove.children)
+      def para_attrs(node)
+        attrs = super
+        if node.name == "p" && node.parent.name == "clause"
+          attrs[:"data-clause-paragraph"] = "true"
         end
+        attrs
+      end
+
+      def merge_untitled_clause_paragraphs(docxml)
+        # Work backwards so that a merged paragraph cannot act as a number.
+        docxml.css("p[data-clause-paragraph]").reverse_each do |body|
+          body.delete("data-clause-paragraph")
+          number = body.previous_element
+          next unless number&.name == "p" &&
+            UNTITLED_CLAUSE_STYLES.include?(number["class"])
+
+          merge_untitled_clause_number(body, number)
+        end
+      end
+
+      def merge_untitled_clause_number(body, number)
+        body["class"] = [number["class"], body["class"]].compact.join(" ")
+        body_style = body["style"]&.sub(/;\s*\z/, "")
+        body["style"] = [body_style, number["style"]].compact.join(";")
+        body.prepend_child(number.remove.children)
       end
 
       def example_table_parse(node, out)
