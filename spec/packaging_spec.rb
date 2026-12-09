@@ -28,4 +28,10 @@ RSpec.describe "Gem packaging and dependencies", type: :feature do
     dependencies = Gem::Specification.load(gemspec).runtime_dependencies
     expect(dependencies).to include(Gem::Dependency.new("isodoc", "~> 3.7.42"))
   end
+
+  it "does not ship a Bundler lockfile in the gem" do
+    gemspec = File.expand_path("../metanorma-gb.gemspec", __dir__)
+    files = Gem::Specification.load(gemspec).files
+    expect(files).not_to include("Gemfile.lock")
+  end
 end
