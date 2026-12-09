@@ -70,8 +70,10 @@ construct_vocabulary:
   table/name[@language=en]: an English table caption Table 1
   table/footnote: a lettered footnote below a table (a, b, c)
   table/footnote[@language=en]: an English footnote below a table
+  table/name[continued]: a continued-table caption 表1（续）
   table//p: a paragraph in a table cell
   formula: a formula
+  formula/number-lead: the …… lead connecting a formula to its number
   # ── Lists ──
   ul/li[dash]: a dash list item ——
   ul/li[dash][level=2]: a second-level dash list item
@@ -100,6 +102,7 @@ construct_vocabulary:
   # ── Table of contents ──
   toc/title: the 目次 heading
   toc/entry[N]: a table-of-contents entry at depth N
+  toc/paragraph: a table-of-contents or index entry paragraph
   # ── Inline ──
   strong: strongly emphasised text
   em: emphasised text
@@ -118,6 +121,10 @@ construct_vocabulary:
   cover/date-issued: the issue date 发布
   cover/date-implemented: the implementation date 实施
   cover/issuer: the issuing body 发布部门
+  cover/emblem: the emblem line above the kind line (the GB art on the national cover, the / of the Q/ prefix)
+  cover/issuance-word: the word 发布 closing the issuer line
+  cover/draft-metadata: the draft manuscript line 本草案完成时间：
+  cover/p: a generic cover body paragraph (e.g. the D.1 patent solicitation on draft covers)
   cover/security-classification: the security classification 密级
   header: a page header paragraph; the cover's ICS and CCS lines use it too
   header[odd]: the running head of odd pages
@@ -293,6 +300,43 @@ constructs:
 
   # ── Cover and page furniture ──
   标准称谓: cover/kind
+  # The emblem line sits directly above the kind line in the DB, sector,
+  # Q and T covers (verified against word/document.xml of all six); the
+  # national and GB/Z covers define the style but leave it empty, their
+  # emblem being the GB art
+  标准标志: cover/emblem
+  # The appellation line of a kind other than the template's own: the
+  # add-in applies it when the drafter switches kind (name symmetry with
+  # 标准称谓); unused in the static parts of every template
+  其他标准称谓: cover/kind
+  # The issuer line of 图E.5 is "国家标准发布部门 发布": the department
+  # name and the word 发布 are styled separately
+  标准文件_标准部门: cover/issuer
+  标准文件_发布: cover/issuance-word
+  # The cover name line of 图E.5 (标准名称 with its rule)
+  标准文件_标准名称标题: cover/title
+  # One heading style serves the 目次 heading and the cover name line
+  标准文件_目次、标准名称标题:
+    - cover/title
+    - toc/title
+  # The cover consistency line of 图E.5 (（与国际标准一致性程度的标识）
+  # under the English name), not the foreword sentence this file once
+  # guessed
+  标准文件_一致程度: cover/conformity
+  # The draft manuscript line 本草案完成时间： (FORMTEXT in the cover
+  # region of the structure extracts)
+  封面标准文稿编辑信息: cover/draft-metadata
+  # The generic cover paragraph the add-in inserts — e.g. the D.1 patent
+  # solicitation on draft covers; unused in the static parts
+  封面正文: cover/p
+  # One body-paragraph style serves the 目次 entries and the 索引 entries
+  目次、索引正文:
+    - toc/paragraph
+    - indexsect/index
+  # The continued-table caption 表1（续） of 10.4.2
+  标准文件_表格续: table/name[continued]
+  # The …… lead connecting a formula to its number, of 10.4.3
+  标准文件_公式后的破折号: formula/number-lead
   标准文件_文件编号: cover/identifier
   标准文件_封面标准编号: cover/identifier
   标准文件_替换文件编号: cover/identifier-replaces
@@ -327,6 +371,8 @@ constructs:
   page number: footer/page-number
 
 not_emitted:
+  标准文件_提示: "the add-in's editorial prompt (StandardEditor.dll UI), not document content — no construct renders it"
+  标准文件_附录前: "the page break before an annex: metanorma derives the annex page break from the annex boundary itself, so the break paragraph renders through nothing"
   # ── Word's document defaults ──
   Normal: "the document's default paragraph style; a paragraph without a pStyle resolves to it"
   Default Paragraph Font: "the document's default character style"
@@ -376,21 +422,11 @@ not_emitted:
   标准文件_示例X后 字符: "linked character style of 标准文件_示例X后"
 
 todo:
-  标准标志: "the top line of the cover — empty in five templates, the '/' of the number in the enterprise one; an emblem line?"
-  标准文件_封面抬头: "cover letterhead line? unused in the static parts of every template"
-  封面正文: "cover body text — the patent notice? unused in the static parts of every template"
-  封面标准文稿编辑信息: "likely the draft-completed line （本草案完成时间：）, which the templates set in 封面标准英文名称"
-  其他标准称谓: "a kind-of-document line for another kind of document? unused in the static parts of every template"
-  发布: "a character style present in the four non-national templates only; role unknown"
-  标准文件_发布: "a character style; likely the word 发布 in the issuer line — unconfirmed"
-  标准文件_版本: "role unknown; unused in the static parts of every template"
-  标准文件_标准部门: "the proposing or overseeing body? role unknown"
-  标准文件_标准名称标题: "a title style based on Normal; unused in the static parts of every template"
-  标准文件_目次、标准名称标题: "a heading shared by 目次 and the standard's name? unused in the static parts of every template"
-  标准文件_一致程度: "likely the foreword sentence stating the degree of consistency with the international standard — unconfirmed"
-  标准文件_公式后的破折号: "the 式中 lead-in after a formula, or a dash item following one? unconfirmed"
-  标准文件_图表说明: "a figure/table description; how it differs from the 图表脚注 family is not evidenced"
-  标准文件_提示: "an editorial prompt to the drafter, or document content? role unknown"
-  标准文件_表格续: "likely the caption of a continued table 表1（续） — unconfirmed"
-  目次、索引正文: "a paragraph of the table of contents or the index; role unknown"
-  标准文件_附录前: "a break paragraph before an annex? role unknown"
+  # Static evidence is complete for these four: none of them is applied in
+  # word/document.xml of any of the six templates (verified by styleId).
+  # Their roles live in the add-in's dynamic behaviour (StandardEditor.dll)
+  # or await a drafter action the static documents cannot show.
+  标准文件_封面抬头: "the cover letterhead the add-in maintains; unused statically — likely superseded by the ICS, CCS and 密级 cover constructs"
+  标准文件_版本: "likely the add-in's revision marker; unused statically"
+  标准文件_图表说明: "a figure/table descriptive line; candidates are the 关于单位的陈述 unit statement (9.7.4.1, 9.8.4) or a caption variant — no static usage"
+  发布: "a character style beside 标准文件_发布 on the four non-national covers; unused statically"
