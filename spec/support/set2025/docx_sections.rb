@@ -36,8 +36,7 @@ module Set2025
     private
 
     def build_section(zip, sect, rels)
-      Section.new(margins(sect), !sect.at_xpath("w:titlePg", NAMESPACES).nil?,
-                  page_number_type(sect),
+      Section.new(margins(sect), title_page?(sect), page_number_type(sect),
                   parts(zip, sect, rels, "header"),
                   parts(zip, sect, rels, "footer"))
     end
@@ -64,10 +63,54 @@ module Set2025
       end
     end
 
-    # fldSimple instructions and complex-field instrText, in document order
+    # Complete field instructions in order of field start. A complex field's
+    # instruction can be split across several instrText runs, so the text is
+    # gathered between its begin and separate/end fldChar markers.
     def fields(xml)
-      xml.xpath("//w:fldSimple/@w:instr | //w:instrText", NAMESPACES)
-        .map { |n| n.text.strip.gsub(/\s+/, " ") }
+      instructions = []
+      open_fields = []
+      xml.xpath("//w:fldSimple | //w:fldChar | //w:instrText",
+                NAMESPACES).each do |node|
+        collect_field(node, instructions, open_fields)
+      end
+      instructions.map { |i| i.strip.gsub(/\s+/, " ") }
+    end
+
+    def collect_field(node, instructions, open_fields)
+      case node.name
+      when "fldSimple"
+        instructions << node.attribute_with_ns("instr", WORD_NAMESPACE).to_s
+      when "fldChar" then track_field_char(node, instructions, open_fields)
+      else open_fields.last&.then { |f| f[:text] << node.text if f[:open] }
+      end
+    end
+
+    def track_field_char(node, instructions, open_fields)
+      case node.attribute_with_ns("fldCharType", WORD_NAMESPACE)&.value
+      when "begin"
+        instructions << ""
+        open_fields << { index: instructions.size - 1, text: +"", open: true }
+      when "separate"
+        close_instruction(instructions, open_fields.last)
+      when "end"
+        close_instruction(instructions, open_fields.pop)
+      end
+    end
+
+    def close_instruction(instructions, field)
+      return unless field&.fetch(:open)
+
+      instructions[field[:index]] = field[:text]
+      field[:open] = false
+    end
+
+    # w:titlePg is an on/off element: present means on unless w:val is false
+    def title_page?(sect)
+      node = sect.at_xpath("w:titlePg", NAMESPACES)
+      return false unless node
+
+      !%w[0 false off].include?(node.attribute_with_ns("val",
+                                                       WORD_NAMESPACE)&.value)
     end
 
     def relationship_targets(zip)
