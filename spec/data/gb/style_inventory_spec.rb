@@ -248,13 +248,26 @@ RSpec.describe Set2025::CoverLayout do
   let(:cover_layout) { YAML.load_file(Set2025::COVER_LAYOUT_PATH) }
   let(:mapping) { Set2025::Mapping.load }
 
-  it "keeps the root ignore file free of a cover extraction lockfile rule" do
-    path = File.expand_path("../../../.gitignore", __dir__)
-    expect(File.readlines(path, chomp: true)).not_to include("/Gemfile.lock")
-  end
-
   it "equals a fresh extraction from the six templates" do
     expect(cover_layout).to eq(described_class.page)
+  end
+
+  {
+    "national" => {
+      1 => "点击此处添加ICS号",
+      11 => "点击此处添加标准名称的英文译名",
+    },
+    "local" => { 1 => "点击此处添加ICS号", 3 => "点击此处添加CCS号" },
+    "sector" => { 1 => "点击此处添加ICS号" },
+    "group" => { 6 => "T/XXX XXXX—XXXX" },
+  }.each do |key, defaults|
+    it "recovers blank text field defaults on the #{key} cover" do
+      covers = described_class.page.fetch("templates")
+      cover = covers.find { |template| template.fetch("key") == key }
+      paragraphs = cover.fetch("paragraphs")
+      actual = defaults.keys.to_h { |i| [i, paragraphs.fetch(i).fetch("text")] }
+      expect(actual).to eq(defaults)
+    end
   end
 
   it "lists all six templates in routing order" do

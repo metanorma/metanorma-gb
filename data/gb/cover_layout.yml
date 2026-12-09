@@ -5,16 +5,16 @@
 # Paragraphs in XML document order, including table cells and empty spacers,
 # through the paragraph carrying the first section break (inclusive).
 # id resolves an omitted pStyle to the default paragraph style; name comes
-# from styles.xml. text joins w:t runs (field results, not instructions),
-# retaining placeholder whitespace. dropdowns preserves each legacy form
-# dropdown's options and any result/default indices from the field data.
+# from styles.xml. text joins w:t runs, substituting a text field's default
+# when its result is blank. Other whitespace is preserved. dropdowns
+# records legacy dropdown options and result/default indices.
 ---
 templates:
 - key: national
   file: 国家标准_GB-T.dotx
   paragraphs:
   - {id: afff9, name: header, text: 'ICS  '}
-  - {id: afff9, name: header, text: "     "}
+  - {id: afff9, name: header, text: 点击此处添加ICS号}
   - {id: afff9, name: header, text: 'CCS  '}
   - {id: afff9, name: header, text: 点击此处添加CCS号}
   - {id: affff6, name: 标准称谓, text: 中华人民共和国国家标准}
@@ -24,7 +24,7 @@ templates:
   - {id: affff6, name: 标准称谓, text: ''}
   - {id: affffffffff5, name: 标准文件_文件名称, text: 点击此处添加标准名称}
   - {id: afff5, name: Normal, text: ''}
-  - {id: afffffff5, name: 封面标准英文名称, text: "     "}
+  - {id: afffffff5, name: 封面标准英文名称, text: 点击此处添加标准名称的英文译名}
   - {id: afff5, name: Normal, text: ''}
   - {id: afffffff5, name: 封面标准英文名称, text: "(点击此处添加与国际标准一致性程度的标识)"}
   - {id: afffffff5, name: 封面标准英文名称, text: '', dropdowns: [{options: [" ", 草案版次选择, "（工作组讨论稿）", "（征求意见稿）", "（送审讨论稿）", "（送审稿）", "（报批稿）"], result: '1'}]}
@@ -60,9 +60,9 @@ templates:
   file: 地方标准_DB.dotx
   paragraphs:
   - {id: afff9, name: header, text: 'ICS  '}
-  - {id: afff9, name: header, text: " "}
+  - {id: afff9, name: header, text: 点击此处添加ICS号}
   - {id: afff9, name: header, text: 'CCS  '}
-  - {id: afff9, name: header, text: "     "}
+  - {id: afff9, name: header, text: 点击此处添加CCS号}
   - {id: affff5, name: 标准标志, text: "      "}
   - {id: affff6, name: 标准称谓, text: "     地方标准"}
   - {id: affffffffff3, name: 标准文件_文件编号, text: DBXX/T XXXX—XXXX}
@@ -85,7 +85,7 @@ templates:
   file: 行业标准.dotx
   paragraphs:
   - {id: afff9, name: header, text: 'ICS  '}
-  - {id: afff9, name: header, text: "     "}
+  - {id: afff9, name: header, text: 点击此处添加ICS号}
   - {id: afff9, name: header, text: 'CCS  '}
   - {id: afff9, name: header, text: 点击此处添加CCS号}
   - {id: affff5, name: 标准标志, text: "     "}
@@ -138,7 +138,7 @@ templates:
   - {id: affff5, name: 标准标志, text: "      "}
   - {id: afff9, name: header, text: 点击此处添加CCS号}
   - {id: affff6, name: 标准称谓, text: "     团体标准"}
-  - {id: affffffffff3, name: 标准文件_文件编号, text: T/      XXXX—XXXX}
+  - {id: affffffffff3, name: 标准文件_文件编号, text: T/XXX XXXX—XXXX}
   - {id: affffffffff4, name: 标准文件_替换文件编号, text: "     "}
   - {id: afff5, name: Normal, text: ''}
   - {id: affff6, name: 标准称谓, text: ''}
