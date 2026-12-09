@@ -152,6 +152,31 @@ RSpec.describe Set2025 do
   end
 
   describe "data/gb/style_mapping.yml" do
+    {
+      "标准文件_一致程度" => "cover/conformity",
+      "封面一致性程度标识" => "cover/conformity",
+      "封面标准文稿编辑信息" => "cover/draft-metadata",
+      "封面正文" => "cover/p",
+      "封面标准英文名称" => "cover/title[@language=en]",
+    }.each do |name, construct|
+      it "preserves the established cover assignment for #{name}" do
+        expect(mapping.fetch("constructs")).to include(name => construct)
+      end
+    end
+
+    it "keeps Normal as a non-emitted default", :aggregate_failures do
+      expect(mapping.fetch("not_emitted")).to have_key("Normal")
+      expect(mapping.fetch("constructs")).not_to have_key("Normal")
+    end
+
+    it "preserves the cover body vocabulary", :aggregate_failures do
+      vocabulary = mapping.fetch("construct_vocabulary")
+      body = "a generic cover body paragraph " \
+             "(e.g. the D.1 patent solicitation on draft covers)"
+      expect(vocabulary).not_to have_key("cover/patent-notice")
+      expect(vocabulary.fetch("cover/p")).to eq(body)
+    end
+
     it "lists every style of every template exactly once" do
       names = Set2025::Mapping.entries(mapping).map(&:first)
       repeated = names.tally.select { |_name, count| count > 1 }
@@ -221,7 +246,12 @@ end
 
 RSpec.describe Set2025::CoverLayout do
   let(:cover_layout) { YAML.load_file(Set2025::COVER_LAYOUT_PATH) }
-  let(:mapping) { Set2025::Mapping.load.fetch("constructs") }
+  let(:mapping) { Set2025::Mapping.load }
+
+  it "keeps the root ignore file free of a cover extraction lockfile rule" do
+    path = File.expand_path("../../../.gitignore", __dir__)
+    expect(File.readlines(path, chomp: true)).not_to include("/Gemfile.lock")
+  end
 
   it "equals a fresh extraction from the six templates" do
     expect(cover_layout).to eq(described_class.page)
@@ -235,13 +265,13 @@ RSpec.describe Set2025::CoverLayout do
   end
 
   {
-    "cover/draft-category" => ["草案版次选择", []],
-    "cover/patent-notice" => [
+    "draft category" => ["草案版次选择", []],
+    "patent notice" => [
       "在提交反馈意见时，请将您知道的相关专利连同支持性文件一并附上。",
       ["enterprise"],
     ],
-  }.each do |construct, (option, excluded)|
-    context "with the #{construct} dropdown" do
+  }.each do |label, (option, excluded)|
+    context "with the #{label} dropdown" do
       let(:covers_with_option) do
         described_class.page.fetch("templates").filter_map do |cover|
           paragraph = cover.fetch("paragraphs").find do |record|
@@ -259,19 +289,15 @@ RSpec.describe Set2025::CoverLayout do
           .map { |key| [key, "封面标准英文名称"] }
         expect(covers_with_option).to eq(expected)
       end
-
-      it "maps the dropdown's paragraph style to its construct" do
-        expect(mapping.fetch("封面标准英文名称")).to include(construct)
-      end
     end
   end
 
   {
-    "cover/title[@language=en]" => /标准名称的英文译名/,
-    "cover/conformity" => /与国际标准一致性程度的标识/,
-    "cover/draft-metadata" => /本草案完成时间/,
-  }.each do |construct, placeholder|
-    context "with the #{construct} placeholder" do
+    "English title" => /标准名称的英文译名/,
+    "conformity" => /与国际标准一致性程度的标识/,
+    "draft completion" => /本草案完成时间/,
+  }.each do |label, placeholder|
+    context "with the #{label} placeholder" do
       let(:paragraphs) do
         cover_layout.fetch("templates")
           .flat_map { |template| template.fetch("paragraphs") }
@@ -282,17 +308,15 @@ RSpec.describe Set2025::CoverLayout do
         expect(paragraphs).not_to be_empty
       end
 
-      it "maps every occurrence to its semantic construct" do
-        paragraphs.each do |paragraph|
-          expect(Array(mapping.fetch(paragraph.fetch("name"))))
-            .to include(construct)
-        end
+      it "records the paragraph style used in the binaries" do
+        expect(paragraphs.map { |paragraph| paragraph.fetch("name") }.uniq)
+          .to eq(["封面标准英文名称"])
       end
     end
   end
 
-  context "with unevidenced draft, conformity and patent styles" do
-    let(:unevidenced) do
+  context "with established cover styles unused by the static templates" do
+    let(:add_in_styles) do
       %w[封面标准文稿编辑信息 标准文件_一致程度 封面一致性程度标识 封面正文]
     end
     let(:names) do
@@ -302,15 +326,7 @@ RSpec.describe Set2025::CoverLayout do
     end
 
     it "has no occurrences in the extracted covers" do
-      expect(names & unevidenced).to be_empty
-    end
-
-    it "keeps the styles in todo" do
-      expect(Set2025::Mapping.load.fetch("todo").keys).to include(*unevidenced)
-    end
-
-    it "does not assign constructs by name alone" do
-      expect(mapping.keys & unevidenced).to be_empty
+      expect(names & add_in_styles).to be_empty
     end
   end
 
@@ -337,10 +353,17 @@ RSpec.describe Set2025::CoverLayout do
         expect(paragraphs.last.fetch("name")).to eq("Normal")
       end
 
-      it "maps every paragraph style to a cover construct" do
-        paragraphs.each do |paragraph|
-          constructs = Array(mapping[paragraph.fetch("name")])
-          expect(constructs).to include(a_string_starting_with("cover/"))
+      def spacer_or_break?(paragraph, index)
+        paragraph.fetch("name") == "Normal" &&
+          (paragraph.fetch("text").empty? || index == paragraphs.size - 1)
+      end
+
+      it "maps paragraphs other than default spacers and the section break" do
+        paragraphs.each_with_index do |paragraph, index|
+          next if spacer_or_break?(paragraph, index)
+
+          constructs = mapping.fetch("constructs")[paragraph.fetch("name")]
+          expect(Array(constructs)).to include(a_string_starting_with("cover/"))
         end
       end
     end

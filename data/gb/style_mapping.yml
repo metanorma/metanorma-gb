@@ -118,14 +118,13 @@ construct_vocabulary:
   cover/ccs: the CCS number (中国标准文献分类号)
   cover/conformity: the conformity identifier IDT / MOD / NEQ
   cover/draft-category: the draft category 征求意见稿, 送审稿, 报批稿 …
-  cover/patent-notice: the request for patent information and supporting documents when submitting feedback
   cover/date-issued: the issue date 发布
   cover/date-implemented: the implementation date 实施
   cover/issuer: the issuing body 发布部门
   cover/emblem: the emblem line above the kind line (the GB art on the national cover, the / of the Q/ prefix)
   cover/issuance-word: the word 发布 closing the issuer line
   cover/draft-metadata: the draft manuscript line 本草案完成时间：
-  cover/p: a generic cover paragraph, including empty spacers and the section-break paragraph
+  cover/p: a generic cover body paragraph (e.g. the D.1 patent solicitation on draft covers)
   cover/security-classification: the security classification 密级
   header: a page header paragraph; the cover's ICS and CCS lines use it too
   header[odd]: the running head of odd pages
@@ -320,6 +319,16 @@ constructs:
   标准文件_目次、标准名称标题:
     - cover/title
     - toc/title
+  # The cover consistency line of 图E.5 (（与国际标准一致性程度的标识）
+  # under the English name), not the foreword sentence this file once
+  # guessed
+  标准文件_一致程度: cover/conformity
+  # The draft manuscript line 本草案完成时间： (FORMTEXT in the cover
+  # region of the structure extracts)
+  封面标准文稿编辑信息: cover/draft-metadata
+  # The generic cover paragraph the add-in inserts — e.g. the D.1 patent
+  # solicitation on draft covers; unused in the static parts
+  封面正文: cover/p
   # One body-paragraph style serves the 目次 entries and the 索引 entries
   目次、索引正文:
     - toc/paragraph
@@ -337,18 +346,11 @@ constructs:
   标准文件_封面标准名称: cover/title
   封面标准名称: cover/title
   标准文件_封面标准英文名称: cover/title[@language=en]
-  # cover_layout.yml shows this style on the English title, the conformity
-  # marker (national, guidance, sector), 本草案完成时间 (national), and the
-  # draft-category and patent-notice dropdowns.
-  封面标准英文名称:
-    - cover/title[@language=en]
-    - cover/conformity
-    - cover/draft-metadata
-    - cover/draft-category
-    - cover/patent-notice
+  封面标准英文名称: cover/title[@language=en]
   标准文件_ICS: cover/ics
   标准文件_封面标准分类号: cover/ccs
   文献分类号: cover/ccs
+  封面一致性程度标识: cover/conformity
   封面标准文稿类别: cover/draft-category
   发布日期: cover/date-issued
   其他发布日期: cover/date-issued
@@ -359,10 +361,7 @@ constructs:
   发布部门: cover/issuer
   其他发布部门: cover/issuer
   标准文件_封面密级: cover/security-classification
-  # The cover tables use this same style for their ICS and CCS paragraphs.
   header: [header, cover/ics, cover/ccs]
-  # Empty cover spacers and the GB/Z section-break paragraph use the default.
-  Normal: cover/p
   标准文件_页眉奇数页: header[odd]
   标准文件_页眉偶数页: header[even]
   标准书眉一: header
@@ -375,6 +374,7 @@ not_emitted:
   标准文件_提示: "the add-in's editorial prompt (StandardEditor.dll UI), not document content — no construct renders it"
   标准文件_附录前: "the page break before an annex: metanorma derives the annex page break from the annex boundary itself, so the break paragraph renders through nothing"
   # ── Word's document defaults ──
+  Normal: "the document's default paragraph style; a paragraph without a pStyle resolves to it"
   Default Paragraph Font: "the document's default character style"
   Normal Table: "the document's default table style"
   No List: "the document's default numbering style"
@@ -422,14 +422,6 @@ not_emitted:
   标准文件_示例X后 字符: "linked character style of 标准文件_示例X后"
 
 todo:
-  # These names suggest cover roles, but no extracted cover uses them.
-  # The conformity and draft-completed lines and the patent-notice dropdown
-  # use 封面标准英文名称 instead.
-  标准文件_一致程度: "candidate conformity style; the static covers use 封面标准英文名称"
-  封面一致性程度标识: "candidate conformity style; the static covers use 封面标准英文名称"
-  封面标准文稿编辑信息: "candidate draft metadata style; 本草案完成时间 uses 封面标准英文名称"
-  封面正文: "candidate cover body style; the patent-notice dropdown uses 封面标准英文名称"
-
   # Static evidence is complete for these four: none of them is applied in
   # word/document.xml of any of the six templates (verified by styleId).
   # Their roles live in the add-in's dynamic behaviour (StandardEditor.dll)
