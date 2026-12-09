@@ -214,8 +214,7 @@ GEM
       thor
       unitsdb (~> 2.2)
       yeptris (~> 0.6.59)
-    google-protobuf (4.36.2-arm64-darwin)
-      bigdecimal
+    google-protobuf (4.37.0-arm64-darwin)
       rake (~> 13.3)
     graphql (2.6.16)
       base64
@@ -451,7 +450,7 @@ GEM
       pubid (~> 2.0.3)
       relaton (~> 3.1.30)
       sts (~> 0.6.15)
-    metanorma-iso (3.5.55)
+    metanorma-iso (3.5.56)
       base64
       isodoc (~> 3.7.46, >= 3.7.21)
       metanorma-document (~> 0.5.21)
@@ -668,7 +667,7 @@ GEM
     readline (0.0.4)
       reline
     regexp_parser (2.13.4)
-    relaton (3.1.46)
+    relaton (3.1.47)
       addressable (~> 2.8)
       algolia (~> 2.3.0)
       base64 (~> 0.3)
@@ -987,7 +986,7 @@ CHECKSUMS
   gb-agencies (0.0.9)
   git (6.0.0)
   glossarist (2.14.17)
-  google-protobuf (4.36.2-arm64-darwin)
+  google-protobuf (4.37.0-arm64-darwin)
   graphql (2.6.16)
   graphql-client (0.26.0)
   guard (2.21.0)
@@ -1042,7 +1041,7 @@ CHECKSUMS
   metanorma-core (0.2.15)
   metanorma-document (0.5.30)
   metanorma-gb (1.5.25)
-  metanorma-iso (3.5.55)
+  metanorma-iso (3.5.56)
   metanorma-mirror (1.0.0)
   metanorma-mko (1.1.2)
   metanorma-plugin-glossarist (0.5.13)
@@ -1108,7 +1107,7 @@ CHECKSUMS
   rdf-xsd (3.3.0)
   readline (0.0.4)
   regexp_parser (2.13.4)
-  relaton (3.1.46)
+  relaton (3.1.47)
   relaton-iev (2.0.2)
   reline (0.7.0)
   rexml (3.4.7)
