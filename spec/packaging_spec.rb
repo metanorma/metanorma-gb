@@ -1,6 +1,19 @@
 require "open3"
 
 RSpec.describe "Gem packaging and dependencies", type: :feature do
+  it "keeps the local Bundler lockfile out of the Git index" do
+    tracked, status = Open3.capture2("git", "ls-files", "--", "Gemfile.lock",
+                                     chdir: File.expand_path("..", __dir__))
+    expect([status.exitstatus, tracked.lines.map(&:chomp)]).to eq([0, []])
+  end
+
+  it "keeps root render output out of the Git index" do
+    artifacts = %w[test.pdf test.err.html test.pdf.err]
+    tracked, status = Open3.capture2("git", "ls-files", "--", *artifacts,
+                                     chdir: File.expand_path("..", __dir__))
+    expect([status.exitstatus, tracked.lines.map(&:chomp)]).to eq([0, []])
+  end
+
   it "ignores generated root spec output without tracking it" do
     artifacts = %w[test.doc test.pdf test.pdf.err test.pdf.fo.xml
                    test.presentation.xml test_compliant.html]
