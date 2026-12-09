@@ -1,0 +1,8 @@
+Content overflows the viewport of an fo:block-container in block-progression direction by 6931 millipoints. (See position 1:5668)
+Please check the PDF and if necessary, report this issue at the following link: https://github.com/metanorma/mn-native-pdf/issues/new, and attach the XSL-FO file or fragment: '/Users/hassan/metanorma/.lanes/metanorma-gb/559-02-write-the-computed-cover-fields-into-the/test.pdf.fo.xml'.
+Glyph "（" (0xff08, parenleftmonospace) not available in font "NotoSans-Regular". Found in the character sequence "（Completion".
+WARNING: Font file '/Users/hassan/.metanorma/fonts/simsun.ttc' (font family 'SimSun', style 'normal', weight 'normal/400') doesn't exist. Replaced by 'NotoSans-Regular' (/Users/hassan/.metanorma/fonts/NotoSans-Regular.ttf).
+WARNING: Font file '/Users/hassan/.metanorma/fonts/simsun.ttc' (font family 'SimSun', style 'normal', weight 'bold/700') doesn't exist. Replaced by 'NotoSans-Bold' (/Users/hassan/.metanorma/fonts/NotoSans-Bold.ttf).
+WARNING: Font file '/Users/hassan/.metanorma/fonts/simsun.ttc' (font family 'SimSun', style 'italic', weight 'normal/400') doesn't exist. Replaced by 'NotoSans-Italic' (/Users/hassan/.metanorma/fonts/NotoSans-Italic.ttf).
+WARNING: Font file '/Users/hassan/.metanorma/fonts/simsun.ttc' (font family 'SimSun', style 'italic', weight 'bold/700') doesn't exist. Replaced by 'NotoSans-BoldItalic' (/Users/hassan/.metanorma/fonts/NotoSans-BoldItalic.ttf).
+
