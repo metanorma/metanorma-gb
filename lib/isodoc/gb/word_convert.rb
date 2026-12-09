@@ -65,7 +65,71 @@ module IsoDoc
 
       def word_cleanup(docxml)
         @cleanup.title_cleanup(docxml.at('//div[@class="WordSection2"]'))
+        merge_untitled_clause_paragraphs(docxml)
         super
+      end
+
+      UNTITLED_CLAUSE_STYLES = %w[
+        UntitledClause UntitledClause1 UntitledClause2 UntitledClause3
+        UntitledClause4 UntitledClause5
+      ].freeze
+
+      def clause_name(node, title, div, _header_class)
+        style = untitled_clause_style(node, title) or return super
+        untitled_clause_number(node, title, div, style)
+      end
+
+      def clause_parse_title(node, div, title, _out, _header_class = {})
+        style = untitled_clause_style(node, title) or return super
+        untitled_clause_number(node, title, div, style)
+      end
+
+      def untitled_clause_style(node, title)
+        return unless title && title.parent == node
+        return unless node.at_xpath(ns(<<~XPATH))
+          self::clause[not(ancestor::annex)]
+            [not(./title) and not(@inline-header = 'false')]
+            [@inline-header = 'true' or @untitled = 'true']
+            [./fmt-title//semx[@element = 'autonum']]
+        XPATH
+
+        depth = clause_title_depth(node, title).to_i
+        UNTITLED_CLAUSE_STYLES[depth - 1] if (1..6).cover?(depth)
+      end
+
+      def untitled_clause_number(node, title, div, style)
+        # Keep the number resolved in Presentation XML, including custom labels.
+        # The paragraph style links to the Word list for subsequent editing.
+        div.p(class: style, style: "mso-list:none") do |p|
+          inline_header_title(p, node, title)
+        end
+      end
+
+      def para_attrs(node)
+        attrs = super
+        if node.name == "p" && node.parent.name == "clause"
+          attrs[:"data-clause-paragraph"] = "true"
+        end
+        attrs
+      end
+
+      def merge_untitled_clause_paragraphs(docxml)
+        # Work backwards so that a merged paragraph cannot act as a number.
+        docxml.css("p[data-clause-paragraph]").reverse_each do |body|
+          body.delete("data-clause-paragraph")
+          number = body.previous_element
+          next unless number&.name == "p" &&
+            UNTITLED_CLAUSE_STYLES.include?(number["class"])
+
+          merge_untitled_clause_number(body, number)
+        end
+      end
+
+      def merge_untitled_clause_number(body, number)
+        body["class"] = [number["class"], body["class"]].compact.join(" ")
+        body_style = body["style"]&.sub(/;\s*\z/, "")
+        body["style"] = [body_style, number["style"]].compact.join(";")
+        body.prepend_child(number.remove.children)
       end
 
       def example_table_parse(node, out)
