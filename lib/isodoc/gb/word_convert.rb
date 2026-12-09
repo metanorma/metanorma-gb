@@ -87,7 +87,8 @@ module IsoDoc
       def untitled_clause_style(node, title)
         return unless title && title.parent == node
         return unless node.at_xpath(ns(<<~XPATH))
-          self::clause[not(./title) and not(@inline-header = 'false')]
+          self::clause[not(ancestor::annex)]
+            [not(./title) and not(@inline-header = 'false')]
             [@inline-header = 'true' or @untitled = 'true']
             [./fmt-title//semx[@element = 'autonum']]
         XPATH

@@ -73,6 +73,26 @@ RSpec.describe IsoDoc::Gb::HtmlConvert do
       expect(entries.map(&:text)).to contain_exactly(include("Titled chapter"))
     end
 
+    context "with an untitled clause in an annex" do
+      let(:input) do
+        super().sub("</gb-standard>", <<~XML)
+          <annex id="a1" obligation="normative">
+            <title>Annex</title>
+            <clause id="ac1" untitled="true"><p>Annex text</p></clause>
+          </annex>
+          </gb-standard>
+        XML
+      end
+
+      it "keeps the annex paragraph in its normal style" do
+        paragraph = word.css("p[class]").find do |p|
+          p.text.end_with?("Annex text")
+        end
+        expect([paragraph&.[]("class"), paragraph&.text])
+          .to eq(["MsoNormal", "Annex text"])
+      end
+    end
+
     context "when untitled clauses start with blocks" do
       let(:input) do
         super().sub("</clause>", <<~XML)
