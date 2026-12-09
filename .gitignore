@@ -6,13 +6,3 @@ gb-issuer-default.gif
 test.html
 test.xml
 /pkg/
-/Gemfile.lock
-/Gemfile.devel
-/.asciidoc.log.txt
-/test.err.html
-/test.pdf
-/test.pdf.err
-/test.pdf.fo.xml
-/test.presentation.xml
-/test_compliant.html
-/test_htmlimages/
