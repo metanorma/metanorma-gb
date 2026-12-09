@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "open3"
 require_relative "../../spec_helper"
 require_relative "../../../scripts/extract_word_sections"
 
@@ -145,6 +146,12 @@ RSpec.describe Set2025::Sections do # rubocop:disable RSpec/SpecFilePathFormat
     def ignored?(path)
       system("git", "check-ignore", "--no-index", "--quiet", "--", path,
              chdir: Set2025::ROOT)
+    end
+
+    it "keeps the local lockfile out of the repository index" do
+      tracked, status = Open3.capture2("git", "ls-files", "--", "Gemfile.lock",
+                                       chdir: Set2025::ROOT)
+      expect([status.success?, tracked]).to eq([true, ""])
     end
 
     it "ignores the locally resolved lockfile" do
