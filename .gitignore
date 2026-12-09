@@ -7,6 +7,7 @@ test.html
 test.xml
 /pkg/
 /Gemfile.lock
+/Gemfile.devel
 /.asciidoc.log.txt
 /test.err.html
 /test.pdf
