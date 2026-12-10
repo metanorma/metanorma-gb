@@ -108,7 +108,7 @@ module IsoDoc
           end
 
           def render_clause_text(title, paragraph, numbered)
-            if numbered || (@context.in_annex && @context.section_depth == 2)
+            if numbered
               @inline_renderer.render_heading_without_number(title, paragraph)
             else
               @inline_renderer.render(title, paragraph)
@@ -120,7 +120,7 @@ module IsoDoc
             if @context.in_introduction
               [heading_style("introduction/clause/title[#{depth}]"), nil]
             elsif @context.in_annex
-              [heading_style("annex/clause/title[#{depth - 1}]"), nil]
+              [heading_style("annex/clause/title[#{depth}]"), nil]
             else
               style = heading_style("clause/title[#{depth}]")
               family = depth == 1 ? "chapter" : "clause-#{depth - 1}"

@@ -99,7 +99,7 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::ClauseRenderer do
     )
   end
 
-  it "splits the annex heading and styles its nested headings" do
+  it "starts annex clause numbering at A.1 and preserves unmapped labels" do
     render_annex(<<~XML)
       <annex id="annex" obligation="normative">
         <title>Annex title</title>
@@ -109,11 +109,11 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::ClauseRenderer do
     XML
     headings = paragraphs.drop(1)
     expect(headings.map { |p| properties(p) }).to eq(
-      [%w[aff3 5 0], *%w[afffffffd afffffffff4 affffff aff4 aff5 aff6 aff7 aff8]
-        .map { |id| [id, nil, nil] }],
+      [%w[aff3 5 0], *%w[afffffffd afffffffff4 aff4 aff5 aff6 aff7 aff8]
+        .map { |id| [id, nil, nil] }, [nil, nil, nil]],
     )
     expect(headings.map { |p| content(p) }).to eq(
-      ["", "（规范性）", "Annex title", "Heading 1", *heading_texts(2..6)],
+      ["", "（规范性）", "Annex title", *heading_texts(1..5), "9.6Heading 6"],
     )
     expect(headings.first.at_xpath("w:bookmarkStart/@w:name",
                                    WORD_NS).value).to eq("annex")
