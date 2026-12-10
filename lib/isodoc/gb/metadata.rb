@@ -26,6 +26,112 @@ module IsoDoc
         set(:implementeddate, "XXX")
       end
 
+      # Plain cover text for PDF, following the HTML cover's field rules.
+      def cover_fields(xml)
+        {
+          **cover_agency_fields(xml),
+          **cover_draft_fields(xml),
+          **cover_date_fields(xml),
+          "gb-security-line" => cover_security_field(xml),
+          "gb-iso-relation" => cover_relation_field(xml),
+          "gb-supersedes-label" => @labels["supercedes_lbl"],
+        }
+      end
+
+      def cover_agency_fields(xml)
+        scope, prefix, mandate = cover_gbtype(xml)
+        issuer = cover_issuer(xml)
+        agencies = GbAgencies::Agencies.new(@lang, @labels, issuer)
+        {
+          "gb-standard-class" => agencies.standard_class(scope, prefix,
+                                                         mandate),
+          "gb-issuer" => issuer ||
+            Array(agencies.standard_agency(scope, prefix, mandate)).join(" "),
+        }
+      end
+
+      def cover_gbtype(xml)
+        { "gbscope" => "national", "gbprefix" => "GB",
+          "gbmandate" => "mandatory" }.map do |key, default|
+          xml.at(ns("//bibdata/ext/gbtype/#{key}"))&.text || default
+        end
+      end
+
+      def cover_issuer_names(xml)
+        contributor = xml.at(ns("//bibdata/contributor[role/@type='issuer']"))
+        names = contributor&.xpath(ns("./organization/name")) || []
+        names.reject { |n| n.text.strip.empty? }
+      end
+
+      def cover_issuer(xml)
+        names = cover_issuer_names(xml)
+        named = names.find { |n| n["language"] == @lang } || names.first
+        named&.text&.strip
+      end
+
+      def cover_stage(xml)
+        xml.xpath(ns("//bibdata/status/stage"))
+          .map { |s| s.text.strip }.find { |s| /\A\d/.match?(s) }
+      end
+
+      def cover_draft_fields(xml)
+        stage = cover_stage(xml)
+        return {} unless stage && stage.to_i < 60
+
+        key = draft_category(xml)
+        key = @labels["stage_categories"]&.[](stage) if key.to_s.empty?
+        {
+          "gb-draft-category" => @labels["draft_categories"]&.[](key),
+          "gb-completion-label" => @labels["completion_date"],
+        }
+      end
+
+      def cover_date_fields(xml)
+        {
+          "gb-labelled-publisheddate" =>
+            cover_labelled_date(xml, %w[published issued],
+                                "publicationdate_lbl"),
+          "gb-labelled-implementeddate" =>
+            cover_labelled_date(xml, %w[implemented implementation],
+                                "implementationdate_lbl"),
+        }
+      end
+
+      def cover_labelled_date(xml, types, label)
+        xml.xpath(ns("//bibdata/date")).each do |date|
+          next unless types.include?(date["type"])
+
+          value = date.at(ns("./on")) || date.at(ns("./from"))
+          value and return "#{value.text} #{@labels[label]}"
+        end
+        nil
+      end
+
+      def cover_security_field(xml)
+        classification = xml.at(ns("//bibdata/ext/security-classification"))
+          &.text
+        security_line(classification) unless classification.to_s.empty?
+      end
+
+      COVER_EQUIVALENCES = {
+        "identical" => "IDT", "equivalent" => "MOD", "nonequivalent" => "NEQ"
+      }.freeze
+
+      def cover_adoption(xml)
+        xml.xpath(ns("//bibdata/relation[@type='adoptedFrom']"))
+          .find { |r| COVER_EQUIVALENCES.key?(r.at(ns("./description"))&.text) }
+      end
+
+      def cover_relation_field(xml)
+        relation = cover_adoption(xml)
+        code = relation&.at(ns("./bibitem/docidentifier[not(@scope) and " \
+                               "not(@type='metanorma-ordinal')]"))&.text
+        return if code.to_s.empty?
+
+        equivalence = COVER_EQUIVALENCES[relation.at(ns("./description")).text]
+        "#{code}#{@lang == 'zh' ? '，' : ', '}#{equivalence}"
+      end
+
       def title(isoxml, _out)
         intro = isoxml.at(ns("//bibdata//title[@type='title-intro' and @language='zh']"))
         main = isoxml.at(ns("//bibdata//title[@type='title-main' and @language='zh']"))
