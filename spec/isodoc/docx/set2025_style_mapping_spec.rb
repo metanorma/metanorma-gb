@@ -46,12 +46,13 @@ RSpec.describe Set2025 do
     expect(mapping.fetch("constructs")).to include(block_styles)
   end
 
-  it "keeps the continued-table style in todo pending its own card" do
-    expect(mapping.fetch("todo")).to have_key("标准文件_表格续")
+  it "maps the continued-table style to the continued-table caption" do
+    expect(mapping.fetch("constructs")["标准文件_表格续"])
+      .to eq("table/name[continued]")
   end
 
-  it "leaves the continued-table style unmapped pending its own card" do
-    expect(mapping.fetch("constructs")).not_to have_key("标准文件_表格续")
+  it "keeps the mapped continued-table style out of todo" do
+    expect(mapping.fetch("todo")).not_to have_key("标准文件_表格续")
   end
 
   it "lists every requested block style in each template inventory" do

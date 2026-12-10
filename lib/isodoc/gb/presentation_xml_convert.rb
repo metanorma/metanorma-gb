@@ -4,6 +4,14 @@ require "isodoc"
 module IsoDoc
   module Gb
     class PresentationXMLConvert < IsoDoc::Iso::PresentationXMLConvert
+      def metadata(docxml)
+        super
+        # A language-only bibdata block has no standard cover to describe.
+        return unless docxml.at(ns("//bibdata[@type='standard']"))
+
+        write_cover_metadata(docxml)
+      end
+
       def example1(f)
         n = @xrefs.get[f["id"]]
         lbl = (n.nil? || n[:label].nil? || n[:label].empty?) ? @i18n.example :
@@ -71,6 +79,20 @@ module IsoDoc
       end
 
       include Init
+
+      private
+
+      def write_cover_metadata(docxml)
+        container = presmeta_insert_pt(docxml)
+        @meta.cover_fields(docxml).each do |name, value|
+          container.xpath(ns("./#{name}")).remove
+          next if value.nil? || value.empty?
+
+          node = Nokogiri::XML::Node.new(name, docxml)
+          node.content = value
+          container.add_child(node)
+        end
+      end
     end
   end
 end
