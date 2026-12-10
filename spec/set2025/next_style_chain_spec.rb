@@ -41,6 +41,22 @@ RSpec.describe Set2025::NextStyleChain do
     end
   end
 
+  it "reads every paragraph in order, including unstyled paragraphs" do
+    fixture(broken: true) do |path|
+      package = Set2025::DocxPackage.new(path)
+      expect(package.paragraph_sequence).to eq(["Heading", nil, "List", "List",
+                                                nil])
+    end
+  end
+
+  it "reads next-style declarations, including absent values" do
+    fixture(broken: false) do |path|
+      expect(Set2025::DocxPackage.new(path).next_styles_by_id).to eq(
+        "Heading" => "List", "List" => "Normal", "Normal" => nil,
+      )
+    end
+  end
+
   it "reports missing declarations" do
     fixture(broken: false) do |path|
       expect(described_class.violations(path, { "Normal" => "Normal" }))
