@@ -52,8 +52,9 @@ module IsoDoc
             resolved = @numbering_resolver.resolve(family, level: list_level)
             ilvl = resolved.fetch(:ilvl).to_i
             source = source_instance(resolved.fetch(:num_id))
-            indent = text_indent(source, ilvl, resolved.fetch(:style_id))
-            instance = new_instance(source, list, ilvl)
+            level = numbering_level(source, ilvl)
+            indent = text_indent(level, resolved.fetch(:style_id))
+            instance = new_instance(source, list, level)
             resolved.merge(num_id: instance.num_id, ilvl: ilvl, indent: indent)
           end
 
@@ -70,36 +71,48 @@ module IsoDoc
               raise(ArgumentError, "Missing SET 2025 template numId #{num_id}")
           end
 
-          def text_indent(source, ilvl, style_id)
+          def numbering_level(source, ilvl)
             definition = @numbering.get_definition(source.abstract_num_id)
-            level = definition.levels.find { |entry| entry.ilvl == ilvl }
+            definition.levels.find { |entry| entry.ilvl == ilvl } ||
+              raise(ArgumentError, "Missing SET 2025 template ilvl #{ilvl}")
+          end
+
+          def text_indent(level, style_id)
             style = @styles.style_by_id(style_id)
-            left_indent(level&.pPr) || left_indent(style&.pPr) ||
+            left_indent(level.pPr) || left_indent(style&.pPr) ||
               raise(ArgumentError,
-                    "No SET 2025 text indent for #{style_id} at ilvl #{ilvl}")
+                    "No SET 2025 text indent for #{style_id} " \
+                    "at ilvl #{level.ilvl}")
           end
 
           def left_indent(properties)
             properties&.indentation&.left
           end
 
-          def new_instance(source, list, ilvl)
+          def new_instance(source, list, level)
             instance = @numbering.add_instance(
               abstract_num_id: source.abstract_num_id,
             )
             instance.lvl_overrides = source.lvl_overrides.dup
-            apply_start(instance, list, ilvl)
+            start = list.start if list.respond_to?(:start)
+            apply_start(instance, level, start)
             instance
           end
 
-          def apply_start(instance, list, ilvl)
-            return unless list.respond_to?(:start) && list.start
+          def apply_start(instance, level, start)
+            overrides = instance.lvl_overrides
+            existing = overrides.find { |override| override.ilvl == level.ilvl }
+            return if start.nil? && existing&.startOverride
 
+            # Word needs an explicit restart even when the start is unchanged.
+            overrides.delete(existing)
+            overrides << start_override(level.ilvl, start || level.start_value)
+          end
+
+          def start_override(ilvl, start)
             model = Uniword::Wordprocessingml
-            instance.lvl_overrides.reject! { |override| override.ilvl == ilvl }
-            instance.lvl_overrides << model::LevelOverride.new(
-              ilvl: ilvl,
-              startOverride: model::StartOverride.new(val: list.start),
+            model::LevelOverride.new(
+              ilvl: ilvl, startOverride: model::StartOverride.new(val: start),
             )
           end
 

@@ -43,11 +43,11 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::ListRenderer do # rubocop:disable RS
     Set2025::DocxPackage::NAMESPACES
   end
 
-  def list(tag, type = nil)
+  def list(tag, type = nil, start: nil)
     lists = Metanorma::Document::Components::Lists
     model = tag == "ol" ? lists::OrderedList : lists::UnorderedList
     xml = <<~XML
-      <#{tag}#{%( type="#{type}") if type}>
+      <#{tag}#{%( type="#{type}") if type}#{%( start="#{start}") if start}>
         <li><p>First item</p><p>Continued text</p></li>
         <li><p>Second item</p></li>
       </#{tag}>
@@ -144,6 +144,31 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::ListRenderer do # rubocop:disable RS
 
     expect([ids.uniq.size, ids.tally.values, ids.include?("20")])
       .to eq([2, [2, 2], false])
+  end
+
+  def restart_values(*indices)
+    configuration = document.model.numbering_configuration
+    numbering = Nokogiri::XML(configuration.to_xml(encoding: "UTF-8"))
+    indices.map do |index|
+      _, level, id = properties(paragraphs[index])
+      numbering.at_xpath(
+        "//w:num[@w:numId='#{id}']/w:lvlOverride[@w:ilvl='#{level}']" \
+        "/w:startOverride/@w:val", namespaces
+      )&.value
+    end
+  end
+
+  it "explicitly restarts each separate decimal list at the template start" do
+    2.times { renderer.render(list("ol", "arabic"), document) }
+    start = template_level("20", 0).at_xpath("w:start/@w:val", namespaces).value
+
+    expect(restart_values(0, 3)).to eq([start, start])
+  end
+
+  it "writes the explicit start on the nested list's active level" do
+    at_depth(1) { renderer.render(list("ol", "arabic", start: 7), document) }
+
+    expect(restart_values(0)).to eq(["7"])
   end
 
   def nested_list
