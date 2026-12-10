@@ -346,7 +346,10 @@ constructs:
   标准文件_封面标准名称: cover/title
   封面标准名称: cover/title
   标准文件_封面标准英文名称: cover/title[@language=en]
-  封面标准英文名称: cover/title[@language=en]
+  封面标准英文名称:
+    - cover/title[@language=en]
+    - cover/conformity
+    - cover/draft-metadata
   标准文件_ICS: cover/ics
   标准文件_封面标准分类号: cover/ccs
   文献分类号: cover/ccs
@@ -361,7 +364,7 @@ constructs:
   发布部门: cover/issuer
   其他发布部门: cover/issuer
   标准文件_封面密级: cover/security-classification
-  header: header
+  header: [header, cover/ics, cover/ccs]
   标准文件_页眉奇数页: header[odd]
   标准文件_页眉偶数页: header[even]
   标准书眉一: header
