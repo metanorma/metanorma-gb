@@ -11,7 +11,7 @@ gem "guard"
 gem "guard-rspec"
 gem "canon"
 gem "metanorma"
-gem "kaleidl"
+gem "kaleidl", ">= 0.1.11"
 gem "sassc-embedded", "~> 1"
 
 group :development do
