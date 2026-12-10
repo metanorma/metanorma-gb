@@ -115,10 +115,32 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::ListRenderer do # rubocop:disable RS
           left = template_level(source_id, depth)
             .at_xpath("w:pPr/w:ind/@w:left", namespaces).value
           expect(continuation_properties(paragraphs[1]))
-            .to eq([style, "0", { "left" => left }, "Continued text"])
+            .to eq([style, "0", { "left" => left, "hanging" => "0" },
+                    "Continued text"])
         end
       end
     end
+  end
+
+  { "dash" => 1, "bullet" => 0 }.each do |family, depth|
+    it "clears the hanging indent inherited from #{family} at depth #{depth}" do
+      at_depth(depth) { renderer.render(list("ul"), document, type: family) }
+      style_id = properties(paragraphs[1]).first
+
+      expect([style_hanging(style_id), paragraph_hanging(paragraphs[1])])
+        .to match([a_value > 0, "0"])
+    end
+  end
+
+  def style_hanging(style_id)
+    styles = Nokogiri::XML(template_parts.fetch("styles"))
+    styles.at_xpath(
+      "//w:style[@w:styleId='#{style_id}']/w:pPr/w:ind/@w:hanging", namespaces
+    ).value.to_i
+  end
+
+  def paragraph_hanging(paragraph)
+    paragraph.at_xpath("w:pPr/w:ind/@w:hanging", namespaces)&.value
   end
 
   def rendered_level(num_id, ilvl)

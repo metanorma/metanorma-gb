@@ -135,7 +135,7 @@ module IsoDoc
 
             para = build_paragraph(@list_properties.fetch(:style_id))
             para.numbering(0)
-            para.indent(left: @list_properties.fetch(:indent))
+            para.indent(left: @list_properties.fetch(:indent), hanging: 0)
             anchor_paragraph(child, para)
             render_continuation(child, doc, para)
           end
