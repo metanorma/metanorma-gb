@@ -9,6 +9,7 @@ local_standard: 地方标准
 local_issuer: 质量技术检测局
 enterprise_standard: 企业标准
 group_standard: 团体标准
+continued: 续
 annex: 附录
 appendix: 附录
 norm_annex: 规范性
