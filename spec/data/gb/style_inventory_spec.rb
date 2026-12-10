@@ -366,13 +366,14 @@ RSpec.describe Set2025::CoverLayout do
         expect(paragraphs.last.fetch("name")).to eq("Normal")
       end
 
-      def empty_default_paragraph?(paragraph)
-        paragraph.fetch("name") == "Normal" && paragraph.fetch("text").empty?
+      def default_spacer_or_break?(paragraph)
+        paragraph.fetch("name") == "Normal" &&
+          (paragraph.equal?(paragraphs.last) || paragraph.fetch("text").empty?)
       end
 
       it "maps paragraphs other than default spacers and the section break" do
         paragraphs.each do |paragraph|
-          next if empty_default_paragraph?(paragraph)
+          next if default_spacer_or_break?(paragraph)
 
           constructs = mapping.fetch("constructs")[paragraph.fetch("name")]
           expect(Array(constructs)).to include(a_string_starting_with("cover/"))
