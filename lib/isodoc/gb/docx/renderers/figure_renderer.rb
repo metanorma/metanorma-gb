@@ -46,13 +46,37 @@ module IsoDoc
           end
 
           def render_name(figure, doc)
-            name = figure_name(figure)
+            primary, english = Array(figure.name)
+            formatted, formatted_english = Array(figure.fmt_name)
+            render_primary_name(formatted || primary, figure, doc,
+                                unnumbered: formatted || figure.unnumbered)
+            render_english_name(
+              formatted_english || english, doc,
+              unnumbered: formatted_english || figure.unnumbered
+            )
+          end
+
+          def render_primary_name(name, figure, doc, unnumbered:)
             return unless name
 
             key = @context.in_annex ? "annex/figure/name" : "figure/name"
             para = build_paragraph(construct_style(key))
-            para.numbering(0) if figure.fmt_name || figure.unnumbered
+            para.numbering(0) if unnumbered
             with_bookmark(figure, para) { @inline_renderer.render(name, para) }
+            doc << para
+          end
+
+          # The typed model keeps both names in Chinese-first order,
+          # but drops the language attributes.
+          def render_english_name(name, doc, unnumbered:)
+            return unless name
+
+            style = construct_style("figure/name[@language=en]")
+            return unless style
+
+            para = build_paragraph(style)
+            para.numbering(0) if unnumbered
+            @inline_renderer.render(name, para)
             doc << para
           end
 

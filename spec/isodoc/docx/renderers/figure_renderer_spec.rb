@@ -78,4 +78,18 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::FigureRenderer do # rubocop:disable 
                                     [style_id("标准文件_附录图标题"), "示意图"],
                                   ])
   end
+
+  context "with Chinese and English names" do
+    let(:xml) do
+      super().sub("</name>", '</name><name language="en">Diagram</name>')
+    end
+
+    it "renders the Chinese caption followed by the English caption" do
+      render_figure
+      expect(output[1, 2]).to eq([
+                                   [style_id("标准文件_正文图标题"), "示意图"],
+                                   [style_id("标准文件_正文英文图标题"), "Diagram"],
+                                 ])
+    end
+  end
 end
