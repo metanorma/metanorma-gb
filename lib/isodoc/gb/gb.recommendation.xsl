@@ -2613,6 +2613,11 @@
 
 					<fo:block xsl:use-attribute-sets="table-name-style">
 
+						<!-- the empty repeated caption row gives the space below the title -->
+						<xsl:if test="../*[local-name()='fmt-name']/*[@class='fmt-caption-label']">
+							<xsl:attribute name="margin-bottom">0pt</xsl:attribute>
+						</xsl:if>
+
 						<xsl:choose>
 							<xsl:when test="$continued = 'true'">
 
@@ -2977,21 +2982,26 @@
 	<xsl:template match="*[local-name()='thead']">
 		<xsl:param name="cols-count"/>
 		<fo:table-header>
+			<xsl:if test="parent::*[local-name()='table']/*[local-name()='fmt-name']/*[@class='fmt-caption-label']">
+				<xsl:call-template name="table-header-title">
+					<xsl:with-param name="cols-count" select="$cols-count"/>
+				</xsl:call-template>
+			</xsl:if>
 
 			<xsl:apply-templates/>
 		</fo:table-header>
 	</xsl:template> <!-- thead -->
 
-	<!-- template is using for iso, jcgm, bsi only -->
+	<!-- caption repeated on continuation pages -->
 	<xsl:template name="table-header-title">
 		<xsl:param name="cols-count"/>
-		<!-- row for title -->
-		<fo:table-row>
+		<!-- row for title; FOP sizes the repeated header once, so the height is fixed -->
+		<fo:table-row height="14pt">
 			<fo:table-cell number-columns-spanned="{$cols-count}" border-left="1.5pt solid white" border-right="1.5pt solid white" border-top="1.5pt solid white" border-bottom="1.5pt solid black">
 
-						<xsl:apply-templates select="ancestor::*[local-name()='table']/*[local-name()='name']">
-							<xsl:with-param name="continued">true</xsl:with-param>
-						</xsl:apply-templates>
+												<fo:block xsl:use-attribute-sets="table-name-style" margin-bottom="0pt">
+							<fo:retrieve-table-marker retrieve-class-name="table_continued"/>
+							</fo:block>
 
 			</fo:table-cell>
 		</fo:table-row>
@@ -3122,6 +3132,17 @@
 			</xsl:choose>
 		</xsl:variable>
 
+		<xsl:variable name="table_label" select="../*[local-name()='fmt-name']/*[@class='fmt-caption-label']"/>
+
+		<!-- without a thead, the repeated caption needs its own header -->
+		<xsl:if test="not(../*[local-name()='thead']) and $table_label">
+			<fo:table-header>
+				<xsl:call-template name="table-header-title">
+					<xsl:with-param name="cols-count" select="$cols-count"/>
+				</xsl:call-template>
+			</fo:table-header>
+		</xsl:if>
+
 		<xsl:apply-templates select="../*[local-name()='thead']">
 			<xsl:with-param name="cols-count" select="$cols-count"/>
 		</xsl:apply-templates>
@@ -3131,6 +3152,33 @@
 		</xsl:call-template>
 
 		<fo:table-body>
+			<xsl:if test="$table_label">
+				<xsl:variable name="continued">
+					<xsl:call-template name="getLocalizedString">
+						<xsl:with-param name="key">continued</xsl:with-param>
+					</xsl:call-template>
+				</xsl:variable>
+				<!-- the first row clears the marker, so the first page shows nothing -->
+				<!-- hidden border: these zero-height rows would otherwise double the rule above row 1 -->
+				<fo:table-row height="0" keep-with-next.within-page="always">
+					<fo:table-cell border-top-style="hidden">
+						<fo:marker marker-class-name="table_continued"/>
+						<fo:block/>
+					</fo:table-cell>
+				</fo:table-row>
+				<fo:table-row height="0" keep-with-next.within-page="always">
+					<fo:table-cell>
+						<fo:marker marker-class-name="table_continued">
+							<xsl:value-of select="normalize-space(translate($table_label, '&#xa0;', ' '))"/>
+							<xsl:choose>
+								<xsl:when test="$lang = 'zh'"><xsl:value-of select="concat('（', $continued, '）')"/></xsl:when>
+								<xsl:otherwise><xsl:value-of select="concat(' (', $continued, ')')"/></xsl:otherwise>
+							</xsl:choose>
+						</fo:marker>
+						<fo:block/>
+					</fo:table-cell>
+				</fo:table-row>
+			</xsl:if>
 
 			<xsl:apply-templates/>
 
