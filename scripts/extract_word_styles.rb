@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Extracts the Word style inventory and the numbering definitions of the six
-# SET 2025 templates under reference-docs/gb-set2025/templates/ into
+# SET 2025 templates under data/gb/templates/set2025/ into
 #
 #   data/gb/style_inventory.yml   one entry per w:style of word/styles.xml
 #   data/gb/numbering.yml         the w:abstractNum and w:num of word/numbering.xml
@@ -27,7 +27,7 @@ require_relative "../lib/isodoc/gb/set2025"
 # The Word style and numbering profile of the SAC SET 2025 template set.
 module Set2025
   ROOT = File.expand_path("..", __dir__)
-  TEMPLATES_DIR = File.join(ROOT, "reference-docs", "gb-set2025", "templates")
+  TEMPLATES_DIR = IsoDoc::Gb::Set2025::TEMPLATES_DIR
   DATA_DIR = File.join(ROOT, "data", "gb")
   INVENTORY_PATH = File.join(DATA_DIR, "style_inventory.yml")
   NUMBERING_PATH = File.join(DATA_DIR, "numbering.yml")

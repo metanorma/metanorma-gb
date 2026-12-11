@@ -4,6 +4,9 @@ module IsoDoc
   module Gb
     # Routing metadata for the six SAC SET 2025 Word templates.
     module Set2025
+      TEMPLATES_DIR = File.expand_path("../../../data/gb/templates/set2025",
+                                       __dir__).freeze
+
       # key names the route; gbscope and gbmandate select it.
       # prefix is the document number on the template's cover.
       Template = Struct.new(:key, :file, :gbscope, :gbmandate, :prefix,
