@@ -36,7 +36,7 @@ end
 # Hash#inspect changed format in Ruby 3.4; canonicalise the older
 # symbol-key form so the fixtures compare on every supported Ruby.
 def metadata_str(x)
-  metadata(x).to_s.gsub(/:([a-z_]\w*)=>/, '\1: ')
+  metadata(x).to_s.gsub(/:([a-z_]\w*)=>/, '\1: ').gsub(/ => /, "=>")
 end
 
 def strip_guid(x)
