@@ -2,6 +2,7 @@ require "isodoc"
 require_relative "metadata"
 require_relative "xref"
 require_relative "i18n"
+require_relative "set2025"
 
 module IsoDoc
   module Gb

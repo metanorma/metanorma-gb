@@ -2,8 +2,19 @@ require "spec_helper"
 
 require "fileutils"
 require "relaton/gb"
+require "tmpdir"
 
 RSpec.describe Metanorma::Gb do
+  around do |example|
+    Dir.mktmpdir("gb-conversion-spec") do |directory|
+      Dir.chdir(directory) { example.run }
+    end
+  end
+
+  let(:stylesheet) do
+    File.expand_path("../../lib/isodoc/gb/html/htmlstyle.css", __dir__)
+  end
+
   it "has a version number" do
     expect(Metanorma::Gb::VERSION).not_to be nil
   end
@@ -109,7 +120,7 @@ RSpec.describe Metanorma::Gb do
     FileUtils.rm_f "test.html"
     FileUtils.rm_f "test.doc"
     FileUtils.rm_f "test.pdf"
-    css_before = File.read("lib/isodoc/gb/html/htmlstyle.css")
+    css_before = File.read(stylesheet)
     expect(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)).to be_xml_equivalent_to(<<~"OUTPUT").with_profile(:spec_friendly)
 
       = Document title
@@ -213,7 +224,7 @@ RSpec.describe Metanorma::Gb do
     expect(File.exist?("test.html")).to be true
     expect(File.exist?("test.doc")).to be true
     expect(File.exist?("test.pdf")).to be true
-    expect(File.read("lib/isodoc/gb/html/htmlstyle.css")).to eq css_before
+    expect(File.read(stylesheet)).to eq css_before
   end
 
   it "uses Roman fonts" do
@@ -309,6 +320,51 @@ RSpec.describe Metanorma::Gb do
     expect(html).to match(%r[body[^{]+\{[^{]+font-family: "Zapf Chancery";]m)
     expect(html).to match(%r[\.h2Annex[^{]+\{[^{]+font-family: "Comic Sans";]m)
     expect(html).to match(%r[\.standard_class[^{]+\{[^{]+font-family: Symbol;]m)
+  end
+
+  it "states the security classification" do
+    xml = Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
+      = Document title
+      Author
+      :docfile: test.adoc
+      :no-pdf:
+      :language: zh
+      :script: Hans
+      :security-classification: 内部
+
+    INPUT
+    expect(xml).to include("<security-classification>内部</security-classification>")
+  end
+
+  it "states the draft category the document names" do
+    xml = Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
+      = Document title
+      Author
+      :docfile: test.adoc
+      :no-pdf:
+      :language: zh
+      :script: Hans
+      :docstage: 40
+      :draft-category: 送审讨论稿
+
+    INPUT
+    expect(xml).to include("<draftcategory>review-discussion</draftcategory>")
+  end
+
+  it "names a 团体标准 a group standard" do
+    xml = Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
+      = Document title
+      Author
+      :docfile: test.adoc
+      :no-pdf:
+      :language: zh
+      :script: Hans
+      :scope: group
+      :prefix: T/T/ABC
+      :issuer: ABC
+
+    INPUT
+    expect(xml).to include("<gbscope>group</gbscope>")
   end
 
   it "does contributor cleanup" do

@@ -1,6 +1,127 @@
 require "spec_helper"
+require "tmpdir"
 
 RSpec.describe IsoDoc::Gb do
+  describe IsoDoc::Gb::WordConvert do
+    let(:untitled_chain) do
+      (1..6).reverse_each.reduce("") do |children, depth|
+        <<~XML
+          <clause id="untitled-#{depth}" untitled="true" inline-header="true">
+            <p id="body-#{depth}">Untitled text #{depth}</p>
+            #{children}
+          </clause>
+        XML
+      end
+    end
+
+    let(:input) do
+      <<~XML
+        <gb-standard xmlns="http://riboseinc.com/gbstandard">
+          <bibdata><language>en</language><script>Latn</script></bibdata>
+          <metanorma-extension><presentation-metadata>
+            <doc-toc-heading-levels>6</doc-toc-heading-levels>
+          </presentation-metadata></metanorma-extension>
+          <sections>
+            <clause id="titled"><title>Titled chapter</title><p>Body</p></clause>
+            #{untitled_chain}
+          </sections>
+        </gb-standard>
+      XML
+    end
+
+    let(:word) do
+      Dir.mktmpdir do |dir|
+        path = File.join(dir, "untitled")
+        intro = File.join(dir, "intro.html")
+        File.write(intro, "<div>WORDTOC</div>")
+        presentation = IsoDoc::Gb::PresentationXMLConvert.new({})
+          .convert(path, input, true)
+        described_class.new(wordintropage: intro).convert(path, presentation)
+        Nokogiri::HTML(File.read("#{path}.doc", encoding: "UTF-8"))
+      end
+    end
+
+    let(:style_names) do
+      %w[无标题条 一级无标题条 二级无标题条 三级无标题条 四级无标题条 五级无标题条]
+    end
+
+    let(:untitled_paragraphs) { word.css("p[class^='UntitledClause']") }
+
+    def numbered_text
+      (0..5).map { |i| "2#{'.1' * i}\u3000Untitled text #{i + 1}" }
+    end
+
+    def untitled_style_names(paragraphs, css)
+      paragraphs.map do |p|
+        selector = Regexp.escape(p["class"])
+        css[/p\.#{selector}\s*\{[^}]*mso-style-name:\s*"([^"]+)"/, 1]
+      end
+    end
+
+    it "applies the SET 2025 untitled styles by clause depth" do
+      css = word.css("style").map(&:text).join
+      expect(untitled_style_names(untitled_paragraphs, css)).to eq(style_names)
+    end
+
+    it "keeps each number and its text in the same paragraph" do
+      lines = untitled_paragraphs.map { |p| [p.text, p.at_css("br")] }
+      expect(lines).to eq(numbered_text.map { |line| [line, nil] })
+    end
+
+    it "includes only the titled chapter in the Word TOC" do
+      entries = word.css('p[class^="MsoToc"] a[href^="#_Toc"]')
+      expect(entries.map(&:text)).to contain_exactly(include("Titled chapter"))
+    end
+
+    context "with an untitled clause in an annex" do
+      let(:input) do
+        super().sub("</gb-standard>", <<~XML)
+          <annex id="a1" obligation="normative">
+            <title>Annex</title>
+            <clause id="ac1" untitled="true"><p>Annex text</p></clause>
+          </annex>
+          </gb-standard>
+        XML
+      end
+
+      it "keeps the annex paragraph in its normal style" do
+        paragraph = word.css("p[class]").find do |p|
+          p.text.end_with?("Annex text")
+        end
+        expect([paragraph&.[]("class"), paragraph&.text])
+          .to eq(["MsoNormal", "Annex text"])
+      end
+    end
+
+    context "when untitled clauses start with blocks" do
+      let(:input) do
+        super().sub("</clause>", <<~XML)
+          <clause id="table-first" untitled="true">
+            <table id="t1">
+              <name>Tab</name><tbody><tr><td>x</td></tr></tbody>
+            </table>
+          </clause>
+          <clause id="code-first" untitled="true">
+            <sourcecode id="s1">puts 1</sourcecode><p>After</p>
+          </clause>
+          </clause>
+        XML
+      end
+
+      it "keeps the number separate from a table caption" do
+        caption = word.at_css("p.TableTitle")
+        expect([caption&.text, caption&.previous_element&.text])
+          .to eq(["Table 1\u00A0— Tab", "1.1\u3000"])
+      end
+
+      it "keeps the number separate from a source code paragraph" do
+        code = word.at_css("p.Sourcecode")
+        expect([code&.text, code&.previous_element&.text])
+          .to eq(["puts 1", "1.2\u3000"])
+      end
+    end
+  end
+
     it "processes clause names" do
           expect(strip_date(IsoDoc::Gb::PresentationXMLConvert.new({}).convert("test", <<~"INPUT", true).sub(%r{<localized-strings>.*</localized-strings>}m, ""))).to be_xml_equivalent_to strip_date(<<~"OUTPUT")
         <gb-standard xmlns="http://riboseinc.com/gbstandard">

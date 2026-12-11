@@ -1,5 +1,6 @@
 require "spec_helper"
 require "fileutils"
+require "tmpdir"
 
 RSpec.describe IsoDoc::Gb do
 
@@ -73,7 +74,11 @@ RSpec.describe IsoDoc::Gb do
 
     it "populates Word ToC" do
     FileUtils.rm_f "test.doc"
-    IsoDoc::Gb::WordConvert.new({wordstylesheet: "lib/isodoc/gb/html/wordstyle.scss", wordintropage: "lib/isodoc/gb/html/word_gb_intro.html"}).convert("test", <<~"INPUT", false)
+    templates = File.expand_path("../../lib/isodoc/gb/html", __dir__)
+    IsoDoc::Gb::WordConvert.new(
+      wordstylesheet: File.join(templates, "wordstyle.scss"),
+      wordintropage: File.join(templates, "word_gb_intro.html"),
+    ).convert("test", <<~INPUT, false)
         <gb-standard xmlns="http://riboseinc.com/gbstandard">
                                    <bibdata> <language>en</language> <script>Latn</script> </bibdata>
         <sections>
