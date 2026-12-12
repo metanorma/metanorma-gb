@@ -10,7 +10,6 @@ gem "timecop"
 gem "guard"
 gem "guard-rspec"
 gem "canon"
-gem "metanorma"
 gem "kaleidl", ">= 0.1.11"
 gem "sassc-embedded", "~> 1"
 
