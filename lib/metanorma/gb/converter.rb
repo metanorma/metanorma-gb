@@ -103,15 +103,15 @@ module Metanorma
         super.merge(gb_attributes(node))
       end
 
+      # HTML comes from the document-model engine (metanorma-core); the old
+      # IsoDoc HTML converter is removed.
       def html_converter(node)
-        node.nil? ? IsoDoc::Gb::HtmlConvert.new({}) :
-          IsoDoc::Gb::HtmlConvert.new(html_extract_attributes(node))
-      end
-
-      def html_compliant_converter(node)
-        node.nil? ? IsoDoc::Gb::HtmlConvert.new({}) :
-          IsoDoc::Gb::HtmlConvert.new(html_extract_attributes(node).
-                                      merge(compliant: true))
+        Metanorma::Core::Isodoc.create(
+          :gb, presxml: false, html_engine: :document,
+                lang: node&.attr("language") || "en",
+                script: (node && html_extract_attributes(node)[:script]) ||
+                  "Latn"
+        )
       end
 
       def doc_converter(node)
@@ -133,9 +133,6 @@ module Metanorma
       def outputs(node, ret)
         File.open(@filename + ".xml", "w:UTF-8") { |f| f.write(ret) }
         presentation_xml_converter(node).convert(@filename + ".xml")
-        html_compliant_converter(node).
-          convert(@filename + ".presentation.xml", 
-                  nil, false, "#{@filename}_compliant.html")
         html_converter(node).convert(@filename + ".presentation.xml", 
                                      nil, false, "#{@filename}.html")
         doc_converter(node).convert(@filename + ".presentation.xml", 

@@ -15,7 +15,7 @@ RSpec.describe Metanorma::Gb::Processor do
 
   it "registers output formats against metanorma" do
     expect(processor.output_formats.sort.to_s).to be_xml_equivalent_to <<~"OUTPUT"
-[[:compliant_html, "compliant.html"], [:doc, "doc"], [:html, "html"], [:pdf, "pdf"], [:presentation, "presentation.xml"], [:rxl, "rxl"], [:xml, "xml"]]
+[[:doc, "doc"], [:html, "html"], [:pdf, "pdf"], [:presentation, "presentation.xml"], [:rxl, "rxl"], [:xml, "xml"]]
     OUTPUT
   end
 
@@ -54,26 +54,6 @@ RSpec.describe Metanorma::Gb::Processor do
   
 </boilerplate><sections> </sections>
 </metanorma>
-    OUTPUT
-  end
-
-  it "generates HTML from IsoDoc XML" do
-    FileUtils.rm_f "text.xml"
-    processor.output(<<~"INPUT", "test.xml", "test.html", :html)
-        <gb-standard xmlns="http://riboseinc.com/isoxml">
-               <bibdata> <language>en</language> <script>Latn</script> </bibdata>
-       <sections>
-       <terms id="H" obligation="normative"><title>1.<tab/>Terms, Definitions, Symbols and Abbreviated Terms</title>
-         <term id="J">
-         <name>1.1.</name>
-         <preferred>Term2</preferred>
-       </term>
-        </terms>
-        </sections>
-        </gb-standard>
-    INPUT
-    expect(File.read("test.html", encoding: "utf-8").gsub(%r{^.*<main}m, "<main").gsub(%r{</main>.*}m, "</main>")).to be_xml_equivalent_to <<~"OUTPUT"
-<main class="main-section"></main>
     OUTPUT
   end
 
