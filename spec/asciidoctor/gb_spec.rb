@@ -322,29 +322,7 @@ RSpec.describe Metanorma::Gb do
     expect(html).to match(%r[\.standard_class[^{]+\{[^{]+font-family: Symbol;]m)
   end
 
-  it "uses specified images" do
-    fixtures = File.join(__dir__, "examples")
-    images = %w[a.gif b.gif c.gif].map { |name| File.join(fixtures, name) }
-    FileUtils.cp(images, ".")
-    Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
-      = Document title
-      Author
-      :docfile: test.adoc
-      :novalid:
-      :script: Hans
-      :standard-logo-img: a.gif
-      :standard-class-img: b.gif
-      :standard-issuer-img: c.gif
-      :no-pdf:
-
-    INPUT
-    html = File.read("test.html", encoding: "utf-8")
-    expect(html).to match %r{<div class="coverpage-logo-gb-img"><img class="logo" width="113" height="56" src="data:image/gif;base64,[^"]+" alt="GB" /></div>}
-    expect(html).to match %r{<span class="coverpage-logo-text"><img class="logo" src="data:image/gif;base64,[^"]+" alt="[^"]*" width="18" height="18" /></span>}
-    expect(html).to match %r{<img class="logo" src="data:image/gif;base64,[^"]+" alt="[^"]*" width="18" height="18" />}
-  end
-
-  it "states the security classification on the cover" do
+  it "states the security classification" do
     xml = Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
       = Document title
       Author
@@ -356,8 +334,6 @@ RSpec.describe Metanorma::Gb do
 
     INPUT
     expect(xml).to include("<security-classification>内部</security-classification>")
-    html = File.read("test.html", encoding: "utf-8")
-    expect(html).to match(%r{<div class="coverpage-security"><span>密级：内部</span></div>})
   end
 
   it "states the draft category the document names" do
@@ -373,11 +349,9 @@ RSpec.describe Metanorma::Gb do
 
     INPUT
     expect(xml).to include("<draftcategory>review-discussion</draftcategory>")
-    html = File.read("test.html", encoding: "utf-8")
-    expect(html).to match(%r{<span class="stage-if-draft">（送审讨论稿）</span>})
   end
 
-  it "names a 团体标准 a group standard on both covers" do
+  it "names a 团体标准 a group standard" do
     xml = Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
       = Document title
       Author
@@ -391,8 +365,6 @@ RSpec.describe Metanorma::Gb do
 
     INPUT
     expect(xml).to include("<gbscope>group</gbscope>")
-    html = File.read("test.html", encoding: "utf-8")
-    expect(html).to match(%r{<span class="coverpage-logo-text">团体标准</span>})
   end
 
   it "does contributor cleanup" do

@@ -1,7 +1,7 @@
 require "spec_helper"
 require "tmpdir"
 
-RSpec.describe IsoDoc::Gb::HtmlConvert do
+RSpec.describe IsoDoc::Gb do
   describe IsoDoc::Gb::WordConvert do
     let(:untitled_chain) do
       (1..6).reverse_each.reduce("") do |children, depth|

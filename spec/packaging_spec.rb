@@ -23,9 +23,9 @@ RSpec.describe "Gem packaging and dependencies", type: :feature do
     expect([status.exitstatus, present]).to eq([0, false])
   end
 
-  it "declares isodoc as a runtime dependency at the supported floor" do
+  it "declares the consolidated metanorma gem at the supported floor" do
     gemspec = File.expand_path("../metanorma-gb.gemspec", __dir__)
     dependencies = Gem::Specification.load(gemspec).runtime_dependencies
-    expect(dependencies).to include(Gem::Dependency.new("isodoc", "~> 3.7.42"))
+    expect(dependencies).to include(Gem::Dependency.new("metanorma", "~> 3.0.1"))
   end
 end

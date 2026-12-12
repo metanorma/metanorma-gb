@@ -17,7 +17,7 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::ListRenderer do # rubocop:disable RS
   end
   let(:template_parts) do
     path = File.expand_path(
-      "../../../../reference-docs/gb-set2025/templates/国家标准_GB-T.dotx", __dir__
+      "../../../../data/gb/templates/set2025/国家标准_GB-T.dotx", __dir__
     )
     Zip::File.open(path) do |zip|
       %w[numbering styles].to_h { |part| [part, zip.read("word/#{part}.xml")] }
