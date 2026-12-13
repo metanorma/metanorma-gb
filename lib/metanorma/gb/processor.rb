@@ -13,7 +13,6 @@ module Metanorma
       def output_formats
         super.merge(
           html: "html",
-          compliant_html: "compliant.html",
           doc: "doc",
           pdf: "pdf",
         )
@@ -49,17 +48,14 @@ module Metanorma
         super.merge(new_options)
       end
 
-      def use_presentation_xml(ext)
-        return true if ext == :compliant_html
-        super
-      end
-
       def output(isodoc_node, inname, outname, format, options={})
         case format
         when :html
-          IsoDoc::Gb::HtmlConvert.new(options).convert(inname, isodoc_node, nil, outname)
-        when :compliant_html
-          IsoDoc::Gb::HtmlConvert.new(options.merge(compliant: true)).convert(inname, isodoc_node, nil, outname)
+          Metanorma::Core::Isodoc.create(
+            :gb, presxml: false, html_engine: :document,
+                 lang: options[:language] || "en",
+                 script: options[:script] || "Latn"
+          ).convert(inname, isodoc_node, nil, outname)
         when :doc
           IsoDoc::Gb::WordConvert.new(options).convert(inname, isodoc_node, nil, outname)
         when :pdf
