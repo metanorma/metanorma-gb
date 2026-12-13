@@ -11,6 +11,25 @@ module IsoDoc
         # Reuse ISO's inline traversal with an explicit numbering decision
         # for heading styles that belong to the GB templates.
         class HeadingInlineRenderer < IsoDoc::Iso::Docx::InlineRenderer
+          def with_untitled_numbering(numbering)
+            previous = @untitled_numbering
+            @untitled_numbering = numbering
+            yield
+          ensure
+            @untitled_numbering = previous
+          end
+
+          def emit_clause_number(paragraph, number, names)
+            if (numbering = @untitled_numbering)
+              @untitled_numbering = nil
+              paragraph.style = numbering.fetch(:style_id)
+              paragraph.numbering(numbering.fetch(:num_id),
+                                  numbering.fetch(:ilvl))
+              number = nil
+            end
+            super
+          end
+
           def render_heading_without_number(title, paragraph)
             previous = @strip_heading_number
             @strip_heading_number = true
@@ -94,6 +113,34 @@ module IsoDoc
           include TemplateHeadings
 
           private
+
+          def render_untitled_section(section, doc)
+            return super unless numbered_untitled_clause?(section)
+
+            family = "untitled-#{@context.section_depth - 2}"
+            numbering = @heading_numbering.resolve(family)
+            names = untitled_bookmark_names(section)
+            @inline_renderer.with_untitled_numbering(numbering) do
+              render_untitled_body(section, doc, names)
+            end
+          end
+
+          def render_untitled_body(section, doc, names)
+            if section.paragraphs.any? && first_child_paragraph?(section)
+              @inline_renderer.with_clause_number(nil, names) do
+                walk_children(section, doc)
+              end
+            else
+              render_number_paragraph(nil, names, doc)
+              walk_children(section, doc)
+            end
+          end
+
+          def numbered_untitled_clause?(section)
+            (2..6).cover?(@context.section_depth) &&
+              !@context.in_introduction && !@context.in_annex &&
+              !section.unnumbered && !@context.suppress_heading_numbers?
+          end
 
           def render_section_title(section, doc)
             style, numbering = clause_heading
