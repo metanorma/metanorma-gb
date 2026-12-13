@@ -274,6 +274,8 @@
 							</xsl:if>
 						</fo:block-container>
 					</xsl:if>
+					<fo:block break-after="page"/>
+					<fo:block> </fo:block>
 				</fo:flow>
 			</fo:page-sequence>
 

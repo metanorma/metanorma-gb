@@ -110,6 +110,13 @@ RSpec.describe IsoDoc::Gb::PdfConvert do
                                   "送审讨论稿")
   end
 
+  it "leaves the back of the cover blank before the preface" do
+    verso = cover.at_xpath("./fo:flow/fo:block[@break-after='page']/" \
+                           "following-sibling::fo:block[last()]",
+                           "fo" => "http://www.w3.org/1999/XSL/Format")
+    expect(verso).to have_attributes(text: "\u00a0")
+  end
+
   def ordered_cover_fields
     [
       "ICS 59.060.10", "CCS W11", "密级：内部", "gb-emblem-gb",
