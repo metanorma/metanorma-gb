@@ -53,6 +53,13 @@ module Metanorma
         # English equivalent, the relation to an international standard,
         # the draft category and completion date of a draft, the issue
         # and implementation dates, and the issuing body.
+        # The front-matter slot renders the theme's cover template with
+        # the generic assigns; the GB cover vocabulary rides on top.
+        def front_matter_assigns(doc)
+          bibdata = doc.bibdata
+          super.merge(bibdata ? cover_assigns(bibdata) : {})
+        end
+
         def render_coverpage(doc)
           bibdata = doc.bibdata
           return "" unless bibdata
