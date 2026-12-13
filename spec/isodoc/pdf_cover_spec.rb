@@ -2,32 +2,70 @@
 
 require "spec_helper"
 require "tmpdir"
+require "metanorma/gb/html"
+require "metanorma/html/generator"
 
 # The task requires this integration spec at spec/isodoc/pdf_cover_spec.rb.
 # rubocop:disable RSpec/SpecFilePathFormat
 RSpec.describe IsoDoc::Gb::PdfConvert do
   # rubocop:enable RSpec/SpecFilePathFormat
   let(:directory) { Dir.mktmpdir("gb-pdf-cover") }
-  let(:input) { File.join(directory, "draft.presentation.xml") }
-  let(:output) { File.join(directory, "draft.pdf") }
-  let(:cover_text) do
+  let(:cover) do
     fo = Nokogiri::XML(File.read("#{output}.fo.xml"))
     fo.at_xpath("//fo:page-sequence[@master-reference='cover']",
-                "fo" => "http://www.w3.org/1999/XSL/Format").text
+                "fo" => "http://www.w3.org/1999/XSL/Format")
+  end
+  let(:document_xml) { national_draft }
+  let(:presentation_xml) do
+    IsoDoc::Gb::PresentationXMLConvert.new({}).convert(input, document_xml,
+                                                       true)
+  end
+  let(:html_cover) do
+    model = Metanorma::Gb::Document::Root.from_xml(presentation_xml)
+    Nokogiri::HTML(Metanorma::Html::Generator.generate(model))
+      .at("section.gb-cover")
   end
 
-  let(:national_draft) do
+  def input
+    File.join(directory, "draft.presentation.xml")
+  end
+
+  def output
+    File.join(directory, "draft.pdf")
+  end
+
+  def cover_text
+    cover.text
+  end
+
+  def national_draft
     <<~XML
-      <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="gb">
+      <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="semantic" flavor="gb">
         <bibdata type="standard">
           <title language="zh" type="title-main">棉短绒</title>
           <title language="en" type="title-main">Cotton linter</title>
           <docidentifier type="gb">GB/T 20223</docidentifier>
+          <date type="created"><on>2026-12-05</on></date>
+          <version><revision-date>2026-11-01</revision-date></version>
           <date type="issued"><on>2026-12-20</on></date>
           <date type="implemented"><on>2027-07-01</on></date>
           <language current="true">zh</language>
           <script current="true">Hans</script>
           <status><stage abbreviation="征求意见稿">30</stage></status>
+          <contributor>
+            <role type="issuer"/>
+            <organization><name>国家市场监督管理总局</name></organization>
+          </contributor>
+          <relation type="obsoletes">
+            <bibitem>
+              <docidentifier>GB/T 20223-2006</docidentifier>
+              <docidentifier scope="biblio-tag">GB/T 20223-2006</docidentifier>
+            </bibitem>
+          </relation>
+          <relation type="adoptedFrom">
+            <description>identical</description>
+            <bibitem><docidentifier>ISO 10390-1:2016</docidentifier></bibitem>
+          </relation>
           <ext>
             <doctype>standard</doctype>
             <gbtype>
@@ -38,8 +76,15 @@ RSpec.describe IsoDoc::Gb::PdfConvert do
             </gbtype>
             <ics><code>59.060.10</code></ics>
             <ccs>W11</ccs>
+            <security-classification>内部</security-classification>
+            <draftcategory>review-discussion</draftcategory>
           </ext>
         </bibdata>
+        <boilerplate>
+          <legal-statement>
+            <p id="patent-notice">提交反馈意见时，请将您知道的相关专利连同支持性文件一并附上。</p>
+          </legal-statement>
+        </boilerplate>
         <sections>
           <clause id="scope"><title>1 范围</title><p id="scope-text">本文件规定棉短绒的要求。</p></clause>
         </sections>
@@ -53,7 +98,7 @@ RSpec.describe IsoDoc::Gb::PdfConvert do
       args.last["--debug"] = ""
       convert.call(*args)
     end
-    described_class.new({}).convert(input, national_draft, false, output)
+    described_class.new({}).convert(input, presentation_xml, false, output)
   end
 
   after { FileUtils.remove_entry(directory) }
@@ -62,7 +107,101 @@ RSpec.describe IsoDoc::Gb::PdfConvert do
     expect(File.binread(output, 5)).to eq("%PDF-")
     expect(cover_text).to include("GB/T 20223", "棉短绒", "Cotton linter",
                                   "2026-12-20 发布", "2027-07-01 实施",
-                                  "征求意见稿")
+                                  "送审讨论稿")
+  end
+
+  def ordered_cover_fields
+    [
+      "ICS 59.060.10", "CCS W11", "密级：内部", "gb-emblem-gb",
+      "中华人民共和国国家标准", "GB/T 20223", "代替 GB/T 20223-2006",
+      "棉短绒", "Cotton linter", "（ISO 10390-1:2016，IDT）",
+      "（送审讨论稿）", "（本稿完成日期：2026-12-05）",
+      "提交反馈意见时", "2026-12-20 发布", "2027-07-01 实施",
+      "国家市场监督管理总局"
+    ]
+  end
+
+  it "puts the SET 2025 fields in cover order" do
+    pattern = ordered_cover_fields.map { |s| Regexp.escape(s) }.join(".*")
+    expect(cover_text).to match(Regexp.new(pattern, Regexp::MULTILINE))
+  end
+
+  it "uses the HTML security, draft category and completion wording" do
+    %w[security draft completion].each do |field|
+      text = html_cover.at(".gb-cover-#{field}").text.strip
+      expect(cover_text).to include(text)
+    end
+  end
+
+  it "omits old labels and duplicate superseded identifiers",
+     :aggregate_failures do
+    expect(cover_text).not_to include("部分代替", "征求意见稿", "2026-11-01")
+    expect(cover_text.scan("GB/T 20223-2006").size).to eq(1)
+  end
+
+  it "aligns the security classification at the top right" do
+    security = cover.at_xpath(".//fo:table-row/fo:table-cell[2]//fo:block" \
+                              "[text()='密级：内部']",
+                              "fo" => "http://www.w3.org/1999/XSL/Format")
+    expect(security.parent["text-align"]).to eq("right")
+  end
+
+  context "with a published standard" do
+    let(:document_xml) { national_draft.sub(">30</stage>", ">60</stage>") }
+
+    it "omits the draft category and completion date", :aggregate_failures do
+      expect(cover_text).to include("棉短绒", "2026-12-20 发布")
+      expect(cover_text).not_to include("送审讨论稿", "征求意见稿",
+                                        "本稿完成日期", "2026-12-05", "2026-11-01")
+    end
+  end
+
+  { "equivalent" => "MOD",
+    "nonequivalent" => "NEQ" }.each do |description, code|
+    context "with a #{code} adoption" do
+      let(:document_xml) do
+        national_draft.sub("<description>identical</description>",
+                           "<description>#{description}</description>")
+      end
+
+      it "uses the computed adoption relation", :aggregate_failures do
+        expect(cover_text).to include("（ISO 10390-1:2016，#{code}）")
+        expect(cover_text).not_to include("IDT")
+      end
+    end
+  end
+
+  context "without optional cover values" do
+    let(:presentation_xml) do
+      xml = Nokogiri::XML(super())
+      xml.xpath(
+        "//*[local-name()='presentation-metadata']/* | " \
+        "//*[local-name()='bibdata']/*[local-name()='date' or " \
+        "local-name()='relation' or local-name()='title' or " \
+        "local-name()='docidentifier'] | " \
+        "//*[local-name()='ext']/*[local-name()='ics' or " \
+        "local-name()='ccs'] | " \
+        "//*[local-name()='legal-statement']",
+      ).remove
+      xml.to_xml
+    end
+
+    it "omits missing lines without dangling labels or parentheses" do
+      expect(cover_text).not_to match(
+        /ICS|CCS|密级|国家标准|代替|棉短绒|Cotton|ISO|稿|发布|实施|总局|[()（）]/,
+      )
+    end
+  end
+
+  context "with a completion label but no completion date" do
+    let(:document_xml) do
+      national_draft.sub('<date type="created"><on>2026-12-05</on></date>', "")
+    end
+
+    it "does not substitute the revision date", :aggregate_failures do
+      expect(cover_text).to include("送审讨论稿")
+      expect(cover_text).not_to include("本稿完成日期", "2026-11-01")
+    end
   end
 
   it "carries the renamed national emblem title into the cover FO" do
