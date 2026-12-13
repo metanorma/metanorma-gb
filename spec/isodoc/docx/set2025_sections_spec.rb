@@ -124,10 +124,11 @@ RSpec.describe "SET 2025 DOCX sections" do # rubocop:disable RSpec/DescribeClass
     )
   end
 
-  it "carries no STYLEREF or document number in the cover header parts" do
+  it "has blank cover header parts" do
     headers = @sections.first.headers.values
-    expect(headers.flat_map(&:fields).grep(/STYLEREF/)).to be_empty
-    expect(headers.map { |p| p.xml.text }.join).not_to include(docidentifier)
+    expect(headers).not_to be_empty
+    expect(headers.flat_map(&:fields)).to be_empty
+    expect(headers.map { |part| part.xml.text.strip }.uniq).to eq [""]
   end
 
   it "has STYLEREF 标准文件_文件编号 in every body header" do
