@@ -116,23 +116,53 @@
 			</xsl:call-template>
 
 			<fo:page-sequence master-reference="cover" force-page-count="no-force">
+				<xsl:variable name="bibdata" select="/mn:metanorma/mn:bibdata"/>
+				<xsl:variable name="cover" select="/mn:metanorma/mn:metanorma-extension/mn:presentation-metadata"/>
+				<xsl:variable name="open-paren"><xsl:choose><xsl:when test="$lang = 'zh'">（</xsl:when><xsl:otherwise>(</xsl:otherwise></xsl:choose></xsl:variable>
+				<xsl:variable name="close-paren"><xsl:choose><xsl:when test="$lang = 'zh'">）</xsl:when><xsl:otherwise>)</xsl:otherwise></xsl:choose></xsl:variable>
 				<fo:flow flow-name="xsl-region-body">
-					<fo:block-container>
-						<xsl:variable name="ccs" select="normalize-space(/mn:metanorma/mn:bibdata/mn:ext/mn:ccs)"/>
-						<fo:block font-weight="bold" line-height="130%">
-							<xsl:if test="$ccs != ''">
-								<xsl:text>ICS</xsl:text>
-							</xsl:if>
-							<xsl:text> </xsl:text>
-							<xsl:value-of select="$linebreak"/>
-							<xsl:value-of select="substring($ccs, 1, 1)"/>
-							<xsl:text> </xsl:text>
-							<fo:inline font-family="SimHei" font-weight="normal"><xsl:value-of select="substring($ccs, 2)"/></fo:inline>
-							<xsl:text> </xsl:text>
-						</fo:block>
-					</fo:block-container>
+					<!-- Library codes at the left, security classification at the right. -->
+					<fo:table table-layout="fixed" width="100%">
+						<fo:table-column column-width="50%"/>
+						<fo:table-column column-width="50%"/>
+						<fo:table-body>
+							<fo:table-row>
+								<fo:table-cell>
+									<fo:block text-align="left" font-weight="bold" line-height="130%">
+										<xsl:variable name="ics-codes" select="$bibdata/mn:ext/mn:ics/mn:code[normalize-space(.) != '']"/>
+									<xsl:if test="$ics-codes">
+										<fo:block>
+											<xsl:text>ICS </xsl:text>
+											<xsl:for-each select="$ics-codes">
+												<xsl:if test="position() != 1"><xsl:text>, </xsl:text></xsl:if>
+												<xsl:value-of select="."/>
+											</xsl:for-each>
+										</fo:block>
+									</xsl:if>
+									<xsl:variable name="ccs-codes" select="$bibdata/mn:ext/mn:ccs[normalize-space(.) != '']"/>
+									<xsl:if test="$ccs-codes">
+										<fo:block>
+											<xsl:text>CCS </xsl:text>
+											<xsl:for-each select="$ccs-codes">
+												<xsl:if test="position() != 1"><xsl:text>, </xsl:text></xsl:if>
+												<xsl:value-of select="."/>
+											</xsl:for-each>
+										</fo:block>
+									</xsl:if>
+								</fo:block>
+								</fo:table-cell>
+								<fo:table-cell>
+									<fo:block text-align="right">
+										<xsl:if test="normalize-space($cover/mn:gb-security-line) != ''">
+											<fo:block><xsl:value-of select="$cover/mn:gb-security-line"/></fo:block>
+										</xsl:if>
+									</fo:block>
+								</fo:table-cell>
+							</fo:table-row>
+						</fo:table-body>
+					</fo:table>
 					<!-- GB Logo -->
-					<fo:block-container position="absolute" top="3mm" left="119mm"> <!-- top="8mm"  -->
+					<fo:block-container margin-top="5mm" text-align="right">
 						<fo:block>
 							<xsl:variable name="gbprefix" select="normalize-space(java:toLowerCase(java:java.lang.String.new(/mn:metanorma/mn:bibdata/mn:ext/mn:gbtype/mn:gbprefix)))"/>
 							<xsl:choose>
@@ -186,124 +216,78 @@
 							</xsl:choose>
 						</fo:block>
 					</fo:block-container>
-					<!-- National standard (Recommended) -->
-					<fo:block-container position="absolute" left="0mm" top="28mm" width="170mm" text-align="center">
-						<fo:block font-weight="bold" font-size="12pt"> <!-- font-stretch="wider" not supported by FOP-->
-							<xsl:call-template name="addLetterSpacing">
-								<xsl:with-param name="text" select="$standard-name"/>
-								<xsl:with-param name="letter-spacing" select="0.7"/>
-							</xsl:call-template>
+					<xsl:if test="normalize-space($cover/mn:gb-standard-class) != ''">
+						<fo:block text-align="center" font-family="SimHei, {$font_noto_sans}" font-size="22pt" margin-top="6mm">
+							<xsl:value-of select="$cover/mn:gb-standard-class"/>
 						</fo:block>
-					</fo:block-container>
-					<fo:block-container position="absolute" left="0mm" top="43mm" height="46.4mm" width="165mm" text-align="right">
-						<fo:block>
-							<!-- GB/T/303 80021.1 -->
-							<fo:block font-family="SimHei" font-size="14pt">
-								<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:docidentifier[@type = 'gb']"/>
-							</fo:block>
-							<!-- Partly Supercedes GB/T 88021-2016 -->
-							<fo:block margin-top="2.85pt">
-								<xsl:variable name="title-partly-supercedes">
-									<xsl:choose>
-										<xsl:when test="$lang = 'zh'">部分代替 </xsl:when>
-										<xsl:otherwise>Partly Supercedes </xsl:otherwise>
-									</xsl:choose>
-								</xsl:variable>
-								<xsl:value-of select="$title-partly-supercedes"/>
-								<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:relation[@type='obsoletes']/mn:bibitem/mn:docidentifier"/>
-							</fo:block>
+					</xsl:if>
+					<xsl:if test="normalize-space($bibdata/mn:docidentifier[@type='gb']) != ''">
+						<fo:block text-align="right" font-family="SimHei, {$font_noto_sans}" font-size="14pt" margin-top="6mm">
+							<xsl:value-of select="$bibdata/mn:docidentifier[@type='gb']"/>
 						</fo:block>
-					</fo:block-container>
-					<fo:block-container position="absolute" left="0mm" top="66mm" height="2mm" width="170mm" border-top="1pt solid black">
-						<fo:block> </fo:block>
-					</fo:block-container>
-					<fo:block-container position="absolute" left="-2.5mm" top="106mm" height="124mm" width="165mm" text-align="center">
-						<!-- Cereals and pulses—Specifications and test methods—Part 1: Rice -->
-						<fo:block font-size="26pt" line-height="130%">
-							<xsl:attribute name="font-family">
-								<xsl:choose>
-									<xsl:when test="$lang = 'zh'">SimSun</xsl:when>
-									<xsl:otherwise>Cambria</xsl:otherwise>
-								</xsl:choose>
-							</xsl:attribute>
-							<xsl:call-template name="insertTitle">
-								<xsl:with-param name="lang" select="$language"/>
-							</xsl:call-template>
-						</fo:block>
-						<fo:block font-size="14pt" margin-top="28.35pt" margin-bottom="28.35pt">
-							<xsl:variable name="secondlang">
-								<xsl:choose>
-									<xsl:when test="$language = 'en'">zh</xsl:when>
-									<xsl:when test="$language = 'zh'">en</xsl:when>
-								</xsl:choose>
-							</xsl:variable>
-							<xsl:if test="$secondlang = 'en'">
-								<xsl:attribute name="font-family">SimHei</xsl:attribute>
+					</xsl:if>
+					<xsl:variable name="supersedes" select="$bibdata/mn:relation[@type='obsoletes']/mn:bibitem/mn:docidentifier[not(@scope) and not(@type='metanorma-ordinal') and normalize-space(.) != '']"/>
+					<xsl:if test="$supersedes">
+						<fo:block text-align="right" margin-top="3pt">
+							<xsl:if test="normalize-space($cover/mn:gb-supersedes-label) != ''">
+								<xsl:value-of select="$cover/mn:gb-supersedes-label"/><xsl:text> </xsl:text>
 							</xsl:if>
-							<xsl:call-template name="insertTitle">
-								<xsl:with-param name="lang" select="$secondlang"/>
-							</xsl:call-template>
+							<xsl:for-each select="$supersedes">
+								<xsl:if test="position() != 1">、</xsl:if>
+								<xsl:value-of select="."/>
+							</xsl:for-each>
 						</fo:block>
-						<!-- (ISO 17301-1:2016, IDT) -->
-						<fo:block font-size="14pt" margin-top="30pt">
-							<xsl:text> </xsl:text>
-								<xsl:if test="/mn:metanorma/mn:bibdata/mn:relation[@type='adoptedFrom']/mn:bibitem/mn:docidentifier">
-									<xsl:text>(</xsl:text>
-										<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:relation[@type='adoptedFrom']/mn:bibitem/mn:docidentifier"/>
-										<xsl:text>, </xsl:text>
-										<xsl:text> IDT</xsl:text>
-									<xsl:text>)</xsl:text>
-								</xsl:if>
-							<xsl:text> </xsl:text>
-						</fo:block>
-						<!-- （CD） -->
-						<fo:block font-size="12pt" margin-top="30pt">
-							<xsl:text>(</xsl:text>
-							<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:status/mn:stage/@abbreviation"/>
-							<xsl:text>)</xsl:text>
-						</fo:block>
-						<fo:block text-align="justify">
-							<!-- When submitting feedback, please attach any relevant patents that you are aware of, together with supporting documents. -->
-							<xsl:apply-templates select="/mn:metanorma/mn:boilerplate/mn:legal-statement"/>
-						</fo:block>
-						<fo:block margin-top="9.05pt">
-							<xsl:text>（</xsl:text>
-							<xsl:variable name="title-completion-date">
-								<xsl:choose>
-									<xsl:when test="$lang = 'zh'">本稿完成日期</xsl:when>
-									<xsl:otherwise>Completion date for this manuscript</xsl:otherwise>
-								</xsl:choose>
-							</xsl:variable>
-							<xsl:value-of select="$title-completion-date"/>
-							<xsl:text>: </xsl:text>
-								<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:version/mn:revision-date"/>
-							<xsl:text>)</xsl:text>
-						</fo:block>
-					</fo:block-container>
-					<fo:block-container position="absolute" left="0mm" top="239mm" width="170mm" border-bottom="1pt solid black">
-						<fo:block font-family="SimHei" font-size="14pt" text-align-last="justify" margin-bottom="2.5mm">
-							<xsl:variable name="title-issuance-date">
-								<xsl:choose>
-									<xsl:when test="$lang = 'zh'"># 发布</xsl:when>
-									<xsl:otherwise>Issuance Date: #</xsl:otherwise>
-								</xsl:choose>
-							</xsl:variable>
-							<xsl:value-of select="java:replaceAll(java:java.lang.String.new($title-issuance-date),'#',/mn:metanorma/mn:bibdata/mn:date[@type='issued']/mn:on)"/>
-
-							<fo:inline keep-together.within-line="always">
-								<fo:leader leader-pattern="space"/>
-							</fo:inline>
-
-							<xsl:variable name="title-implementation-date">
-								<xsl:choose>
-									<xsl:when test="$lang = 'zh'"># 实施</xsl:when>
-									<xsl:otherwise>Implementation Date: #</xsl:otherwise>
-								</xsl:choose>
-							</xsl:variable>
-							<xsl:value-of select="java:replaceAll(java:java.lang.String.new($title-implementation-date),'#',/mn:metanorma/mn:bibdata/mn:date[@type='implemented']/mn:on)"/>
-
-						</fo:block>
-					</fo:block-container>
+					</xsl:if>
+					<fo:block border-top="1pt solid black" margin-top="6mm"/>
+					<fo:block text-align="center" margin-top="24mm">
+						<xsl:if test="$bibdata/mn:title[@language='zh' and normalize-space(.) != '']">
+							<fo:block font-family="SimSun, {$font_noto_serif}" font-size="26pt" line-height="130%">
+								<xsl:call-template name="insertTitle"><xsl:with-param name="lang" select="'zh'"/></xsl:call-template>
+							</fo:block>
+						</xsl:if>
+						<xsl:if test="$bibdata/mn:title[@language='en' and normalize-space(.) != '']">
+							<fo:block font-family="Cambria, {$font_noto_serif}" font-size="14pt" margin-top="10mm">
+								<xsl:call-template name="insertTitle"><xsl:with-param name="lang" select="'en'"/></xsl:call-template>
+							</fo:block>
+						</xsl:if>
+						<xsl:if test="normalize-space($cover/mn:gb-iso-relation) != ''">
+							<fo:block font-size="14pt" margin-top="10mm">
+								<xsl:value-of select="$open-paren"/><xsl:value-of select="$cover/mn:gb-iso-relation"/><xsl:value-of select="$close-paren"/>
+							</fo:block>
+						</xsl:if>
+						<xsl:if test="normalize-space($cover/mn:gb-draft-category) != ''">
+							<fo:block font-size="12pt" margin-top="10mm">
+								<xsl:value-of select="$open-paren"/><xsl:value-of select="$cover/mn:gb-draft-category"/><xsl:value-of select="$close-paren"/>
+							</fo:block>
+						</xsl:if>
+						<xsl:variable name="completion-date" select="($bibdata/mn:date[@type='created' or @type='updated']/*[self::mn:on or self::mn:from][normalize-space(.) != ''])[1]"/>
+						<xsl:if test="normalize-space($cover/mn:gb-completion-label) != '' and $completion-date">
+							<fo:block margin-top="3mm">
+								<xsl:value-of select="$open-paren"/><xsl:value-of select="$cover/mn:gb-completion-label"/><xsl:value-of select="$completion-date"/><xsl:value-of select="$close-paren"/>
+							</fo:block>
+						</xsl:if>
+						<xsl:if test="normalize-space(/mn:metanorma/mn:boilerplate/mn:legal-statement) != ''">
+							<fo:block text-align="justify" margin-top="6mm">
+								<xsl:apply-templates select="/mn:metanorma/mn:boilerplate/mn:legal-statement"/>
+							</fo:block>
+						</xsl:if>
+					</fo:block>
+					<xsl:if test="normalize-space($cover/mn:gb-labelled-publisheddate) != '' or normalize-space($cover/mn:gb-labelled-implementeddate) != '' or normalize-space($cover/mn:gb-issuer) != ''">
+						<fo:block-container position="absolute" left="0mm" top="235mm" width="100%">
+							<xsl:if test="normalize-space($cover/mn:gb-labelled-publisheddate) != '' or normalize-space($cover/mn:gb-labelled-implementeddate) != ''">
+								<fo:block font-family="SimHei, {$font_noto_sans}" font-size="14pt" text-align-last="justify" border-bottom="1pt solid black" padding-bottom="2.5mm">
+									<xsl:value-of select="$cover/mn:gb-labelled-publisheddate"/>
+									<fo:leader leader-pattern="space"/>
+									<xsl:value-of select="$cover/mn:gb-labelled-implementeddate"/>
+								</fo:block>
+							</xsl:if>
+							<xsl:if test="normalize-space($cover/mn:gb-issuer) != ''">
+								<fo:block text-align="center" font-family="SimHei, {$font_noto_sans}" font-size="16pt" margin-top="4mm">
+									<xsl:value-of select="$cover/mn:gb-issuer"/>
+								</fo:block>
+							</xsl:if>
+						</fo:block-container>
+					</xsl:if>
 					<fo:block break-after="page"/>
 					<fo:block> </fo:block>
 				</fo:flow>
