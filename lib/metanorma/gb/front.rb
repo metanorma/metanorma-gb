@@ -4,6 +4,10 @@ module Metanorma
   module Gb
     class Converter < Iso::Converter
       def doctype(node)
+        if node.attr("doctype") == "drafting-explanation"
+          return "drafting-explanation"
+        end
+
         type = node.attr("mandate") || "mandatory"
         type = "standard" if type == "mandatory"
         type = "recommendation" if type == "recommended"

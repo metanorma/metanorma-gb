@@ -2,6 +2,71 @@ require "spec_helper"
 
 
 RSpec.describe Metanorma::Gb do
+  describe "document types" do
+    [
+      [nil, nil, "standard"],
+      ["mandatory", nil, "standard"],
+      ["recommended", nil, "recommendation"],
+      ["recommended", "standard", "recommendation"],
+      [nil, "drafting-explanation", "drafting-explanation"],
+      ["mandatory", "drafting-explanation", "drafting-explanation"],
+      ["recommended", "drafting-explanation", "drafting-explanation"],
+    ].each do |mandate, doctype, expected|
+      context "with mandate #{mandate.inspect}, doctype #{doctype.inspect}" do
+        let(:input) do
+          attributes = []
+          attributes << ":mandate: #{mandate}" if mandate
+          attributes << ":doctype: #{doctype}" if doctype
+          ASCIIDOC_BLANK_HDR.sub(":nodoc:", "#{attributes.join("\n")}\n:nodoc:")
+        end
+        let(:xml) do
+          Nokogiri::XML(Asciidoctor.convert(input, backend: :gb,
+                                                   header_footer: true))
+            .remove_namespaces!
+        end
+
+        it "uses #{expected}" do
+          expect(xml.at("//bibdata/ext/doctype").text).to eq(expected)
+        end
+      end
+    end
+
+    { "mandatory" => "GB", "recommended" => "GB/T" }.each do |mandate, prefix|
+      context "with a #{mandate} draft and its drafting explanation" do
+        let(:input) do
+          <<~INPUT
+            = Document title
+            Author
+            :docfile: test.adoc
+            :nodoc:
+            :novalid:
+            :mandate: #{mandate}
+            :docnumber: 123
+            :partnumber: 2
+            :docstage: 30
+            :copyright-year: 2026
+
+          INPUT
+        end
+        let(:identifiers) do
+          explanation = input.sub(":nodoc:",
+                                  ":nodoc:\n:doctype: drafting-explanation")
+          [input, explanation].map do |source|
+            xml = Nokogiri::XML(
+              Asciidoctor.convert(source, backend: :gb, header_footer: true),
+            )
+            xml.remove_namespaces!
+            xml.at("//bibdata/docidentifier[@type = 'gb']").text
+          end
+        end
+
+        it "uses the same #{prefix} identifier for both" do
+          expect(identifiers).to eq(["#{prefix} 123.2", "#{prefix} 123.2"])
+        end
+      end
+    end
+  end
+
   it "processes metadata" do
     expect(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)).to be_xml_equivalent_to <<~"OUTPUT"
 
