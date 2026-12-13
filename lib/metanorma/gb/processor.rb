@@ -51,10 +51,13 @@ module Metanorma
       def output(isodoc_node, inname, outname, format, options={})
         case format
         when :html
+          fonts = { body: options[:bodyfont], header: options[:headerfont],
+                    monospace: options[:monospacefont] }.compact
           Metanorma::Core::Isodoc.create(
             :gb, presxml: false, html_engine: :document,
                  lang: options[:language] || "en",
-                 script: options[:script] || "Latn"
+                 script: options[:script] || "Latn",
+                 fonts: fonts.empty? ? nil : fonts
           ).convert(inname, isodoc_node, nil, outname)
         when :doc
           IsoDoc::Gb::WordConvert.new(options).convert(inname, isodoc_node, nil, outname)
