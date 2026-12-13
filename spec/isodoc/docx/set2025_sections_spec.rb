@@ -43,12 +43,13 @@ RSpec.describe "SET 2025 DOCX sections" do # rubocop:disable RSpec/DescribeClass
   let(:sections) { document.xpath("//w:sectPr", ns) }
 
   def add_cover_identifier
+    scope = body.at_xpath("w:p[2]", ns)
     Nokogiri::XML::Builder.with(body) do |xml|
       IsoDoc::Gb::Docx::CoverIdentifier.new(template: template)
         .render(xml, docidentifier: docidentifier)
     end
     identifier = body.element_children.last
-    body.at_xpath("w:p[2]", ns).add_next_sibling(identifier)
+    scope.add_previous_sibling(identifier)
     identifier
   end
 
@@ -90,6 +91,15 @@ RSpec.describe "SET 2025 DOCX sections" do # rubocop:disable RSpec/DescribeClass
 
   it "numbers the body from page 1" do
     expect(section_attributes(sections.last, "pgNumType")).to eq(start: "1")
+  end
+
+  it "keeps the Scope clause in the body after the cover break" do
+    cover_break = body.at_xpath("w:p[w:pPr/w:sectPr]", ns)
+    cover = [*cover_break.xpath("preceding-sibling::w:p", ns), cover_break]
+    body_paragraphs = cover_break.xpath("following-sibling::w:p", ns)
+
+    expect([cover.map(&:text), body_paragraphs.map(&:text)])
+      .to eq([["国家标准", docidentifier], ["范围"]])
   end
 
   it "puts the 标准文件_文件编号 paragraph before the first break" do
