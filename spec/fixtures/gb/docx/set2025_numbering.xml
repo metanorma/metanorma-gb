@@ -1,0 +1,54 @@
+<sample>
+  <ol type="alphabet">
+    <li>
+      <p>Ordered outer A</p>
+      <ol type="arabic">
+        <li>
+          <p>Ordered middle A</p>
+          <ol type="arabic">
+            <li><p>Ordered deep A</p><p>Ordered continuation</p></li>
+            <li><p>Ordered deep B</p></li>
+          </ol>
+        </li>
+        <li>
+          <p>Ordered middle B</p>
+          <ol type="arabic">
+            <li><p>Ordered deep C</p></li>
+          </ol>
+        </li>
+      </ol>
+    </li>
+    <li>
+      <p>Ordered outer B</p>
+      <ol type="arabic">
+        <li><p>Ordered middle C</p></li>
+      </ol>
+    </li>
+  </ol>
+  <ul>
+    <li>
+      <p>Unordered outer A</p>
+      <ul>
+        <li>
+          <p>Unordered middle A</p>
+          <ul>
+            <li><p>Unordered deep A</p><p>Unordered continuation</p></li>
+            <li><p>Unordered deep B</p></li>
+          </ul>
+        </li>
+        <li>
+          <p>Unordered middle B</p>
+          <ul>
+            <li><p>Unordered deep C</p></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li>
+      <p>Unordered outer B</p>
+      <ul>
+        <li><p>Unordered middle C</p></li>
+      </ul>
+    </li>
+  </ul>
+</sample>
