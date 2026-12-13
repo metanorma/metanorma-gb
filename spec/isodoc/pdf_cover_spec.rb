@@ -153,6 +153,22 @@ RSpec.describe IsoDoc::Gb::PdfConvert do
     expect(security.parent["text-align"]).to eq("right")
   end
 
+  context "with multiple library codes" do
+    let(:document_xml) do
+      national_draft
+        .sub("</ics>", "</ics><ics><code>13.020</code></ics>")
+        .sub("</ccs>", "</ccs><ccs>A01</ccs>")
+    end
+
+    it "lists all ICS and CCS codes as on the HTML cover",
+       :aggregate_failures do
+      %w[ics ccs].each do |kind|
+        html_line = html_cover.at(".gb-cover-#{kind}").text.strip
+        expect(cover_text).to include(html_line)
+      end
+    end
+  end
+
   context "with a published standard" do
     let(:document_xml) { national_draft.sub(">30</stage>", ">60</stage>") }
 

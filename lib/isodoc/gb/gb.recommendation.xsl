@@ -129,13 +129,27 @@
 							<fo:table-row>
 								<fo:table-cell>
 									<fo:block text-align="left" font-weight="bold" line-height="130%">
-										<xsl:if test="$bibdata/mn:ext/mn:ics/mn:code[normalize-space(.) != '']">
-											<fo:block>ICS <xsl:for-each select="$bibdata/mn:ext/mn:ics/mn:code[normalize-space(.) != '']"><xsl:if test="position() != 1">; </xsl:if><xsl:value-of select="."/></xsl:for-each></fo:block>
-										</xsl:if>
-										<xsl:if test="normalize-space($bibdata/mn:ext/mn:ccs) != ''">
-											<fo:block>CCS <xsl:value-of select="$bibdata/mn:ext/mn:ccs"/></fo:block>
-										</xsl:if>
-									</fo:block>
+										<xsl:variable name="ics-codes" select="$bibdata/mn:ext/mn:ics/mn:code[normalize-space(.) != '']"/>
+									<xsl:if test="$ics-codes">
+										<fo:block>
+											<xsl:text>ICS </xsl:text>
+											<xsl:for-each select="$ics-codes">
+												<xsl:if test="position() != 1"><xsl:text>, </xsl:text></xsl:if>
+												<xsl:value-of select="."/>
+											</xsl:for-each>
+										</fo:block>
+									</xsl:if>
+									<xsl:variable name="ccs-codes" select="$bibdata/mn:ext/mn:ccs[normalize-space(.) != '']"/>
+									<xsl:if test="$ccs-codes">
+										<fo:block>
+											<xsl:text>CCS </xsl:text>
+											<xsl:for-each select="$ccs-codes">
+												<xsl:if test="position() != 1"><xsl:text>, </xsl:text></xsl:if>
+												<xsl:value-of select="."/>
+											</xsl:for-each>
+										</fo:block>
+									</xsl:if>
+								</fo:block>
 								</fo:table-cell>
 								<fo:table-cell>
 									<fo:block text-align="right">
