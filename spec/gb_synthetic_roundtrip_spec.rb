@@ -42,8 +42,8 @@ describe "GB" do
     expect(doc.sections).to be_a(Metanorma::IsoDocument::Sections::IsoSections)
     expect(doc.annex.first)
       .to be_a(Metanorma::IsoDocument::Sections::IsoAnnexSection)
-    expect(doc.sections.terms.p.length).to eq(1)
-    expect(doc.sections.terms.term.length).to eq(1)
+    expect(doc.sections.terms.first.p.length).to eq(1)
+    expect(doc.sections.terms.first.term.length).to eq(1)
   end
 
   it "round-trips the flavor-specific structures" do
@@ -51,7 +51,7 @@ describe "GB" do
     expect(output).to include('<clause id="_c1"')
     expect(output).to include('<terms id="_t1"')
     expect(output).to include('<annex id="_a1"')
-    expect(reparsed.sections.terms.term.length).to eq(1)
+    expect(reparsed.sections.terms.first.term.length).to eq(1)
     expect(reparsed.annex.length).to eq(1)
   end
 end
