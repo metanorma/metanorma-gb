@@ -3,9 +3,9 @@ require "spec_helper"
 require "nokogiri"
 require "htmlentities"
 
-RSpec.describe IsoDoc::Gb::HtmlConvert do
+RSpec.describe IsoDoc::Gb do
   it "processes IsoXML metadata in Chinese" do
-    gbc = IsoDoc::Gb::HtmlConvert.new({})
+    gbc = IsoDoc::Gb::WordConvert.new({})
     docxml, filename, dir = gbc.convert_init(<<~"INPUT", "test", true)
     <gb-standard xmlns="http://riboseinc.com/gbstandard">
 <bibdata type="standard">
@@ -112,7 +112,7 @@ RSpec.describe IsoDoc::Gb::HtmlConvert do
   end
 
   it "processes IsoXML metadata in English" do
-    gbc = IsoDoc::Gb::HtmlConvert.new({})
+    gbc = IsoDoc::Gb::WordConvert.new({})
     docxml, filename, dir = gbc.convert_init(<<~"INPUT", "test", true)
         <gb-standard xmlns="http://riboseinc.com/gbstandard">
 <bibdata type="standard">
@@ -218,7 +218,7 @@ RSpec.describe IsoDoc::Gb::HtmlConvert do
   end
 
   it "defaults to processesing IsoXML metadata in Chinese" do
-    gbc = IsoDoc::Gb::HtmlConvert.new({})
+    gbc = IsoDoc::Gb::WordConvert.new({})
     docxml, filename, dir = gbc.convert_init(<<~"INPUT", "test", true)
     <gb-standard xmlns="http://riboseinc.com/gbstandard">
 <bibdata type="standard">
@@ -322,7 +322,7 @@ RSpec.describe IsoDoc::Gb::HtmlConvert do
   end
 
   it "processes equivalent ISO doc; no part number; draft > 1; no iteration; published status; local scope" do
-    gbc = IsoDoc::Gb::HtmlConvert.new({})
+    gbc = IsoDoc::Gb::WordConvert.new({})
     docxml, filename, dir = gbc.convert_init(<<~"INPUT", "test", true)
     <gb-standard xmlns="http://riboseinc.com/gbstandard">
 <bibdata type="standard">
@@ -421,7 +421,7 @@ RSpec.describe IsoDoc::Gb::HtmlConvert do
   end
 
   it "processes non-equivalent ISO doc; no part number; draft > 1; no iteration; published status; enterprise scope" do
-    gbc = IsoDoc::Gb::HtmlConvert.new({})
+    gbc = IsoDoc::Gb::WordConvert.new({})
     docxml, filename, dir = gbc.convert_init(<<~"INPUT", "test", true)
     <gb-standard xmlns="http://riboseinc.com/gbstandard">
 <bibdata type="standard">
@@ -520,7 +520,7 @@ RSpec.describe IsoDoc::Gb::HtmlConvert do
   end
 
   it "processes non-equivalent ISO doc; no part number; draft > 1; no iteration; published status; national scope" do
-    gbc = IsoDoc::Gb::HtmlConvert.new({})
+    gbc = IsoDoc::Gb::WordConvert.new({})
     docxml, filename, dir = gbc.convert_init(<<~"INPUT", "test", true)
     <gb-standard xmlns="http://riboseinc.com/gbstandard">
 <bibdata type="standard">
@@ -619,7 +619,7 @@ RSpec.describe IsoDoc::Gb::HtmlConvert do
   end
 
   it "processes non-equivalent ISO doc; no part number; draft > 1; no iteration; published status; group scope" do
-    gbc = IsoDoc::Gb::HtmlConvert.new({})
+    gbc = IsoDoc::Gb::WordConvert.new({})
     docxml, filename, dir = gbc.convert_init(<<~"INPUT", "test", true)
     <gb-standard xmlns="http://riboseinc.com/gbstandard">
 <bibdata type="standard">
