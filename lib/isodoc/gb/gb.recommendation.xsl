@@ -731,12 +731,19 @@
 	</xsl:template>
 
 	<xsl:template name="insertHeaderFooter">
+		<xsl:variable name="bibdata" select="/mn:metanorma/mn:bibdata"/>
+		<xsl:variable name="identifier" select="normalize-space($bibdata/mn:docidentifier[@type = 'gb'])"/>
+		<xsl:variable name="year" select="normalize-space($bibdata/mn:copyright/mn:from)"/>
+		<xsl:variable name="suffix" select="substring($identifier, string-length($identifier) - 4)"/>
+		<xsl:variable name="has-year" select="string-length($suffix) = 5 and starts-with($suffix, '—') and translate(substring($suffix, 2), '0123456789', '') = ''"/>
 		<fo:static-content flow-name="header">
 			<fo:block-container height="30mm" display-align="after">
 				<fo:block font-family="SimHei" font-size="12pt">
-					<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:docidentifier[@type = 'gb']"/>
-					<xsl:text>—</xsl:text>
-					<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:copyright/mn:from"/>
+					<xsl:value-of select="$bibdata/mn:docidentifier[@type = 'gb']"/>
+					<xsl:if test="$identifier != '' and $year != '' and not($has-year)">
+						<xsl:text>—</xsl:text>
+						<xsl:value-of select="$year"/>
+					</xsl:if>
 				</fo:block>
 			</fo:block-container>
 		</fo:static-content>
