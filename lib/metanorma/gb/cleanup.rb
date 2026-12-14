@@ -129,6 +129,9 @@ module Metanorma
         isodoc = boilerplate_isodoc(xmldoc)
         initial_boilerplate(xmldoc, isodoc)
         return if @keepboilerplate
+        return if xmldoc.at("//bibdata/ext/doctype")&.text ==
+          "drafting-explanation"
+
         xmldoc.xpath(self.class::TERM_CLAUSE).each do |f|
           term_defs_boilerplate(f.at("./title"),
                                 xmldoc.xpath(".//termdocsource"),
