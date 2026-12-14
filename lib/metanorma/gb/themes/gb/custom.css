@@ -93,7 +93,29 @@ h1.gb-cover-title::after {
   margin: 2.5vh 0 0;
 }
 
+.gb-print-header {
+  display: none;
+}
+
 @media print {
+  .gb-print-header {
+    display: block;
+    position: running(gb-document-number);
+    font-weight: 700;
+  }
+
+  @page {
+    @top-right {
+      content: element(gb-document-number);
+    }
+  }
+
+  @page :first {
+    @top-right {
+      content: none;
+    }
+  }
+
   .title-section.gb-cover {
     min-height: 100%;
     page-break-after: always;
