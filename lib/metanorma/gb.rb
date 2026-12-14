@@ -12,6 +12,7 @@ module Metanorma
 
     module Set2025
       autoload :Router, "metanorma/gb/set2025/router"
+      autoload :CoverRenderer, "metanorma/gb/set2025/cover_renderer"
     end
   end
 end
