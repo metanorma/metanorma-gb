@@ -1,0 +1,160 @@
+# ISO DOCX semantic keys for the national SET 2025 golden.
+# Comments identify the GB constructs in data/gb/style_mapping.yml.
+# Numbering values are national-template numIds, not styleIds.
+
+paragraph_styles:
+  title: "afffffffff8" # body/title
+  annex: "aff3" # annex/title/label
+  foreword: "affb" # foreword/title
+  foreword_text: "affffb" # p
+  introduction: "affffffb" # introduction/title
+  bibliography: "afffff2" # bibliography/title
+  index: "afffffffffff3" # indexsect/title
+  note: "afff2" # note
+  note_indent: "afff2" # note
+  note_continued: "affffffffff6" # note/p
+  note_indent_continued: "affffffffff6" # note/p
+  example: "ac" # example
+  example_indent: "ac" # example
+  example_indent_continued: "affffff4" # example/p
+  formula: "affffffd" # formula
+  figure_title: "afd" # figure/name
+  figure_title_annex: "af9" # annex/figure/name
+  figure_note: "afff2" # note
+  table_title: "aff2" # table/name
+  table_title_annex: "aff" # annex/table/name
+  table_header: "afffffffff9" # table//p
+  table_body: "afffffffff9" # table//p
+  table_footer: "afffffffff9" # table//p
+  table_footnote: "af4" # figure/footnote, table/footnote
+  footnote_text: "affffff7" # fn/p
+  contents_title: "affffff2" # toc/title
+  toc_heading: "affffff2" # toc/title
+  # ISO emits the term number separately; the GB term[1] style inherits
+  # numbering and would number each preferred designation a second time.
+  terms: "affffb" # p (preferred designation only)
+  cover_large: "affffffffff3" # cover/identifier
+  cover_title: "affffffffff5" # cover/title
+  cover_subtitle: "afffff7" # cover/title[@language=en]
+  main_title1: "afffffffff8" # body/title
+  body_text: "affffb" # p
+  biblio_entry: "a" # bibliography/bibitem
+  list_paragraph: "affffb" # p
+  list_continue1: "af1" # ul/li[dash]
+  list_continue2: "afc" # ul/li[dash][level=2]
+  quote: "affff" # quote
+  heading1: "affc" # clause/title[1]
+  annex_heading1: "affffff" # annex/clause/title[1]
+  heading2: "affd" # clause/title[2]
+  annex_heading2: "aff4" # annex/clause/title[2]
+  heading3: "affe" # clause/title[3]
+  annex_heading3: "aff5" # annex/clause/title[3]
+  heading4: "afff" # clause/title[4]
+  annex_heading4: "aff6" # annex/clause/title[4]
+  heading5: "afff0" # clause/title[5]
+  annex_heading5: "aff7" # annex/clause/title[5]
+  heading6: "afff1" # clause/title[6]
+  annex_heading6: "aff8" # annex/clause/title[6]
+  toc1: "TOC1" # toc/entry[1]
+  toc2: "TOC2" # toc/entry[2]
+  toc3: "TOC3" # toc/entry[3]
+  toc4: "TOC4" # toc/entry[4]
+  toc5: "TOC5" # toc/entry[5]
+  toc6: "TOC6" # toc/entry[6]
+  toc7: "TOC7" # toc/entry[7]
+  toc8: "91" # toc/entry[8]
+
+character_styles:
+  hyperlink: "affffffe" # link
+  footnote_reference: "affffff8" # fn/reference
+
+numbering:
+  intro_clause: 36 # introduction/clause/title[1]
+  body_clause: 2 # clause/title[1]
+  annex_clause: 5 # annex/title/label
+  plain_dash_list: 6 # ul/li[dash]
+  list_continue_dash: 6 # ul/li[dash]
+  dash_list_variant: 14 # ul/li[dash]
+  decimal_ordered_list: 20 # ol/li[decimal]
+  dash_list: 6 # ul/li[dash]
+  decimal_list: 20 # ol/li[decimal]
+
+# Strip the ISO inline number for clause and annex headings with a direct or
+# inherited numId in the golden.
+auto_numbered_styles:
+  - "aff3"
+  - "affc"
+  - "affd" # inherits numId from heading1
+  - "aff4"
+  - "affe"
+  - "afff" # inherits numId from heading3
+  - "aff5" # inherits numId from annex_heading2
+  - "aff6"
+  - "afff0"
+  - "aff7"
+  - "afff1"
+  - "aff8"
+
+# ISO keys with no matching GB construct at the granularity ISO renders.
+# For example, GB combines the term number and term in a single entry.
+unmapped:
+  paragraph_styles:
+    - box_begin
+    - box_end
+    - box_title
+    - sourcecode
+    - formula_description
+    - admonition
+    - admonition_title
+    - figure_description
+    - figure_subtitle
+    - figure_graphic
+    - figure_image
+    - dimension_50
+    - dimension_75
+    - dimension_100
+    - table_description
+    - toc9
+    - term_num
+    - admitted_term
+    - deprecated_term
+    - alt_terms
+    - source # GB term/termsource uses a character style
+    - key_title
+    - key_text
+    - normref
+    - cover_meta
+    - colophon
+    - copyright
+    - copyright_hdr
+    - copyright_address
+    - warning_header
+    - warning
+    - main_title2
+    - body_text_indent
+    - biblio_text
+    - biblio_description
+    - page_break
+    - quote_attributor
+    - definition
+    - header_centered
+    - footer_centered
+    - footer_centered_continued
+    - footer_page_number
+    - footer_roman
+    - amend_newcontent
+    - amend_heading
+    - variant_title_toc
+    - list_continue3
+    - list_continue4
+    - list_number1 # ISO renders literal markers of several kinds at each depth
+    - list_number2
+    - list_number3
+    - list_number4
+  character_styles:
+    - inline_code
+    - inline_code_bold
+    - inline_code_italic
+    - clause_number
+  numbering:
+    - decimal_ordered_list_alt

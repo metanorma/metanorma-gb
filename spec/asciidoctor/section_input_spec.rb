@@ -2,6 +2,138 @@ require "spec_helper"
 
 
 RSpec.describe Metanorma::Gb do
+  context "with a drafting explanation" do
+    subject(:doc) do
+      xml = Asciidoctor.convert(input, backend: :gb, header_footer: true)
+      Nokogiri::XML(xml).remove_namespaces!
+    end
+
+    let(:header) do
+      <<~INPUT
+        = 编制说明
+        Author
+        :docfile: test.adoc
+        :nodoc:
+        :no-isobib:
+        :doctype: drafting-explanation
+        :language: zh
+        :script: Hans
+      INPUT
+    end
+
+    let(:errors) do
+      if File.exist?("test.err.html")
+        File.read("test.err.html").delete("\u200B")
+      else
+        ""
+      end
+    end
+
+    let(:section_warnings) do
+      Regexp.union("section sequencing", "Scope clause missing",
+                   "Normative references missing",
+                   "Terms &amp; definitions missing",
+                   "Document must contain clause after Terms")
+    end
+
+    around do |example|
+      FileUtils.rm_f "test.err.html"
+      example.run
+    ensure
+      FileUtils.rm_f "test.err.html"
+    end
+
+    context "with explanation clauses" do
+      let(:input) do
+        <<~INPUT
+          #{header}
+
+          == 工作简况
+
+          本文件说明起草工作。
+
+          == 其他
+
+          无其他事项。
+        INPUT
+      end
+
+      it "keeps the explanation headings in order" do
+        expect(doc.xpath("//sections/clause/title").map(&:text))
+          .to eq(%w(工作简况 其他))
+      end
+
+      it "does not inject standard sections" do
+        expect(doc.xpath("//clause[@type = 'scope'] | //references | //terms"))
+          .to be_empty
+      end
+
+      it "does not emit ISO section warnings" do
+        doc
+        expect(errors).not_to match(section_warnings)
+      end
+    end
+
+    context "with reordered and custom headings" do
+      let(:input) do
+        <<~INPUT
+          #{header}
+
+          == 其他
+
+          无其他事项。
+
+          == 调研记录
+
+          本节记录调研过程。
+
+          == 工作简况
+
+          本文件说明起草工作。
+        INPUT
+      end
+
+      it "preserves the authored clause sequence" do
+        expect(doc.xpath("//sections/clause/title").map(&:text))
+          .to eq(%w(其他 调研记录 工作简况))
+      end
+
+      it "emits no section warnings for that sequence" do
+        doc
+        expect(errors).not_to match(section_warnings)
+      end
+    end
+
+    ["", "作者提供的说明。"].each do |text|
+      context "with #{text.empty? ? 'empty' : 'authored'} standard sections" do
+        let(:input) do
+          <<~INPUT
+            #{header}
+
+            == 规范性引用文件
+
+            #{text}
+
+            == 术语和定义
+
+            #{text}
+          INPUT
+        end
+
+        let(:paragraphs) do
+          doc.xpath("//references[@normative = 'true'] | //terms")
+            .to_h { |section| [section.name, section.xpath("./p").map(&:text)] }
+        end
+
+        it "preserves reference and terms content without boilerplate" do
+          expected = text.empty? ? [] : [text]
+          expect(paragraphs)
+            .to eq("references" => expected, "terms" => expected)
+        end
+      end
+    end
+  end
+
   it "processes sections" do
     expect(strip_guid(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true))).to be_xml_equivalent_to <<~"OUTPUT"
 
