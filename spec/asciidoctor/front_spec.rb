@@ -186,7 +186,7 @@ RSpec.describe Metanorma::Gb do
 <presentation-metadata><document-scheme>1989</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels></presentation-metadata></metanorma-extension>
 <boilerplate>
   
-</boilerplate><sections> </sections>
+</boilerplate><preface><foreword><title>前言</title><p id="_75514bcd-0f3a-dc01-6a7f-6068951ed8fd">本文件由X提出。</p><p id="_02fd14c4-8486-2d62-d901-f15c46599966">本文件由Q归口。</p><p id="_e7e76021-2132-7ca8-431f-dae24ae474b7">本文件起草单位：AC、BC。</p><p id="_035ee969-985d-c93e-3b9d-c3429c280c01">本文件主要起草人：Fred Bloggs、Joe Schmoe。</p></foreword></preface><sections> </sections>
 </metanorma>
     OUTPUT
   end
@@ -229,7 +229,7 @@ RSpec.describe Metanorma::Gb do
 <presentation-metadata><document-scheme>2024</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels></presentation-metadata></metanorma-extension>
 <boilerplate>
   
-</boilerplate><sections> </sections>
+</boilerplate><preface><foreword><title>Foreword</title><p id="_d2c93ff8-9a46-7153-459e-69d1b27b82d4">Main drafters of this document: Author.</p></foreword></preface><sections> </sections>
 </metanorma>
     OUTPUT
   end
@@ -264,7 +264,7 @@ RSpec.describe Metanorma::Gb do
 <presentation-metadata><document-scheme>2024</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels></presentation-metadata></metanorma-extension>
 <boilerplate>
   
-</boilerplate><sections> </sections>
+</boilerplate><preface><foreword><title>前言</title><p id="_77f3d8a0-4bdc-9053-7ab8-ad01d7aa2400">本文件主要起草人：Author。</p></foreword></preface><sections> </sections>
 </metanorma>
     OUTPUT
   end
@@ -301,7 +301,7 @@ RSpec.describe Metanorma::Gb do
 <presentation-metadata><document-scheme>2024</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels></presentation-metadata></metanorma-extension>
 <boilerplate>
   
-</boilerplate><sections> </sections>
+</boilerplate><preface><foreword><title>Foreword</title><p id="_d2c93ff8-9a46-7153-459e-69d1b27b82d4">Main drafters of this document: Author.</p></foreword></preface><sections> </sections>
 </metanorma>
     OUTPUT
   end
@@ -339,7 +339,7 @@ RSpec.describe Metanorma::Gb do
 <presentation-metadata><document-scheme>2024</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels></presentation-metadata></metanorma-extension>
 <boilerplate>
   
-</boilerplate><sections> </sections>
+</boilerplate><preface><foreword><title>Foreword</title><p id="_d2c93ff8-9a46-7153-459e-69d1b27b82d4">Main drafters of this document: Author.</p></foreword></preface><sections> </sections>
 </metanorma>
     OUTPUT
   end
@@ -375,7 +375,7 @@ RSpec.describe Metanorma::Gb do
 <presentation-metadata><document-scheme>2024</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels></presentation-metadata></metanorma-extension>
 <boilerplate>
   
-</boilerplate><sections> </sections>
+</boilerplate><preface><foreword><title>前言</title><p id="_77f3d8a0-4bdc-9053-7ab8-ad01d7aa2400">本文件主要起草人：Author。</p></foreword></preface><sections> </sections>
 </metanorma>
     OUTPUT
   end
@@ -421,7 +421,7 @@ RSpec.describe Metanorma::Gb do
     </clause>
   </legal-statement>
   
-</boilerplate><sections> </sections>
+</boilerplate><preface><foreword><title>Foreword</title><p id="_">Main drafters of this document: Author.</p></foreword></preface><sections> </sections>
 </metanorma>
     OUTPUT
   end
