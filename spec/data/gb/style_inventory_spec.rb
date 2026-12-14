@@ -152,6 +152,31 @@ RSpec.describe Set2025 do
   end
 
   describe "data/gb/style_mapping.yml" do
+    {
+      "标准文件_一致程度" => "cover/conformity",
+      "封面一致性程度标识" => "cover/conformity",
+      "封面标准文稿编辑信息" => "cover/draft-metadata",
+      "封面正文" => "cover/p",
+      "封面标准英文名称" => "cover/title[@language=en]",
+    }.each do |name, construct|
+      it "preserves the established cover assignment for #{name}" do
+        expect(Array(mapping.fetch("constructs")[name])).to include(construct)
+      end
+    end
+
+    it "keeps Normal as a non-emitted default", :aggregate_failures do
+      expect(mapping.fetch("not_emitted")).to have_key("Normal")
+      expect(mapping.fetch("constructs")).not_to have_key("Normal")
+    end
+
+    it "preserves the cover body vocabulary", :aggregate_failures do
+      vocabulary = mapping.fetch("construct_vocabulary")
+      body = "a generic cover body paragraph " \
+             "(e.g. the D.1 patent solicitation on draft covers)"
+      expect(vocabulary).not_to have_key("cover/patent-notice")
+      expect(vocabulary.fetch("cover/p")).to eq(body)
+    end
+
     it "lists every style of every template exactly once" do
       names = Set2025::Mapping.entries(mapping).map(&:first)
       repeated = names.tally.select { |_name, count| count > 1 }
@@ -215,6 +240,184 @@ RSpec.describe Set2025 do
         expect(mapping["constructs"][name]).to eq("annex/clause/title[#{index + 2}]")
         expect(level_of("national", name)["text"]).to eq(text)
       end
+    end
+  end
+end
+
+RSpec.describe Set2025::CoverLayout do
+  let(:cover_layout) { YAML.load_file(Set2025::COVER_LAYOUT_PATH) }
+  let(:mapping) { Set2025::Mapping.load }
+
+  it "equals a fresh extraction from the six templates" do
+    expect(cover_layout).to eq(described_class.page)
+  end
+
+  {
+    "national" => {
+      1 => "点击此处添加ICS号",
+      11 => "点击此处添加标准名称的英文译名",
+    },
+    "local" => { 1 => "点击此处添加ICS号", 3 => "点击此处添加CCS号" },
+    "sector" => { 1 => "点击此处添加ICS号" },
+    "group" => { 6 => "T/XXX XXXX—XXXX" },
+  }.each do |key, defaults|
+    it "recovers blank text field defaults on the #{key} cover" do
+      covers = described_class.page.fetch("templates")
+      cover = covers.find { |template| template.fetch("key") == key }
+      paragraphs = cover.fetch("paragraphs")
+      actual = defaults.keys.to_h { |i| [i, paragraphs.fetch(i).fetch("text")] }
+      expect(actual).to eq(defaults)
+    end
+  end
+
+  it "lists all six templates in routing order" do
+    identities = cover_layout.fetch("templates").map do |template|
+      template.values_at("key", "file")
+    end
+    expect(identities).to eq(Set2025::TEMPLATES.map { |t| [t.key, t.file] })
+  end
+
+  {
+    "draft category" => ["草案版次选择", []],
+    "patent notice" => [
+      "在提交反馈意见时，请将您知道的相关专利连同支持性文件一并附上。",
+      ["enterprise"],
+    ],
+  }.each do |label, (option, excluded)|
+    context "with the #{label} dropdown" do
+      let(:covers_with_option) do
+        described_class.page.fetch("templates").filter_map do |cover|
+          paragraph = cover.fetch("paragraphs").find do |record|
+            record.fetch("dropdowns", []).any? do |dropdown|
+              dropdown.fetch("options")[1] == option &&
+                dropdown.fetch("result") == "1"
+            end
+          end
+          [cover.fetch("key"), paragraph.fetch("name")] if paragraph
+        end
+      end
+
+      it "preserves the option and result in the expected covers" do
+        expected = (Set2025::TEMPLATES.map(&:key) - excluded)
+          .map { |key| [key, "封面标准英文名称"] }
+        expect(covers_with_option).to eq(expected)
+      end
+    end
+  end
+
+  {
+    "English title" => /标准名称的英文译名/,
+    "conformity" => /与国际标准一致性程度的标识/,
+    "draft completion" => /本草案完成时间/,
+  }.each do |label, placeholder|
+    context "with the #{label} placeholder" do
+      let(:paragraphs) do
+        cover_layout.fetch("templates")
+          .flat_map { |template| template.fetch("paragraphs") }
+          .select { |paragraph| placeholder.match?(paragraph.fetch("text")) }
+      end
+
+      it "occurs in the extracted covers" do
+        expect(paragraphs).not_to be_empty
+      end
+
+      it "records the paragraph style used in the binaries" do
+        expect(paragraphs.map { |paragraph| paragraph.fetch("name") }.uniq)
+          .to eq(["封面标准英文名称"])
+      end
+    end
+  end
+
+  context "with established cover styles unused by the static templates" do
+    let(:add_in_styles) do
+      %w[封面标准文稿编辑信息 标准文件_一致程度 封面一致性程度标识 封面正文]
+    end
+    let(:names) do
+      cover_layout.fetch("templates")
+        .flat_map { |template| template.fetch("paragraphs") }
+        .map { |paragraph| paragraph.fetch("name") }
+    end
+
+    it "has no occurrences in the extracted covers" do
+      expect(names & add_in_styles).to be_empty
+    end
+  end
+
+  Set2025::TEMPLATES.zip([20, 20, 22, 22, 20, 22]).each do |template, count|
+    context "with the #{template.key} cover" do
+      let(:paragraphs) do
+        cover_layout.fetch("templates").find do |cover|
+          cover.fetch("key") == template.key
+        end.fetch("paragraphs")
+      end
+
+      it "includes every paragraph through the first section break" do
+        expect(paragraphs.size).to eq(count)
+      end
+
+      it "starts with the classification table" do
+        label = template.key == "enterprise" ? "CCS  " : "ICS  "
+        expect(paragraphs.first).to eq(
+          "id" => "afff9", "name" => "header", "text" => label,
+        )
+      end
+
+      it "ends with the default-style break paragraph" do
+        expect(paragraphs.last.fetch("name")).to eq("Normal")
+      end
+
+      def default_spacer_or_break?(paragraph)
+        paragraph.fetch("name") == "Normal" &&
+          (paragraph.equal?(paragraphs.last) || paragraph.fetch("text").empty?)
+      end
+
+      it "maps paragraphs other than default spacers and the section break" do
+        paragraphs.each do |paragraph|
+          next if default_spacer_or_break?(paragraph)
+
+          constructs = mapping.fetch("constructs")[paragraph.fetch("name")]
+          expect(Array(constructs)).to include(a_string_starting_with("cover/"))
+        end
+      end
+    end
+  end
+
+  context "with a section containing a table and a field" do
+    let(:document) do
+      Moxml.parse(<<~XML)
+        <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+          <w:body>
+            <w:tbl><w:tr><w:tc><w:p><w:pPr><w:pStyle w:val="title"/></w:pPr>
+              <w:r><w:t>Title </w:t></w:r><w:r><w:t>placeholder</w:t></w:r>
+            </w:p></w:tc></w:tr></w:tbl>
+            <w:p/>
+            <w:p><w:pPr><w:sectPr/></w:pPr>
+              <w:r><w:instrText> FORMTEXT </w:instrText></w:r>
+              <w:r><w:t>result</w:t></w:r>
+            </w:p>
+            <w:p><w:r><w:t>Body</w:t></w:r></w:p>
+          </w:body>
+        </w:document>
+      XML
+    end
+    let(:styles) do
+      [
+        { "id" => "normal", "name" => "Normal", "type" => "paragraph",
+          "default" => true },
+        { "id" => "title", "name" => "Cover title", "type" => "paragraph" },
+      ]
+    end
+    let(:expected) do
+      [
+        { "id" => "title", "name" => "Cover title",
+          "text" => "Title placeholder" },
+        { "id" => "normal", "name" => "Normal", "text" => "" },
+        { "id" => "normal", "name" => "Normal", "text" => "result" },
+      ]
+    end
+
+    it "keeps cells, spacers and field results through the section break" do
+      expect(described_class.paragraphs(document, styles)).to eq(expected)
     end
   end
 end
