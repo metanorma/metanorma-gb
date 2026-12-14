@@ -26,6 +26,17 @@ RSpec.describe IsoDoc::Gb::PdfConvert do
       .at("section.gb-cover")
   end
 
+  def kind_fixtures
+    {
+      "national" => ["GB", "GB/T 20223", nil, "gb"],
+      "sector" => ["LS", "LS/T 1001", "国家粮食局", nil],
+      "professional" => ["JJF", "JJF 1001", "国家计量局", "jjf"],
+      "local" => ["81", "DB81/T 1001", "地方标准发布机构", "db"],
+      "enterprise" => ["Q/ABC", "Q/ABC 1001", "示例企业", nil],
+      "group" => ["T/ABC", "T/ABC 1001", "示例协会", nil],
+    }
+  end
+
   def input
     File.join(directory, "draft.presentation.xml")
   end
@@ -229,5 +240,54 @@ RSpec.describe IsoDoc::Gb::PdfConvert do
 
   it "carries the renamed national emblem title into the cover FO" do
     expect(cover_text).to include("gb-emblem-gb")
+  end
+
+  def expect_html_cover_fields
+    %w[class docid issuer].each do |field|
+      text = html_cover.at(".gb-cover-#{field}").text.strip
+      expect(text).not_to be_empty
+      expect(cover_text).to include(text)
+    end
+  end
+
+  def expect_cover_mark(prefix, emblem)
+    if emblem
+      titles = cover.xpath(".//svg:title",
+                           "svg" => "http://www.w3.org/2000/svg").map(&:text)
+      expect(titles).to include("gb-emblem-#{emblem}")
+    else
+      mark = cover.at_xpath(".//fo:inline[@font-size='36pt']",
+                            "fo" => "http://www.w3.org/1999/XSL/Format")
+      expect(mark&.text).to eq(prefix)
+    end
+  end
+
+  Metanorma::Gb::Scopes::ALL.each do |kind|
+    context "with a #{kind} standard" do
+      let(:document_xml) do
+        prefix, identifier, issuer = kind_fixtures.fetch(kind)
+        xml = Nokogiri::XML(national_draft)
+        ns = { "mn" => "https://www.metanorma.org/ns/standoc" }
+        xml.at_xpath("//mn:gbscope", ns).content = kind
+        xml.at_xpath("//mn:gbprefix", ns).content = prefix
+        xml.at_xpath("//mn:bibdata/mn:docidentifier", ns).content = identifier
+        contributor = xml.at_xpath("//mn:contributor", ns)
+        if issuer
+          contributor.at_xpath(".//mn:name", ns).content = issuer
+        else
+          contributor.remove
+        end
+        xml.to_xml
+      end
+
+      it "matches the HTML class, identifier and issuer and renders its mark",
+         :aggregate_failures do
+        expect(File.binread(output, 5)).to eq("%PDF-")
+        prefix, identifier, _, emblem = kind_fixtures.fetch(kind)
+        expect_html_cover_fields
+        expect(html_cover.at(".gb-cover-docid").text.strip).to eq(identifier)
+        expect_cover_mark(prefix, emblem)
+      end
+    end
   end
 end
