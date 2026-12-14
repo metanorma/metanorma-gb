@@ -21,6 +21,21 @@ RSpec.describe Metanorma::Gb do
       INPUT
     end
 
+    let(:errors) do
+      if File.exist?("test.err.html")
+        File.read("test.err.html").delete("\u200B")
+      else
+        ""
+      end
+    end
+
+    let(:section_warnings) do
+      Regexp.union("section sequencing", "Scope clause missing",
+                   "Normative references missing",
+                   "Terms &amp; definitions missing",
+                   "Document must contain clause after Terms")
+    end
+
     around do |example|
       FileUtils.rm_f "test.err.html"
       example.run
@@ -43,21 +58,6 @@ RSpec.describe Metanorma::Gb do
         INPUT
       end
 
-      let(:errors) do
-        if File.exist?("test.err.html")
-          File.read("test.err.html").delete("\u200B")
-        else
-          ""
-        end
-      end
-
-      let(:section_warnings) do
-        Regexp.union("section sequencing", "Scope clause missing",
-                     "Normative references missing",
-                     "Terms &amp; definitions missing",
-                     "Document must contain clause after Terms")
-      end
-
       it "keeps the explanation headings in order" do
         expect(doc.xpath("//sections/clause/title").map(&:text))
           .to eq(%w(工作简况 其他))
@@ -69,6 +69,36 @@ RSpec.describe Metanorma::Gb do
       end
 
       it "does not emit ISO section warnings" do
+        doc
+        expect(errors).not_to match(section_warnings)
+      end
+    end
+
+    context "with reordered and custom headings" do
+      let(:input) do
+        <<~INPUT
+          #{header}
+
+          == 其他
+
+          无其他事项。
+
+          == 调研记录
+
+          本节记录调研过程。
+
+          == 工作简况
+
+          本文件说明起草工作。
+        INPUT
+      end
+
+      it "preserves the authored clause sequence" do
+        expect(doc.xpath("//sections/clause/title").map(&:text))
+          .to eq(%w(其他 调研记录 工作简况))
+      end
+
+      it "emits no section warnings for that sequence" do
         doc
         expect(errors).not_to match(section_warnings)
       end
