@@ -1,0 +1,317 @@
+# frozen_string_literal: true
+
+require "gb_agencies"
+require "yaml"
+require "lutaml/model"
+
+module Metanorma
+  module Gb
+    module Cover
+      # Format-independent cover values from the typed GB bibdata.
+      class Fields
+        EQUIVALENCE = {
+          "identical" => "IDT",
+          "equivalent" => "MOD",
+          "nonequivalent" => "NEQ",
+        }.freeze
+
+        # Defaults to the document's first language, or Chinese when absent.
+        def initialize(bibdata, language: nil)
+          @bibdata = bibdata
+          @language = language || cover_language(bibdata)
+        end
+
+        def to_h
+          cover_assigns(@bibdata, @language)
+        end
+
+        private
+
+        def cover_assigns(bibdata, lang)
+          labels = cover_labels(lang)
+          chinese = lang == "zh"
+          {
+            **cover_library_assigns(bibdata, lang, labels),
+            **cover_title_assigns(bibdata, lang, chinese),
+            **cover_relation_assigns(bibdata, chinese),
+            **cover_draft_assigns(bibdata, labels),
+            **cover_date_assigns(bibdata, labels),
+          }
+        end
+
+        def cover_relation_assigns(bibdata, chinese)
+          paren = chinese ? %w(（ ）) : %w(( ))
+          {
+            "open_paren" => paren.first,
+            "close_paren" => paren.last,
+            "iso_relation" => cover_iso_relation(bibdata, chinese),
+          }
+        end
+
+        def cover_library_assigns(bibdata, lang, labels)
+          {
+            **cover_agency_assigns(bibdata, lang, labels),
+            "ics" => cover_ics(bibdata),
+            "ccs" => cover_ccs(bibdata),
+            "doc_id" => cover_doc_id(bibdata),
+            "supersedes_label" => labels["supercedes_lbl"],
+            "supersedes" => cover_supersedes(bibdata),
+            "security_line" => cover_security_line(bibdata, lang, labels),
+          }
+        end
+
+        # The 密级 of a classified standard, as the document states it
+        def cover_security_line(bibdata, lang, labels)
+          sc = cover_date_text(
+            safe_attr(cover_ext(bibdata), :security_classification),
+          )
+          return nil if sc.to_s.empty?
+
+          "#{labels['security_lbl']}#{lang == 'zh' ? '：' : ': '}#{sc}"
+        end
+
+        # The class of the standard (its 称谓) and its issuing body: the
+        # body the document names, else the bodies its scope names
+        def cover_agency_assigns(bibdata, lang, labels)
+          scope, prefix, mandate = cover_gbtype(bibdata)
+          issuer = cover_issuer(bibdata, lang)
+          agencies = GbAgencies::Agencies.new(lang, labels, issuer)
+          {
+            "standard_class" => agencies.standard_class(scope, prefix, mandate),
+            "issuer" => issuer ||
+              Array(agencies.standard_agency(scope, prefix, mandate)).join(" "),
+          }
+        end
+
+        def cover_title_assigns(bibdata, lang, chinese)
+          other = chinese ? "en" : "zh"
+          {
+            "main_title" => cover_title(bibdata, lang),
+            "other_title" => cover_title(bibdata, other),
+          }
+        end
+
+        def cover_draft_assigns(bibdata, labels)
+          unless cover_draft_stage?(bibdata)
+            return { "draft_category" => nil, "completion_label" => nil,
+                     "completion_date" => nil }
+          end
+
+          {
+            "draft_category" => cover_draft_category(bibdata, labels),
+            "completion_label" => labels["completion_date"],
+            "completion_date" => cover_date(bibdata, %w[created updated]),
+          }
+        end
+
+        def cover_date_assigns(bibdata, labels)
+          {
+            "published_date" => cover_date(bibdata, %w[published issued]),
+            "published_label" => labels["publicationdate_lbl"],
+            "implemented_date" =>
+              cover_date(bibdata, %w[implemented implementation]),
+            "implemented_label" => labels["implementationdate_lbl"],
+          }
+        end
+
+        def cover_language(bibdata)
+          values = Array(safe_attr(bibdata, :language)).filter_map do |l|
+            value = cover_date_text(safe_attr(l, :value))
+            value unless value.to_s.empty?
+          end
+          values.first || "zh"
+        end
+
+        # The GB labels of the document language, from the same i18n
+        # files the legacy renderer reads
+        def cover_labels(lang)
+          file = lang == "zh" ? "i18n-zh-Hans.yaml" : "i18n-en.yaml"
+          dir = File.join(__dir__, "../../../isodoc/gb")
+          YAML.load_file(File.join(dir, file))
+        end
+
+        def cover_ext(bibdata)
+          safe_attr(bibdata, :ext)
+        end
+
+        def cover_ics(bibdata)
+          Array(safe_attr(cover_ext(bibdata), :ics)).filter_map do |ics|
+            code = cover_date_text(safe_attr(ics, :code))
+            code unless code.to_s.empty?
+          end.join(", ")
+        end
+
+        def cover_ccs(bibdata)
+          Array(safe_attr(cover_ext(bibdata), :ccs)).join(", ")
+        end
+
+        # The kind of standard: its scope, prefix and mandate
+        def cover_gbtype(bibdata)
+          gbtype = safe_attr(cover_ext(bibdata), :gbtype)
+          [
+            cover_date_text(safe_attr(gbtype, :gbscope)) || "national",
+            cover_date_text(safe_attr(gbtype, :gbprefix)) || "GB",
+            cover_date_text(safe_attr(gbtype, :gbmandate)) || "mandatory",
+          ]
+        end
+
+        def cover_doc_id(bibdata)
+          ids = Array(safe_attr(bibdata, :doc_identifier))
+          id = ids.find { |d| safe_attr(d, :type) == "gb" } || ids.first
+          cover_date_text(safe_attr(id, :value))
+        end
+
+        def cover_supersedes(bibdata)
+          codes = cover_relation_bibitems(bibdata,
+                                          %w[obsoletes]).filter_map do |bib|
+            cover_bibitem_code(bib)
+          end
+          codes.empty? ? nil : codes
+        end
+
+        def cover_iso_relation(bibdata, chinese)
+          relation = Array(safe_attr(bibdata, :relation)).find do |r|
+            next false unless safe_attr(r, :type) == "adoptedFrom"
+
+            EQUIVALENCE.key?(cover_relation_description(r))
+          end
+          code = relation && cover_bibitem_code(safe_attr(relation, :bibitem))
+          return nil unless code
+
+          separator = chinese ? "，" : ", "
+          equivalence = EQUIVALENCE[cover_relation_description(relation)]
+          "#{code}#{separator}#{equivalence}"
+        end
+
+        def cover_relation_bibitems(bibdata, types)
+          Array(safe_attr(bibdata, :relation)).select do |r|
+            types.include?(safe_attr(r, :type))
+          end.filter_map { |r| safe_attr(r, :bibitem) }
+        end
+
+        # The document number a related bibitem cites: its first plain
+        # docidentifier (the biblio-tag duplicate carries a scope)
+        def cover_bibitem_code(bibitem)
+          id = Array(safe_attr(bibitem, :docidentifier)).find do |d|
+            safe_attr(d, :scope).nil? &&
+              safe_attr(d, :type).to_s != "metanorma-ordinal"
+          end
+          code = cover_date_text(safe_attr(id, :value)) ||
+            cover_date_text(safe_attr(id, :id))
+          code.to_s.empty? ? nil : code
+        end
+
+        def cover_relation_description(relation)
+          Array(safe_attr(relation, :description)).filter_map do |d|
+            value = cover_date_text(d)
+            value unless value.to_s.empty?
+          end.first
+        end
+
+        # The presentation phase letter-spaces CJK titles for the legacy
+        # cover; the title reads unspaced here
+        def cover_title(bibdata, lang)
+          title = bibdata.title_for(lang)
+          text = title&.to_s&.gsub(/(?<=\p{Han})\u3000(?=\p{Han})/, "")
+          text.nil? || text.strip.empty? ? nil : text
+        end
+
+        # The 文稿类别 of the draft stage
+        # The 文稿类别: the one the document names, else the one its
+        # stage implies
+        def cover_draft_category(bibdata, labels)
+          named = cover_date_text(
+            safe_attr(cover_ext(bibdata), :draft_category),
+          )
+          key = named unless named.to_s.empty?
+          key ||= labels["stage_categories"]&.[](cover_stage_code(bibdata))
+          labels["draft_categories"]&.[](key)
+        end
+
+        # The numeric stage decides the category ("30" → 征求意见稿)
+        def cover_stage_code(bibdata)
+          stages = Array(safe_attr(safe_attr(bibdata, :status), :stage))
+          values = stages.map { |s| Array(s.value).join.strip }
+          values.find { |val| /\A\d/.match?(val) }
+        end
+
+        def cover_date(bibdata, types)
+          Array(safe_attr(bibdata, :date)).each do |d|
+            type = cover_date_text(safe_attr(d, :type))
+            next unless types.include?(type)
+
+            on = cover_date_text(safe_attr(d, :on)) ||
+              cover_date_text(safe_attr(d, :from))
+            return on if on
+          end
+          nil
+        end
+
+        # The issuing body named in the document (the contributor
+        # holding the issuer role), in the document language where the
+        # organization names itself in several
+        def cover_issuer(bibdata, language)
+          contributor = cover_role_contributor(bibdata, "issuer")
+          names = cover_org_names(contributor)
+          named = names.find { |lang, _| lang == language } || names.first
+          named&.last
+        end
+
+        def cover_role_contributor(bibdata, role_type)
+          Array(safe_attr(bibdata, :contributor)).find do |c|
+            Array(safe_attr(c, :role)).any? { |r| gb_role_type(r) == role_type }
+          end
+        end
+
+        def cover_org_names(contributor)
+          org = safe_attr(contributor, :organization)
+          Array(safe_attr(org, :name)).filter_map do |name|
+            text = Array(safe_attr(name, :content)).join.strip
+            [safe_attr(name, :language), text] unless text.empty?
+          end
+        end
+
+        def gb_role_type(role)
+          return role if role.is_a?(String)
+
+          type = safe_attr(role, :type) || safe_attr(role, :type_attr)
+          return type if type.is_a?(String)
+          return Array(type.value).join.strip if type.respond_to?(:value)
+
+          nil
+        end
+
+        def cover_draft_stage?(bibdata)
+          code = cover_stage_code(bibdata)
+          !code.nil? && /^[0-5]/.match?(code)
+        end
+
+        def cover_date_text(value)
+          return value if value.is_a?(String)
+          return Array(value.value).join.strip if value.respond_to?(:value)
+
+          # Relaton DateTime maps <on>YYYY-MM</on> to content.
+          %i[content text].each do |attribute|
+            text = value.public_send(attribute) if value.respond_to?(attribute)
+            return text if text.is_a?(String)
+          end
+          nil
+        end
+
+        def safe_attr(obj, method_name)
+          return nil if obj.is_a?(Lutaml::Model::Serializable) &&
+            !obj.class.attributes.key?(method_name)
+
+          obj.public_send(method_name)
+        rescue NoMethodError => e
+          # Only swallow "method missing on this object" (duck-typing across
+          # model classes). A NoMethodError raised *inside* the getter is a
+          # real bug — let it surface.
+          raise unless e.receiver.equal?(obj)
+
+          nil
+        end
+      end
+    end
+  end
+end
