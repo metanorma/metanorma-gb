@@ -204,7 +204,7 @@
 										</svg>
 									</fo:instream-foreign-object>
 								</xsl:when>
-								<xsl:when test="$gbprefix = 'ls' or $gbprefix = 'abc'">
+								<xsl:when test="$gbprefix != ''">
 									<xsl:attribute name="text-align">right</xsl:attribute>
 									<xsl:attribute name="font-weight">bold</xsl:attribute>
 									<fo:inline font-size="36pt"><xsl:value-of select="/mn:metanorma/mn:bibdata/mn:ext/mn:gbtype/mn:gbprefix"/></fo:inline>
