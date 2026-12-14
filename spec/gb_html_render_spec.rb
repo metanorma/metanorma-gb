@@ -23,6 +23,11 @@ type="presentation" flavor="gb">
     XML
   end
 
+  let(:page) do
+    model = Metanorma::Gb::Document::Root.from_xml(xml)
+    Nokogiri::HTML(Metanorma::Html::Generator.generate(model))
+  end
+
   it "renders the GB root to a document body, not an empty shell" do
     model = Metanorma::Gb::Document::Root.from_xml(xml)
     html = Metanorma::Html::Generator.generate(model)
@@ -37,5 +42,48 @@ type="presentation" flavor="gb">
   it "is the renderer the flavor registry resolves" do
     entry = Metanorma::Core::Flavors.find(:gb)
     expect(entry.renderers[:html].call(nil)).to eq(Metanorma::Gb::Html::Renderer)
+  end
+
+  ["GB/T 20223—2026", "GB/T 20223"].each do |doc_id|
+    context "with document number #{doc_id}" do
+      let(:xml) do
+        super().sub("</bibdata>",
+                    "<docidentifier type='gb'>#{doc_id}</docidentifier>" \
+                    "</bibdata>")
+      end
+
+      it "carries the same number on the cover and in the print header" do
+        numbers = page.css(".gb-print-header, .gb-cover-docid").map(&:text)
+        expect(numbers).to eq([doc_id, doc_id])
+      end
+    end
+  end
+
+  it "omits the running header when there is no document number" do
+    expect(page.at(".gb-print-header")).to be_nil
+  end
+
+  context "with the print stylesheet" do
+    let(:css) { page.css("style").map(&:text).join("\n") }
+
+    it "hides the header outside print" do
+      expect(css).to match(/\.gb-print-header\s*\{\s*display: none;/)
+    end
+
+    it "takes the header out of the body flow for print" do
+      expect(css).to match(/@media\sprint\s*\{\s*
+        \.gb-print-header\s*\{\s*display:\sblock;\s*
+        position:\srunning\(gb-document-number\);/x)
+    end
+
+    it "repeats the running header in the top page margin" do
+      expect(css).to match(/@page\s*\{\s*@top-right\s*\{\s*
+        content:\selement\(gb-document-number\);/x)
+    end
+
+    it "suppresses the running header on the cover page" do
+      expect(css).to match(/@page\s:first\s*\{\s*@top-right\s*\{\s*
+        content:\snone;/x)
+    end
   end
 end
