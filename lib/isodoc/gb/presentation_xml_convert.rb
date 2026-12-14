@@ -4,6 +4,18 @@ require "isodoc"
 module IsoDoc
   module Gb
     class PresentationXMLConvert < IsoDoc::Iso::PresentationXMLConvert
+      def bibdata_i18n_stage(bib, stage, type, lang: @lang, i18n: @i18n)
+        return super unless lang == "zh" && stage
+
+        labels = i18n.get
+        category = bib.at(ns("./ext/draftcategory"))&.text ||
+          labels.dig("stage_categories", stage.text)
+        label = labels.dig("draft_categories", category)
+        return super unless label
+
+        tag_translate(stage, lang, label)
+      end
+
       def metadata(docxml)
         super
         # A language-only bibdata block has no standard cover to describe.
