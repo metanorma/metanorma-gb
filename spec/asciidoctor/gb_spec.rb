@@ -19,6 +19,33 @@ RSpec.describe Metanorma::Gb do
     expect(Metanorma::Gb::VERSION).not_to be nil
   end
 
+  context "with a Chinese main title" do
+    let(:semantic) do
+      Asciidoctor.convert(<<~INPUT, backend: :gb, header_footer: true)
+        = 棉短绒
+        :docfile: test.adoc
+        :nodoc:
+        :novalid:
+        :language: zh
+        :script: Hans
+        :title-main-zh: 棉短绒
+
+      INPUT
+    end
+
+    let(:presentation) do
+      IsoDoc::Gb::PresentationXMLConvert.new({}).convert("test", semantic, true)
+    end
+
+    %i[semantic presentation].each do |stage|
+      it "preserves the author’s title spacing in #{stage} bibdata" do
+        titles = Nokogiri::XML(public_send(stage)).remove_namespaces!
+          .xpath("/metanorma/bibdata/title[@language='zh'][@type='title-main']")
+        expect(titles.map(&:text)).to eq(["棉短绒"])
+      end
+    end
+  end
+
   it "processes a blank document" do
     expect(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)).to be_xml_equivalent_to(<<~"OUTPUT").with_profile(:spec_friendly)
 
