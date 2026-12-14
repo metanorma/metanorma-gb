@@ -7,7 +7,12 @@ date of a draft, the issue and implementation dates, the issuing body.
 {% endcomment %}
 {% if doc_id %}<div class="gb-print-header" aria-hidden="true">{{ doc_id | escape }}</div>{% endif %}
 <section class="title-section gb-cover" aria-label="Cover">
-  <div class="gb-cover-library">
+{% if drafting_explanation %}  {% if doc_id %}<p class="gb-cover-docid">{{ doc_id | escape }}</p>{% endif %}
+  <div class="gb-cover-titles">
+    <h1 class="gb-cover-title">{{ main_title | escape }}</h1>
+  </div>
+  {% if draft_category %}<p class="gb-cover-draft">{{ open_paren }}{{ draft_category | escape }}{{ close_paren }}</p>{% endif %}
+{% else %}  <div class="gb-cover-library">
     {% if ics %}<span class="gb-cover-ics">ICS {{ ics | escape }}</span>{% endif %}
     {% if ccs %}<span class="gb-cover-ccs">CCS {{ ccs | escape }}</span>{% endif %}
     {% if security_line %}<span class="gb-cover-security">{{ security_line | escape }}</span>{% endif %}
@@ -27,5 +32,5 @@ date of a draft, the issue and implementation dates, the issuing body.
     {% if implemented_date %}<span class="gb-cover-implemented">{{ implemented_date | escape }} {{ implemented_label | escape }}</span>{% endif %}
   </div>
   {% if issuer %}<p class="gb-cover-issuer">{{ issuer | escape }}</p>{% endif %}
-</section>
+{% endif %}</section>
 <hr class="cover-separator" />

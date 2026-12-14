@@ -1,4 +1,5 @@
 require "spec_helper"
+require "metanorma/html/generator"
 require "tmpdir"
 
 RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeClass
@@ -31,12 +32,28 @@ RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeC
 
   let(:xml) { Nokogiri::XML(presentation).remove_namespaces! }
 
+  let(:html_cover) do
+    model = Metanorma::Gb::Document::Root.from_xml(presentation)
+    html = Metanorma::Html::Generator.generate(model)
+    Nokogiri::HTML(html).at("section.title-section")
+  end
+
   let(:cover) do
     Dir.mktmpdir("gb-drafting-explanation") do |dir|
       filename = File.join(dir, "test")
       IsoDoc::Gb::WordConvert.new({}).convert(filename, presentation, false)
       Nokogiri::HTML(File.read("#{filename}.doc")).at(".coverpage")
     end
+  end
+
+  it "renders the title, draft number and stage on the HTML cover" do
+    fields = html_cover.css(".gb-cover-title, .gb-cover-docid, .gb-cover-draft")
+    expect(fields.map(&:text))
+      .to contain_exactly("《棉短绒》编制说明", "GB/T 20223", "（征求意见稿）")
+  end
+
+  it "omits classification and publication dates from the HTML cover" do
+    expect(html_cover.css(".gb-cover-library, .gb-cover-dates")).to be_empty
   end
 
   it "writes the composed title in presentation XML" do
