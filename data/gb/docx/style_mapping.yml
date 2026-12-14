@@ -77,12 +77,15 @@ numbering:
   dash_list: 6 # ul/li[dash]
   decimal_list: 20 # ol/li[decimal]
 
-# Strip the ISO inline number only for clause and annex headings numbered by Word.
+# Strip the ISO inline number for clause and annex headings with a direct or
+# inherited numId in the golden.
 auto_numbered_styles:
   - "aff3"
   - "affc"
+  - "affd" # inherits numId from heading1
   - "aff4"
   - "affe"
+  - "afff" # inherits numId from heading3
   - "aff5" # inherits numId from annex_heading2
   - "aff6"
   - "afff0"

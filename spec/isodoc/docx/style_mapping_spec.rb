@@ -48,6 +48,33 @@ RSpec.describe IsoDoc::Iso::DocxStyleMapping do
       .to include(*mapping.auto_numbered_styles)
   end
 
+  def effective_num_id(style, styles)
+    num_id = style.at_xpath("w:pPr/w:numPr/w:numId/@w:val")
+    return Integer(num_id.value) if num_id
+
+    parent = style.at_xpath("w:basedOn/@w:val")
+    effective_num_id(styles.fetch(parent.value), styles) if parent
+  end
+
+  def golden_styles
+    read_golden_part("word/styles.xml").xpath("//w:style")
+      .to_h { |style| [style.at_xpath("@w:styleId").value, style] }
+  end
+
+  def numbered_heading_ids
+    styles = golden_styles
+    headings = mapping.paragraph_styles.select do |key, _|
+      key.match?(/\A(?:annex|(?:annex_)?heading\d+)\z/)
+    end
+    headings.values.select do |id|
+      effective_num_id(styles.fetch(id), styles).to_i.positive?
+    end
+  end
+
+  it "strips inline numbers from exactly the headings numbered by Word" do
+    expect(mapping.auto_numbered_styles).to match_array(numbered_heading_ids)
+  end
+
   it "resolves every configured numId in the golden" do
     ids = read_golden_part("word/numbering.xml")
       .xpath("//w:num/@w:numId").map { |id| Integer(id.value) }
