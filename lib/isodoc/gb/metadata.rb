@@ -232,7 +232,25 @@ module IsoDoc
 
       def doctype(isoxml, out)
         super
+        if drafting_explanation?(isoxml)
+          set(:drafting_explanation, true)
+          set(:doctype_display,
+              @labels.dig("doctype_dict", "drafting-explanation"))
+          set(:doctitle, drafting_explanation_title(isoxml))
+        end
         @lang == "zh" and set(:doctypelabel, get[:doctype_display])
+      end
+
+      def drafting_explanation?(xml)
+        xml.at(ns("//bibdata/ext/doctype#{NOLANG}"))&.text ==
+          "drafting-explanation"
+      end
+
+      def drafting_explanation_title(xml)
+        title(xml, nil)
+        subtitle(xml, nil)
+        @i18n.populate("drafting_explanation_title",
+                       { "var1" => get[:doctitle] })
       end
 
       # The stage in the document language: the 文稿类别 of a draft —

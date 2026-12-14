@@ -96,7 +96,12 @@ module IsoDoc
 
       def write_cover_metadata(docxml)
         container = presmeta_insert_pt(docxml)
-        @meta.cover_fields(docxml).each do |name, value|
+        fields = @meta.cover_fields(docxml)
+        if @meta.drafting_explanation?(docxml)
+          fields["gb-drafting-explanation-title"] =
+            HTMLEntities.new.decode(@meta.drafting_explanation_title(docxml))
+        end
+        fields.each do |name, value|
           container.xpath(ns("./#{name}")).remove
           next if value.nil? || value.empty?
 
