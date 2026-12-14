@@ -1,5 +1,6 @@
 require "metanorma/processor"
 require "isodoc/gb/docx"
+require "tmpdir"
 
 module Metanorma
   module Gb
@@ -66,15 +67,28 @@ module Metanorma
                  fonts: fonts.empty? ? nil : fonts
           ).convert(inname, isodoc_node, nil, outname)
         when :doc, :docx
-          IsoDoc::Gb::Docx::Adapter.new.convert(
-            isodoc_node || File.read(inname), outname
-          )
+          output_docx(isodoc_node || File.read(inname), outname)
         when :pdf
           IsoDoc::Gb::PdfConvert.new(options).convert(inname, isodoc_node, nil, outname)
         when :presentation
           IsoDoc::Gb::PresentationXMLConvert.new(options).convert(inname, isodoc_node, nil, outname)
         else
           super
+        end
+      end
+
+      private
+
+      def output_docx(xml, outname)
+        adapter = IsoDoc::Gb::Docx::Adapter.new
+        return adapter.convert(xml, outname) if File.extname(outname) == ".docx"
+
+        # The adapter selects MHTML for .doc paths, so stage a DOCX package.
+        Dir.mktmpdir("gb-docx", File.dirname(outname)) do |dir|
+          path = File.join(dir, "output.docx")
+          adapter.convert(xml, path)
+          File.rename(path, outname)
+          outname
         end
       end
     end

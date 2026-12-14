@@ -1,7 +1,7 @@
 require "asciidoctor"
 require "metanorma-iso"
 require "isodoc/gb/common"
-require "isodoc/gb/word_convert"
+require "metanorma/gb/processor"
 require "isodoc/gb/pdf_convert"
 require "isodoc/gb/presentation_xml_convert"
 require "gb_agencies"
@@ -115,11 +115,6 @@ module Metanorma
         )
       end
 
-      def doc_converter(node)
-        node.nil? ? IsoDoc::Gb::WordConvert.new({}) :
-          IsoDoc::Gb::WordConvert.new(doc_extract_attributes(node))
-      end
-
       def pdf_converter(node)
         return nil if node.attr("no-pdf")
         node.nil? ? IsoDoc::Gb::PdfConvert.new({}) :
@@ -136,8 +131,8 @@ module Metanorma
         presentation_xml_converter(node).convert(@filename + ".xml")
         html_converter(node).convert(@filename + ".presentation.xml", 
                                      nil, false, "#{@filename}.html")
-        doc_converter(node).convert(@filename + ".presentation.xml", 
-                                    nil, false, "#{@filename}.doc")
+        Processor.new.output(nil, "#{@filename}.presentation.xml",
+                             "#{@filename}.doc", :doc)
         pdf_converter(node)&.convert(@filename + ".presentation.xml", 
                                      nil, false, "#{@filename}.pdf")
       end

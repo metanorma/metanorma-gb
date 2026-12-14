@@ -59,6 +59,41 @@ RSpec.describe Metanorma::Gb::Processor do
     end
   end
 
+  def cli_source
+    <<~ADOC
+      = Document title
+      Author
+      :language: en
+      :script: Latn
+      :novalid:
+      :no-pdf:
+
+      == Scope
+
+      Compiled body text.
+    ADOC
+  end
+
+  def compile_doc
+    Dir.mktmpdir("gb-compile") do |dir|
+      Dir.chdir(dir) do
+        File.write("sample.adoc", cli_source)
+        Metanorma::Compile.new.compile(
+          "sample.adoc", type: "gb", extension_keys: [:doc],
+                         agree_to_terms: true
+        )
+        Zip::File.open("sample.doc") do |zip|
+          Nokogiri::XML(zip.read("word/document.xml"))
+        end
+      end
+    end
+  end
+
+  it "compiles the doc extension to a DOCX package with body text" do
+    expect(compile_doc.xpath("//w:body//w:t").map(&:text))
+      .to include("Compiled body text.")
+  end
+
   it "keeps an explicit GB authority among the organisation contributors" do
     input = ASCIIDOC_BLANK_HDR.sub(":nodoc:", ":authority: GB\n:nodoc:")
     xml = Nokogiri::XML(processor.input_to_isodoc(input, nil))
