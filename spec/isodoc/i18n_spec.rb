@@ -25,4 +25,33 @@ RSpec.describe IsoDoc::Gb::PresentationXMLConvert do # rubocop:disable RSpec/Spe
   it "localizes 'continued' as 'continued' for en" do
     expect(continued_string("en", "Latn")&.text).to eq "continued"
   end
+
+  def english_doctypes(doctype)
+    input = <<~XML
+      <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="semantic" flavor="gb">
+        <bibdata type="standard">
+          <language>en</language><script>Latn</script>
+          <ext><doctype>#{doctype}</doctype></ext>
+        </bibdata>
+        <sections><clause id="A"><title>Clause</title></clause></sections>
+      </metanorma>
+    XML
+    output = described_class.new({}).convert("test", input, true)
+    Nokogiri::XML(output).xpath("//xmlns:bibdata/xmlns:ext/xmlns:doctype")
+  end
+
+  {
+    "recommendation" => "ISO Recommendation",
+    "technical-report" => "Technical Report",
+    "international-standard" => "International Standard",
+    "guide" => "Guide",
+    "amendment" => "Amendment",
+    "drafting-explanation" => "Drafting explanation",
+  }.each do |doctype, label|
+    it "localizes the English #{doctype} doctype in presentation XML" do
+      doctypes = english_doctypes(doctype)
+      expect(doctypes.map { |node| [node["language"], node.text] })
+        .to eq([["", doctype], ["en", label]])
+    end
+  end
 end
