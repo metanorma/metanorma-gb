@@ -12,7 +12,6 @@ module Metanorma
                          patent_notice].freeze
 
         FIELD_BY_ROLE = {
-          "cover/kind" => "standard_class",
           "cover/identifier" => "doc_id",
           "cover/title" => "main_title",
         }.freeze
@@ -68,7 +67,9 @@ module Metanorma
         end
 
         def single_role_text(role, template_text)
-          return "" if role == "cover/kind" && template_text.empty?
+          if role == "cover/kind"
+            return template_text.empty? ? "" : @router.designation
+          end
 
           field = FIELD_BY_ROLE[role]
           field ? present(field) : formatted_field(role)
@@ -135,7 +136,9 @@ module Metanorma
 
         def issuer_line
           issuer = present("issuer")
-          "#{issuer}　　发布" if issuer
+          return if issuer.nil? || issuer.strip == "(not supplied)"
+
+          "#{issuer}　　发布"
         end
 
         def labeled_date(kind)

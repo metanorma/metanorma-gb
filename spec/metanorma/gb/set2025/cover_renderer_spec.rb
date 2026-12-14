@@ -5,14 +5,18 @@ require "spec_helper"
 RSpec.describe Metanorma::Gb::Set2025::CoverRenderer do
   let(:scope) { "national" }
   let(:prefix) { "GB" }
+  let(:mandate) { "recommended" }
   let(:identifier) { "GB/T 20223" }
 
   let(:router) do
     Metanorma::Gb::Set2025::Router.new(
-      gbscope: scope, gbmandate: "recommended", gbprefix: prefix,
+      gbscope: scope, gbmandate: mandate, gbprefix: prefix,
     )
   end
-  let(:word_ns) { "http://schemas.openxmlformats.org/wordprocessingml/2006/main" }
+
+  def word_ns
+    "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+  end
 
   def replaces
     <<~XML
@@ -94,7 +98,7 @@ RSpec.describe Metanorma::Gb::Set2025::CoverRenderer do
           </relation>
           #{relation}
           <ext>
-            <gbtype><gbscope>#{scope}</gbscope><gbprefix>#{prefix}</gbprefix><gbmandate>recommended</gbmandate></gbtype>
+            <gbtype><gbscope>#{scope}</gbscope><gbprefix>#{prefix}</gbprefix><gbmandate>#{mandate}</gbmandate></gbtype>
             <ics><code>59.060.10</code></ics>
             <ccs>W11</ccs>
             #{classification}
@@ -128,10 +132,26 @@ RSpec.describe Metanorma::Gb::Set2025::CoverRenderer do
     expect(paragraphs(stage: 60)).to eq(expected_published)
   end
 
+  context "with a national guidance document" do
+    let(:mandate) { "guidelines" }
+    let(:identifier) { "GB/Z 1-2026" }
+
+    it "prints the GB/Z designation" do
+      expect(paragraphs(stage: 60)[4])
+        .to eq(["affff6", "中华人民共和国国家标准化指导性技术文件"])
+    end
+  end
+
   context "with a group standard" do
+    let(:mandate) { "mandatory" }
     let(:scope) { "social-group" }
     let(:prefix) { "ABC" }
     let(:identifier) { "T/ABC 1-2026" }
+
+    it "puts the group designation between the CCS value and the identifier" do
+      expect(paragraphs(stage: 60)[5, 2])
+        .to eq([["affff6", "团体标准"], ["affffffffff3", "T/ABC 1-2026"]])
+    end
 
     def group_header
       [["afff9", "ICS  "], ["afff9", "59.060.10"], ["afff9", "CCS  "],
@@ -140,6 +160,20 @@ RSpec.describe Metanorma::Gb::Set2025::CoverRenderer do
 
     it "keeps the emblem slot between the CCS label and its value" do
       expect(paragraphs(stage: 60).first(5)).to eq(group_header)
+    end
+  end
+
+  context "with an enterprise standard without an issuer" do
+    let(:scope) { "enterprise" }
+    let(:prefix) { "ABC" }
+    let(:mandate) { "mandatory" }
+    let(:identifier) { "Q/ABC 1-2026" }
+
+    it "prints the enterprise designation and omits the issuer paragraph",
+       :aggregate_failures do
+      result = paragraphs(stage: 60)
+      expect(result[3]).to eq(["affff6", "企业标准"])
+      expect(result.map(&:first)).not_to include("affffffff5")
     end
   end
 end
