@@ -5,6 +5,7 @@ documents it replaces, the Chinese title and its English equivalent, the
 relation to an international standard, the draft category and completion
 date of a draft, the issue and implementation dates, the issuing body.
 {% endcomment %}
+{% if doc_id %}<div class="gb-print-header" aria-hidden="true">{{ doc_id | escape }}</div>{% endif %}
 <section class="title-section gb-cover" aria-label="Cover">
   <div class="gb-cover-library">
     {% if ics %}<span class="gb-cover-ics">ICS {{ ics | escape }}</span>{% endif %}
