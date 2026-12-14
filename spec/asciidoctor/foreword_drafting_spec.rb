@@ -85,6 +85,14 @@ RSpec.describe Metanorma::Gb::Converter do
     expect(convert_foreword({}).xpath("//foreword")).to be_empty
   end
 
+  it "creates a foreword with only the author byline as a drafter" do
+    output = Asciidoctor.convert(ASCIIDOC_BLANK_HDR, backend: :gb,
+                                                     header_footer: true)
+    xml = Nokogiri::XML(output).remove_namespaces!
+    expect(xml.xpath("/*/preface/foreword/*").map(&:text))
+      .to eq(["Foreword", "Main drafters of this document: Author."])
+  end
+
   it "respects keep-boilerplate even when contributors are present" do
     xml = convert_foreword(credits, options: ":keep-boilerplate:")
     expect(xml.xpath("//foreword")).to be_empty
