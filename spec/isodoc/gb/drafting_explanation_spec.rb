@@ -119,6 +119,17 @@ RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeC
     end
   end
 
+  context "when published" do
+    let(:input) do
+      super().sub('<stage abbreviation="CD">30</stage>',
+                  '<stage abbreviation="IS">60</stage>')
+    end
+
+    it "shows the published stage label on the Word cover" do
+      expect(cover.at(".draft_type").text).to eq("（标准）")
+    end
+  end
+
   context "with a standard" do
     let(:input) { super().sub("drafting-explanation", "standard") }
 
