@@ -1,4 +1,8 @@
 publicationdate_lbl: 发布
+foreword_proposer: "本文件由{{ var1 }}提出。"
+foreword_authority: "本文件由{{ var1 }}归口。"
+foreword_drafting_orgs: "本文件起草单位：{{ var1 }}。"
+foreword_drafters: "本文件主要起草人：{{ var1 }}。"
 implementationdate_lbl: 实施
 supercedes_lbl: 代替
 partly_supercedes_lbl: 部分代替
