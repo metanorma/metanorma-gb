@@ -22,13 +22,12 @@ RSpec.describe IsoDoc::Iso::DocxStyleMapping do
   end
 
   %i[paragraph_styles character_styles numbering].each do |section|
-    it "accounts for every ISO DIS #{section} key once", :aggregate_failures do
+    it "accounts for exactly the ISO DIS #{section} keys" do
       mapped = mapping.public_send(section).keys.map(&:to_s)
       accounted = mapped + unmapped.fetch(section.to_s)
 
       iso_keys = iso_mapping.public_send(section).keys.map(&:to_s)
-      expect(accounted).to include(*iso_keys)
-      expect(accounted).to eq(accounted.uniq)
+      expect(accounted).to match_array(iso_keys)
     end
   end
 

@@ -121,7 +121,6 @@ unmapped:
     - key_title
     - key_text
     - normref
-    - ref_norm
     - cover_meta
     - colophon
     - copyright
