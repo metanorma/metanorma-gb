@@ -1,0 +1,61 @@
+= Sample GB document
+:docnumber: 12345
+:partnumber: 1
+:edition: 1
+:copyright-year: 2025
+:language: en
+:script: Latn
+:title-intro-en: Sample
+:title-main-en: GB document
+:title-intro-zh: 示例
+:title-main-zh: 国家标准
+:doctype: standard
+:docstage: 60
+:docsubstage: 60
+:nodoc:
+:novalid:
+:no-isobib:
+
+== Foreword
+
+Foreword sample paragraph.
+
+== Introduction
+
+Introduction sample paragraph.
+
+== Scope
+
+Scope sample paragraph with *bold* and _italic_ text.
+
+== Requirements
+
+Requirements sample paragraph.
+
+* First sample list item.
+* Second sample list item.
+
+=== Measurement
+
+Measurement sample paragraph.
+
+.Sample measurements
+[cols="1,1",options="header"]
+|===
+|Quantity |Result
+|Length |25 mm
+|Width |12 mm
+|===
+
+.Sample diagram
+image::sample.png[Sample diagram,width=10,height=10]
+
+[appendix,obligation=informative]
+== Supplementary information
+
+Annex sample paragraph.
+
+[bibliography]
+== Bibliography
+
+* [[[sample-reference,1]]] Example author. _Sample reference work_. 2025.
