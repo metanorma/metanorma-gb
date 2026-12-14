@@ -164,6 +164,18 @@ RSpec.describe Metanorma::Gb::Set2025::CoverRenderer do
     end
   end
 
+  context "with a professional standard" do
+    let(:scope) { "professional" }
+    let(:prefix) { "AQ" }
+    let(:identifier) { "AQ/T 1-2026" }
+
+    it "prints the Chinese sector kind and issuer", :aggregate_failures do
+      result = paragraphs(stage: 60)
+      expect(result).to include(["affff6", "中华人民共和国安全生产行业标准"])
+      expect(result).to include(["affffffff5", "国家安全生产管理局　　发布"])
+    end
+  end
+
   context "with a group standard" do
     let(:mandate) { "mandatory" }
     let(:scope) { "social-group" }
