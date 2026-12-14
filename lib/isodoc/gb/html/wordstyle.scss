@@ -471,6 +471,62 @@ p.MsoBlockText, li.MsoBlockText, div.MsoBlockText
 div.figure, p.figure
         {text-align: center;}
 
+// SET 2025 国家标准_GB-T.dotx, word/styles.xml: affffffff9 and a0–a4.
+// The template reserves ilvl 0 before chapter numbering. The legacy Word
+// list l1 starts at the chapter, so its levels 2–6 correspond to ilvl 2–6.
+p.UntitledClause {
+  mso-style-name: "无标题条";
+  mso-style-next: "标准文件_段";
+  text-align: justify;
+  mso-ascii-font-family: "宋体";
+  mso-hansi-font-family: "宋体";
+  font-size: 10.5pt;
+}
+
+@mixin untitled-clause-numbered {
+  mso-style-parent: Normal;
+  mso-bidi-font-size: 12pt;
+}
+
+@mixin untitled-clause-single-spaced {
+  @include untitled-clause-numbered;
+  line-height: 100%;
+  mso-ascii-font-family: "宋体";
+  mso-hansi-font-family: "宋体";
+}
+
+p.UntitledClause1 {
+  @include untitled-clause-single-spaced;
+  mso-style-name: "一级无标题条";
+  mso-list: l1 level2 lfo6;
+  margin-top: 0.5pt;
+  margin-bottom: 0.5pt;
+}
+
+p.UntitledClause2 {
+  @include untitled-clause-single-spaced;
+  mso-style-name: "二级无标题条";
+  mso-list: l1 level3 lfo6;
+}
+
+p.UntitledClause3 {
+  @include untitled-clause-single-spaced;
+  mso-style-name: "三级无标题条";
+  mso-list: l1 level4 lfo6;
+}
+
+p.UntitledClause4 {
+  @include untitled-clause-single-spaced;
+  mso-style-name: "四级无标题条";
+  mso-list: l1 level5 lfo6;
+}
+
+p.UntitledClause5 {
+  @include untitled-clause-numbered;
+  mso-style-name: "五级无标题条";
+  mso-list: l1 level6 lfo6;
+}
+
 h1
 	{mso-style-priority:1;
 	mso-style-unhide:no;

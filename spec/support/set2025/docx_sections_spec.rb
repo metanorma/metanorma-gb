@@ -4,7 +4,7 @@ require "tmpdir"
 RSpec.describe Set2025::DocxSections do
   let(:template) do
     File.expand_path(
-      "../../../reference-docs/gb-set2025/templates/国家标准_GB-T.dotx",
+      "../../../data/gb/templates/set2025/国家标准_GB-T.dotx",
       __dir__,
     )
   end

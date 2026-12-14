@@ -2,11 +2,12 @@
 
 SET 2025 (Standard Editor for WORD & WPS, V2.3.22.25) is the current SAC
 template tool for Chinese standards; it supersedes TCS 2010 (kept in
-`gb-tcs2010/`). This directory is the golden the GB output is built against
+`gb-tcs2010/`). The reference material here documents the goldens for GB output
 (metanorma-gb#212, #213).
 
-* `templates/` — the six Word templates the installer carries, one per kind of
-  standards document. Each is a `.dotx` whose cover is a protected form.
+* `data/gb/templates/set2025/` (relative to the repository root) — the six Word
+  templates shipped in the gem, one per kind of standards document. Each is a
+  `.dotx` whose cover is a protected form.
   **国家标准_GB-T.dotx**:: the national standard (`GB`, `GB/T` by mandate)
   **国家标准化指导性技术文件_GB-Z.dotx**:: the guidance technical document (`GB/Z`)
   **地方标准_DB.dotx**:: the local standard (`DB` plus the place code)

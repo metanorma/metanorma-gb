@@ -1,0 +1,132 @@
+# frozen_string_literal: true
+
+require_relative "../../../spec_helper"
+require "uniword"
+require "metanorma/iso/document"
+require "isodoc/gb/docx/renderers/clause"
+
+# rubocop:disable-next RSpec/SpecFilePathFormat
+RSpec.describe IsoDoc::Gb::Docx::Renderers::ClauseRenderer do
+  let(:document) { Uniword::Builder::DocumentBuilder.new }
+  let(:context) { IsoDoc::Iso::Docx::Context.new }
+  let(:options) do
+    mapping = IsoDoc::Iso::DocxStyleMapping.new(template: :dis)
+    resolver = IsoDoc::Iso::Docx::StyleResolver.new(mapping, context)
+    inline = IsoDoc::Gb::Docx::Renderers::HeadingInlineRenderer
+      .new(context, resolver, document)
+    walker = IsoDoc::Iso::Docx::Renderers::Walker.new(method(:dispatch))
+    { context: context, resolver: resolver, inline_renderer: inline,
+      walker: walker }
+  end
+  let(:renderer) { described_class.new(**options) }
+
+  def paragraph_renderer
+    IsoDoc::Iso::Docx::Renderers::ParagraphRenderer.new(**options)
+  end
+
+  def namespaces
+    Set2025::DocxPackage::NAMESPACES
+  end
+
+  def dispatch(node, doc)
+    if node.is_a?(Metanorma::Iso::Document::Sections::IsoClauseSection)
+      renderer.render(node, doc)
+    elsif node.is_a?(Metanorma::Document::Components::Paragraphs::ParagraphBlock)
+      paragraph_renderer.render(node, doc)
+    end
+  end
+
+  def render_xml(xml)
+    section = Lutaml::Model::AdapterScope.with(xml: :nokogiri) do
+      Metanorma::Iso::Document::Sections::IsoClauseSection.from_xml(xml)
+    end
+    renderer.render(section, document)
+    Nokogiri::XML(document.model.to_xml).xpath("//w:body/w:p", namespaces)
+  end
+
+  def properties(paragraph)
+    %w[pStyle numPr/numId numPr/ilvl].map do |property|
+      path = property.split("/").map { |name| "w:#{name}" }.join("/")
+      paragraph.at_xpath("w:pPr/#{path}/@w:val", namespaces)&.value
+    end
+  end
+
+  def number_title
+    "<fmt-title>" \
+      '<span class="fmt-caption-label">' \
+      '<semx element="autonum">9.9</semx></span>' \
+      '<span class="fmt-caption-delim"><tab/></span></fmt-title>'
+  end
+
+  %w[affd affe afff afff0 afff1].each_with_index do |heading_style, index|
+    context "with untitled clause level #{index + 1}" do
+      let(:level) { index + 1 }
+
+      before { context.section_depth = level - 1 }
+
+      # rubocop:disable-next RSpec/ExampleLength, RSpec/MultipleExpectations
+      it "numbers only the first body paragraph and keeps sibling headings" do
+        paragraphs = render_xml(<<~XML)
+          <clause id="parent"><title>Parent</title>
+            <clause id="untitled" untitled="true" inline-header="true">
+              #{number_title}<p id="body">Body <em>text</em></p><p>Continuation</p>
+            </clause>
+            <clause id="titled"><title>Titled sibling</title></clause>
+          </clause>
+        XML
+        # The parent adds a depth, so render these siblings at level + 1.
+        expect(properties(paragraphs[1])).to eq(
+          ["a#{level - 1}", "15", (level + 1).to_s],
+        )
+        expect(properties(paragraphs[2])[1..]).to eq([nil, nil])
+        expect(properties(paragraphs[3])).to eq(
+          [heading_style, "2", (level + 1).to_s],
+        )
+        expect(paragraphs[1].xpath(".//w:t",
+                                   namespaces).text).to eq("Body text")
+        expect(paragraphs[1].xpath(".//w:tab", namespaces)).to be_empty
+        expect(paragraphs[1].xpath(".//w:r[w:rPr/w:i]",
+                                   namespaces).size).to eq(1)
+        expect(paragraphs[1].xpath("w:bookmarkStart/@w:name", namespaces)
+          .map(&:value)).to include("untitled", "body")
+      end
+    end
+  end
+
+  context "with nested untitled clauses without formatted titles" do
+    before { context.section_depth = 1 }
+
+    # rubocop:disable-next RSpec/ExampleLength
+    it "assigns each first paragraph its own depth's numbering" do
+      paragraphs = render_xml(<<~XML)
+        <clause untitled="true"><p>Outer</p>
+          <clause untitled="true"><p>Inner</p><p>Continuation</p></clause>
+          <p>Outer continuation</p>
+        </clause>
+      XML
+      expect(paragraphs.map { |p| properties(p)[1..] }).to eq(
+        [%w[15 2], %w[15 3], [nil, nil], [nil, nil]],
+      )
+    end
+  end
+
+  context "with an explicitly unnumbered clause" do
+    before { context.section_depth = 1 }
+
+    it "leaves the body paragraph unnumbered" do
+      paragraphs = render_xml(<<~XML)
+        <clause id="plain" unnumbered="true"><p>Body</p></clause>
+      XML
+      expect(properties(paragraphs.first)[1..]).to eq([nil, nil])
+    end
+  end
+
+  context "without body content" do
+    before { context.section_depth = 1 }
+
+    it "retains a numbered paragraph for the clause bookmark" do
+      paragraphs = render_xml('<clause id="empty" untitled="true"/>')
+      expect(paragraphs.map { |p| properties(p) }).to eq([%w[a0 15 2]])
+    end
+  end
+end

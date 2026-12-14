@@ -49,7 +49,7 @@ module Metanorma
 
       def doctype_validate(xmldoc)
         doctype = xmldoc&.at("//bibdata/ext/doctype")&.text
-        %w(standard recommendation).include? doctype or
+        %w(standard recommendation drafting-explanation).include? doctype or
           @log.add(:GB_5, nil, params: [doctype])
       end
 

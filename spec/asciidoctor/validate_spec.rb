@@ -45,6 +45,28 @@ it  "Warns of illegal doctype" do
   expect(err_html).to include "heaven is not a recognised document type"
 end
 
+context "with a drafting explanation" do
+  let(:input) do
+    <<~INPUT
+      = Document title
+      Author
+      :docfile: test.adoc
+      :nodoc:
+      :no-isobib:
+      :doctype: drafting-explanation
+      :mandate: recommended
+
+      text
+    INPUT
+  end
+
+  it "does not warn about the document type" do
+    FileUtils.rm_f "test.err.html"
+    Asciidoctor.convert(input, backend: :gb, header_footer: true)
+    expect(err_html).not_to include "is not a recognised document type"
+  end
+end
+
 it  "Warns of illegal script" do
     FileUtils.rm_f "test.err.html"
     Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
