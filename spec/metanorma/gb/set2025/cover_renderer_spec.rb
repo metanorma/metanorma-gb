@@ -142,6 +142,28 @@ RSpec.describe Metanorma::Gb::Set2025::CoverRenderer do
     end
   end
 
+  context "with a local standard" do
+    let(:scope) { "local" }
+    let(:prefix) { "11" }
+    let(:identifier) { "DB11/T 1-2026" }
+
+    it "includes the region in the kind line and preserves its blank spacer" do
+      kinds = paragraphs(stage: 60).select { |row| row.first == "affff6" }
+      expect(kinds).to eq([["affff6", "北京市地方标准"], ["affff6", ""]])
+    end
+  end
+
+  context "with a sector standard" do
+    let(:scope) { "sector" }
+    let(:prefix) { "AQ" }
+    let(:identifier) { "AQ/T 1-2026" }
+
+    it "includes the sector in the kind line without template padding" do
+      kinds = paragraphs(stage: 60).select { |row| row.first == "affff6" }
+      expect(kinds).to eq([["affff6", "中华人民共和国安全生产行业标准"], ["affff6", ""]])
+    end
+  end
+
   context "with a group standard" do
     let(:mandate) { "mandatory" }
     let(:scope) { "social-group" }

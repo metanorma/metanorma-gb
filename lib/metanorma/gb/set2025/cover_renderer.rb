@@ -68,7 +68,7 @@ module Metanorma
 
         def single_role_text(role, template_text)
           if role == "cover/kind"
-            return template_text.empty? ? "" : @router.designation
+            return template_text.empty? ? "" : present("standard_class")
           end
 
           field = FIELD_BY_ROLE[role]
