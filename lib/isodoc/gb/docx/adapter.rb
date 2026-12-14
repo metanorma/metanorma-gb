@@ -15,7 +15,9 @@ module IsoDoc
 
         def initialize(template_path: Templates.template_path,
                        style_mapping_config: STYLE_MAPPING_CONFIG, **)
-          super
+          # SET 2025 styles must not inherit ISO DIS rendering overrides.
+          super(template: :gb, template_path: template_path,
+                style_mapping_config: style_mapping_config)
         end
 
         private

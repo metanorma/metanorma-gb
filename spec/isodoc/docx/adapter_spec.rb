@@ -22,8 +22,7 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do
     )
   end
 
-  def compiled_sample
-    source = sample_source
+  def compiled_sample(source = sample_source)
     Dir.mktmpdir("gb-docx") do |dir|
       Dir.chdir(dir) do
         File.write("sample.adoc", source)
@@ -88,6 +87,26 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do
     expect(paragraphs(document, "//w:body/w:tbl//w:tc/w:p"))
       .to eq(expected_cells)
     expect(document.xpath("//w:body//w:drawing").size).to eq(1)
+  end
+
+  { "en" => "Sample — GB document", "zh" => "示例 — 国家标准" }
+    .each do |language, title|
+    context "with a #{language} document" do
+      let(:source) do
+        text = sample_source.sub(":language: en", ":language: #{language}")
+        language == "zh" ? text.sub(":script: Latn", ":script: Hans") : text
+      end
+      let(:titles) do
+        compiled_sample(source)
+          .xpath("//w:body/w:p[w:pPr/w:pStyle/@w:val='afffffffff8']")
+      end
+
+      it "uses the SET 2025 title style without a colour override",
+         :aggregate_failures do
+        expect(titles.map { |p| p.xpath(".//w:t").text }).to eq([title])
+        expect(titles.xpath(".//w:color")).to be_empty
+      end
+    end
   end
 
   describe "GB model parsing" do
