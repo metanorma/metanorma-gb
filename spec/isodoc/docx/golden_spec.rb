@@ -3,6 +3,7 @@
 require_relative "../../spec_helper"
 require_relative "../../../lib/isodoc/gb/docx/templates"
 require "uniword"
+require "uri"
 require "yaml"
 
 # The golden package spec lives alongside the other SET 2025 DOCX specs.
@@ -44,7 +45,7 @@ RSpec.describe IsoDoc::Gb::Docx::Templates do
       .element_children.to_h { |entry| [entry["Id"], entry["Target"]] }
     section.xpath("w:headerReference | w:footerReference").map do |ref|
       target = relationships.fetch(ref.at_xpath("@r:id").value)
-      File.expand_path(target, "/word").delete_prefix("/")
+      URI.join("file:///word/document.xml", target).path.delete_prefix("/")
     end
   end
 
