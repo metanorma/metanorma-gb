@@ -1,0 +1,144 @@
+# frozen_string_literal: true
+
+require "metanorma/iso/document"
+require "uniword"
+require "isodoc/iso/docx"
+require_relative "../numbering"
+
+module IsoDoc
+  module Gb
+    module Docx
+      module Renderers
+        # Standalone block renderer; the walker supplies a stable clause or
+        # figure/table scope, including when returning from a nested clause.
+        class BlocksRenderer
+          include IsoDoc::Iso::Docx::Renderers::Base
+          include IsoDoc::Iso::Docx::Renderers::NoteContent
+
+          def initialize(document:, template: "national", **)
+            super(**)
+            @numbering = document.model.numbering_configuration
+            @numbering_resolver = Numbering.new(template: template)
+            inventory = YAML.safe_load_file(
+              File.join(Numbering::DATA_DIR, "style_inventory.yml"),
+            ).fetch("templates").find { |entry| entry.fetch("key") == template }
+            @styles = inventory.fetch("styles").to_h do |style|
+              [style.fetch("name"), style]
+            end
+            @instances = {}
+          end
+
+          def render_note(note, doc, clause:, numbered: true)
+            @context.with_note do
+              render_block(note, doc,
+                           block_properties("note", clause, numbered))
+            end
+          end
+
+          def render_example(example, doc, clause:, numbered: true)
+            @context.with_example do
+              properties = block_properties("example", clause, numbered)
+              render_block(example, doc, properties)
+            end
+          end
+
+          # scope identifies the owning figure or table, not an individual fn.
+          def render_footnote(footnote, doc, scope:)
+            properties = block_properties("figure-table-footnote", scope, true)
+            render_block(footnote, doc, properties)
+          end
+
+          private
+
+          def block_properties(family, scope, numbered)
+            resolved = if numbered
+                         @numbering_resolver.resolve(family)
+                       else
+                         unnumbered_properties(family)
+                       end
+            key = [family, scope, numbered]
+            instance = @instances[key] ||= restart_instance(resolved)
+            resolved.merge(num_id: instance.num_id,
+                           continuation: continuation_style(family, numbered))
+          end
+
+          def unnumbered_properties(family)
+            name = family == "note" ? "标准文件_注：" : "标准文件_示例："
+            style = @styles.fetch(name)
+            { style_id: style.fetch("id"), num_id: style.fetch("num_id"),
+              ilvl: style.fetch("ilvl", "0") }
+          end
+
+          def continuation_style(family, numbered)
+            name = case family
+                   when "example" then "标准文件_示例后续"
+                   when "note" then numbered ? "注×:后续" : "注:后续"
+                   else "图表脚注说明"
+                   end
+            @styles.fetch(name).fetch("id")
+          end
+
+          def restart_instance(resolved)
+            source = source_instance(resolved.fetch(:num_id))
+            ilvl = resolved.fetch(:ilvl).to_i
+            instance = @numbering.add_instance(
+              abstract_num_id: source.abstract_num_id,
+            )
+            instance.lvl_overrides = source.lvl_overrides.reject do |entry|
+              entry.ilvl == ilvl
+            end
+            instance.lvl_overrides << start_override(source, ilvl)
+            instance
+          end
+
+          def source_instance(num_id)
+            @numbering.get_instance(num_id.to_i) ||
+              raise(ArgumentError, "Missing SET 2025 template numId #{num_id}")
+          end
+
+          def start_override(source, ilvl)
+            definition = @numbering.get_definition(source.abstract_num_id)
+            level = definition.levels.find { |entry| entry.ilvl == ilvl }
+            model = Uniword::Wordprocessingml
+            model::LevelOverride.new(
+              ilvl: ilvl,
+              startOverride: model::StartOverride.new(val: level.start_value),
+            )
+          end
+
+          def render_block(node, doc, properties)
+            children = body_children(node)
+            lead = children.shift if plain_paragraph?(children.first)
+            para = build_paragraph(properties.fetch(:style_id))
+            para.numbering(properties.fetch(:num_id), properties.fetch(:ilvl))
+            anchor_paragraph(node, para)
+            append_paragraph(lead, doc, para)
+            children.each { |child| render_child(child, doc, properties) }
+          end
+
+          def body_children(node)
+            block_children(node).reject do |child|
+              child.equal?(attribute_value(node, :fmt_fn_label))
+            end
+          end
+
+          def render_child(child, doc, properties)
+            return @walker.dispatch(child, doc) unless plain_paragraph?(child)
+
+            para = build_paragraph(properties.fetch(:continuation))
+            para.numbering(0)
+            append_paragraph(child, doc, para)
+          end
+
+          def append_paragraph(node, doc, para)
+            if node
+              anchor_paragraph(node, para)
+              @inline_renderer.render(node, para)
+            end
+            doc << para
+          end
+        end
+      end
+    end
+  end
+end
