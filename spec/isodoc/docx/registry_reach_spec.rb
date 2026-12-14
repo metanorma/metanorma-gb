@@ -234,4 +234,59 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
       dispatch(klass, "<p>Cannot append</p>")
     end.to raise_error(FrozenError)
   end
+
+  # The JIS adapter swallowed errors at zone level (rescue around the
+  # preface render), not in dispatch, so drive the public #convert and fail
+  # one node in each body zone: no rescue on the way up may return nil.
+  describe "rendering errors raised inside a body zone" do
+    let(:faulty_adapter) do
+      Class.new(described_class) do
+        private
+
+        def dispatch(node, doc)
+          if node.respond_to?(:id) && node.id == "reach-fault"
+            raise IndexError, "reach-fault"
+          end
+
+          super
+        end
+      end.new
+    end
+
+    def fault_paragraph
+      '<p id="reach-fault">Fault</p>'
+    end
+
+    def zone_document(zone)
+      fault = ->(name) { zone == name ? fault_paragraph : "" }
+      bibitem = '<bibitem id="reach-fault"><formattedref>Fault' \
+                "</formattedref></bibitem>"
+      <<~XML
+        <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="gb">
+          <bibdata type="standard"><language>en</language></bibdata>
+          <preface><foreword id="foreword"><title>Foreword</title>
+            <p>Foreword text.</p>#{fault.call(:preface)}</foreword></preface>
+          <sections><clause id="scope"><fmt-title depth="1">1<tab/>Scope</fmt-title>
+            <p>Scope text.</p>#{fault.call(:sections)}</clause></sections>
+          <annex id="annex"><title>Annex</title>
+            <p>Annex text.</p>#{fault.call(:annex)}</annex>
+          <bibliography><references id="refs" normative="false"><title>Bibliography</title>
+            #{bibitem if zone == :bibliography}</references></bibliography>
+        </metanorma>
+      XML
+    end
+
+    def convert_zone(zone)
+      Dir.mktmpdir("registry-reach-fault") do |dir|
+        faulty_adapter.convert(zone_document(zone),
+                               File.join(dir, "fault.docx"))
+      end
+    end
+
+    %i[preface sections annex bibliography].each do |zone|
+      it "propagates an error raised in the #{zone} zone out of #convert" do
+        expect { convert_zone(zone) }.to raise_error(IndexError, "reach-fault")
+      end
+    end
+  end
 end
