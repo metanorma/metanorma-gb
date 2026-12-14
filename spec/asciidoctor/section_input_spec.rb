@@ -63,13 +63,7 @@ RSpec.describe Metanorma::Gb do
 
 <contributor><role type="author"/><person>
 <name><surname>Author</surname></name>
-</person></contributor><contributor><role type="author"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="publisher"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="authority"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="proposer"/><organization>
+</person></contributor><contributor><role type="publisher"/><organization>
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>General Administration of Quality Supervision, Inspection and Quarantine; Standardization Administration of China</name>
@@ -216,13 +210,7 @@ OUTPUT
 
 <contributor><role type="author"/><person>
 <name><surname>Author</surname></name>
-</person></contributor><contributor><role type="author"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="publisher"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="authority"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="proposer"/><organization>
+</person></contributor><contributor><role type="publisher"/><organization>
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>中华人民共和国国家质量监督检验检疫总局 中国国家标准化管理委员会</name>
@@ -323,13 +311,7 @@ OUTPUT
 
 <contributor><role type="author"/><person>
 <name><surname>Author</surname></name>
-</person></contributor><contributor><role type="author"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="publisher"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="authority"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="proposer"/><organization>
+</person></contributor><contributor><role type="publisher"/><organization>
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>General Administration of Quality Supervision, Inspection and Quarantine; Standardization Administration of China</name>

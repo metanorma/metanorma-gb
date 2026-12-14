@@ -23,6 +23,14 @@ RSpec.describe Metanorma::Gb::Processor do
     expect(processor.version.to_s).to match(%r{^Metanorma::Gb })
   end
 
+  it "keeps an explicit GB authority among the organisation contributors" do
+    input = ASCIIDOC_BLANK_HDR.sub(":nodoc:", ":authority: GB\n:nodoc:")
+    xml = Nokogiri::XML(processor.input_to_isodoc(input, nil))
+    xml.remove_namespaces!
+    roles = xml.xpath("//bibdata/contributor[organization]/role/@type")
+    expect(roles.map(&:value)).to eq(%w[publisher authority issuer])
+  end
+
   it "generates IsoDoc XML from a blank document" do
     expect(processor.input_to_isodoc(<<~"INPUT", nil)).to be_xml_equivalent_to <<~"OUTPUT"
 
@@ -36,13 +44,7 @@ RSpec.describe Metanorma::Gb::Processor do
 
 <contributor><role type="author"/><person>
 <name><surname>Author</surname></name>
-</person></contributor><contributor><role type="author"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="publisher"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="authority"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="proposer"/><organization>
+</person></contributor><contributor><role type="publisher"/><organization>
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>General Administration of Quality Supervision, Inspection and Quarantine; Standardization Administration of China</name>
