@@ -13,6 +13,33 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
     adapter.instance_variable_get(:@registry)
   end
 
+  # The metanorma-iso fix named in the pending reason, applied to this one
+  # renderer instance only. With it in place the pending sample must reach
+  # the body, so the pending example turns red once upstream ships the fix.
+  let(:upstream_title_fix) do
+    Module.new do
+      private
+
+      def render_heading(section, doc)
+        titles = Array(section.title)
+        return super if titles.empty?
+
+        para = heading_paragraph
+        with_bookmark(section, para) do
+          titles.each { |title| inline_renderer.render_heading(title, para) }
+        end
+        doc << para
+      end
+
+      def heading_paragraph
+        para = build_unstyled_paragraph
+        style = resolver.heading_style([context.section_depth, 6].min)
+        para.style = style if style
+        para
+      end
+    end
+  end
+
   def text_fragments
     {
       "AdmonitionBlock" =>
@@ -40,9 +67,7 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
       "StandardReferencesSection" =>
         "<references><fmt-title>SAMPLE</fmt-title></references>",
       "ReferencesSection" =>
-        "<references-section><title>" \
-        "<content><content>SAMPLE</content></content>" \
-        "</title></references-section>",
+        "<references-section><title>SAMPLE</title></references-section>",
       "IsoTerm" => "<term><fmt-name>SAMPLE</fmt-name></term>",
       "BibliographicItem" =>
         "<bibitem><formattedref>SAMPLE</formattedref></bibitem>",
@@ -153,6 +178,14 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
             "BasicSection title collection whole and drops its text; fixed " \
             "upstream on metanorma/metanorma-iso card \"ReferencesRenderer" \
             "#render_heading: render each title element in order\""
+    expect_text_samples(upstream_drops)
+  end
+
+  it "lets the upstream title fix turn the pending sample green" do
+    upstream_drops.each do |name|
+      registry.lookup(registered_class(name)).singleton_class
+        .prepend(upstream_title_fix)
+    end
     expect_text_samples(upstream_drops)
   end
 
