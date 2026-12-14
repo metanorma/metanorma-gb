@@ -30,7 +30,9 @@ paragraph_styles:
   footnote_text: "affffff7" # fn/p
   contents_title: "affffff2" # toc/title
   toc_heading: "affffff2" # toc/title
-  terms: "afffffffffff5" # term[1]
+  # ISO emits the term number separately; the GB term[1] style inherits
+  # numbering and would number each preferred designation a second time.
+  terms: "affffb" # p (preferred designation only)
   cover_large: "affffffffff3" # cover/identifier
   cover_title: "affffffffff5" # cover/title
   cover_subtitle: "afffff7" # cover/title[@language=en]
