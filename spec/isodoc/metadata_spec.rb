@@ -4,6 +4,46 @@ require "nokogiri"
 require "htmlentities"
 
 RSpec.describe IsoDoc::Gb do
+  describe "Chinese presentation bibdata" do
+    [[nil, "征求意见稿"], ["review-discussion", "送审讨论稿"]].each do |category, label|
+      context "with draft category #{category || 'derived from stage 30'}" do
+        let(:input) do
+          Asciidoctor.convert(<<~ADOC, backend: :gb, header_footer: true)
+            = Document title
+            :docfile: test.adoc
+            :nodoc:
+            :novalid:
+            :language: zh
+            :script: Hans
+            :docnumber: 123
+            :doctype: recommendation
+            :mandate: recommended
+            :scope: national
+            :docstage: 30
+            #{":draft-category: #{category}" if category}
+
+          ADOC
+        end
+
+        let(:bibdata) do
+          output = IsoDoc::Gb::PresentationXMLConvert.new({})
+            .convert("test", input, true)
+          Nokogiri::XML(output).remove_namespaces!.at("//bibdata")
+        end
+
+        it "uses #{label} for the stage" do
+          expect(bibdata.xpath("status/stage[@language='zh']").map(&:text))
+            .to eq([label])
+        end
+
+        it "uses the GB recommended standard label" do
+          expect(bibdata.xpath("ext/doctype[@language='zh']").map(&:text))
+            .to eq(["推荐性标准"])
+        end
+      end
+    end
+  end
+
   it "processes IsoXML metadata in Chinese" do
     gbc = IsoDoc::Gb::WordConvert.new({})
     docxml, filename, dir = gbc.convert_init(<<~"INPUT", "test", true)
