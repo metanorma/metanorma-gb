@@ -3,6 +3,7 @@
 require "isodoc/iso/docx"
 require "metanorma/gb/document"
 require_relative "templates"
+require_relative "cover_renderer"
 
 module IsoDoc
   module Gb
@@ -21,6 +22,11 @@ module IsoDoc
         end
 
         private
+
+        def build_top_level_renderers
+          super
+          @cover_renderer = CoverRenderer.new
+        end
 
         def parse_xml(source)
           xml = if source.is_a?(String) && File.exist?(source)
