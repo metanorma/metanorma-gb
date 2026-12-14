@@ -67,6 +67,43 @@ RSpec.describe Metanorma::Gb do
     end
   end
 
+  describe "absent optional contributor organisations" do
+    let(:input) do
+      <<~INPUT
+        = Document title
+        :docfile: test.adoc
+        :prefix: T/AAA
+        :nodoc:
+        :novalid:
+
+      INPUT
+    end
+    let(:bibdata) do
+      output = Asciidoctor.convert(input, backend: :gb, header_footer: true)
+      Nokogiri::XML(output).remove_namespaces!.at("//bibdata")
+    end
+
+    %w[authority proposer].each do |role|
+      it "omits the #{role}" do
+        expect(bibdata.xpath("contributor[role/@type = '#{role}']")).to be_empty
+      end
+    end
+
+    it "omits author organisations" do
+      expect(bibdata.xpath("contributor[role/@type = 'author']/organization"))
+        .to be_empty
+    end
+
+    %w[publisher issuer].each do |role|
+      it "keeps the GB default for #{role}" do
+        name = bibdata.at_xpath(
+          "contributor[role/@type = '#{role}']/organization/name",
+        )
+        expect(name.text).to eq("GB")
+      end
+    end
+  end
+
   it "processes metadata" do
     expect(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)).to be_xml_equivalent_to <<~"OUTPUT"
 
@@ -179,13 +216,7 @@ RSpec.describe Metanorma::Gb do
 
 <docidentifier type="gb">T/AAA 123</docidentifier><docnumber>123</docnumber><contributor><role type="author"/><person>
 <name><surname>Author</surname></name>
-</person></contributor><contributor><role type="author"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="publisher"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="authority"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="proposer"/><organization>
+</person></contributor><contributor><role type="publisher"/><organization>
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>GB</name>
@@ -223,13 +254,7 @@ RSpec.describe Metanorma::Gb do
 
 <docidentifier type="gb">Q/BBB 123</docidentifier><docnumber>123</docnumber><contributor><role type="author"/><person>
 <name><surname>Author</surname></name>
-</person></contributor><contributor><role type="author"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="publisher"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="authority"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="proposer"/><organization>
+</person></contributor><contributor><role type="publisher"/><organization>
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>GB</name>
@@ -266,13 +291,7 @@ RSpec.describe Metanorma::Gb do
 
 <docidentifier type="gb">GB/Z 123</docidentifier><docnumber>123</docnumber><contributor><role type="author"/><person>
 <name><surname>Author</surname></name>
-</person></contributor><contributor><role type="author"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="publisher"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="authority"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="proposer"/><organization>
+</person></contributor><contributor><role type="publisher"/><organization>
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>General Administration of Quality Supervision, Inspection and Quarantine; Standardization Administration of China</name>
@@ -310,13 +329,7 @@ RSpec.describe Metanorma::Gb do
 
 <docidentifier type="gb">DB81/123</docidentifier><docnumber>123</docnumber><contributor><role type="author"/><person>
 <name><surname>Author</surname></name>
-</person></contributor><contributor><role type="author"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="publisher"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="authority"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="proposer"/><organization>
+</person></contributor><contributor><role type="publisher"/><organization>
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>Hong Kong Special Administrative Region</name>
@@ -352,13 +365,7 @@ RSpec.describe Metanorma::Gb do
 
 <docidentifier type="gb">DBGB/123</docidentifier><docnumber>123</docnumber><contributor><role type="author"/><person>
 <name><surname>Author</surname></name>
-</person></contributor><contributor><role type="author"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="publisher"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="authority"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="proposer"/><organization>
+</person></contributor><contributor><role type="publisher"/><organization>
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>GB</name>
@@ -396,13 +403,7 @@ RSpec.describe Metanorma::Gb do
 
 <docidentifier type="gb">DBGB/123</docidentifier><docnumber>123</docnumber><contributor><role type="author"/><person>
 <name><surname>Author</surname></name>
-</person></contributor><contributor><role type="author"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="publisher"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="authority"/><organization>
-<name>GB</name>
-</organization></contributor><contributor><role type="proposer"/><organization>
+</person></contributor><contributor><role type="publisher"/><organization>
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>GB</name>
