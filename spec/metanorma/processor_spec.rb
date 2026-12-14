@@ -2,6 +2,8 @@ require "spec_helper"
 
 require "metanorma"
 require "fileutils"
+require "tmpdir"
+require "zip"
 
 RSpec.describe Metanorma::Gb::Processor do
 
@@ -15,12 +17,46 @@ RSpec.describe Metanorma::Gb::Processor do
 
   it "registers output formats against metanorma" do
     expect(processor.output_formats.sort.to_s).to be_xml_equivalent_to <<~"OUTPUT"
-[[:doc, "doc"], [:html, "html"], [:pdf, "pdf"], [:presentation, "presentation.xml"], [:rxl, "rxl"], [:xml, "xml"]]
+      [[:doc, "doc"], [:docx, "docx"], [:html, "html"], [:pdf, "pdf"], [:presentation, "presentation.xml"], [:rxl, "rxl"], [:xml, "xml"]]
     OUTPUT
   end
 
   it "registers version against metanorma" do
     expect(processor.version.to_s).to match(%r{^Metanorma::Gb })
+  end
+
+  def write_presentation(processor)
+    source = "#{ASCIIDOC_BLANK_HDR}\n== Scope\n\nProcessor body text.\n"
+    semantic = processor.input_to_isodoc(source, nil)
+    processor.output(semantic, "sample.xml", "sample.presentation.xml",
+                     :presentation)
+  end
+
+  def compiled_body(processor, format, from_file)
+    Dir.mktmpdir("gb-processor") do |dir|
+      Dir.chdir(dir) do
+        write_presentation(processor)
+        xml = File.read("sample.presentation.xml") unless from_file
+        processor.output(xml, "sample.presentation.xml", "sample.docx", format)
+        Zip::File.open("sample.docx") do |zip|
+          return Nokogiri::XML(zip.read("word/document.xml"))
+        end
+      end
+    end
+  end
+
+  %i[doc docx].each do |format|
+    it "uses presentation XML for #{format}" do
+      expect(processor.use_presentation_xml(format)).to be true
+    end
+  end
+
+  %i[doc docx].product([false, true]).each do |format, from_file|
+    it "compiles #{format} from #{from_file ? 'a file' : 'XML'}" do
+      document = compiled_body(processor, format, from_file)
+      expect(document.xpath("//w:body//w:t").map(&:text))
+        .to include("Processor body text.")
+    end
   end
 
   it "keeps an explicit GB authority among the organisation contributors" do

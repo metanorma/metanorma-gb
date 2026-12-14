@@ -1,4 +1,5 @@
 require "metanorma/processor"
+require "isodoc/gb/docx"
 
 module Metanorma
   module Gb
@@ -14,8 +15,13 @@ module Metanorma
         super.merge(
           html: "html",
           doc: "doc",
+          docx: "docx",
           pdf: "pdf",
         )
+      end
+
+      def use_presentation_xml(ext)
+        %i[doc docx].include?(ext) || super
       end
 
       def version
@@ -59,8 +65,10 @@ module Metanorma
                  script: options[:script] || "Latn",
                  fonts: fonts.empty? ? nil : fonts
           ).convert(inname, isodoc_node, nil, outname)
-        when :doc
-          IsoDoc::Gb::WordConvert.new(options).convert(inname, isodoc_node, nil, outname)
+        when :doc, :docx
+          IsoDoc::Gb::Docx::Adapter.new.convert(
+            isodoc_node || File.read(inname), outname
+          )
         when :pdf
           IsoDoc::Gb::PdfConvert.new(options).convert(inname, isodoc_node, nil, outname)
         when :presentation
