@@ -124,25 +124,7 @@ BLANK_HDR = <<~"HDR"
            </person>
          </contributor>
          <contributor>
-           <role type="author"/>
-           <organization>
-             <name>GB</name>
-           </organization>
-         </contributor>
-         <contributor>
            <role type="publisher"/>
-           <organization>
-             <name>GB</name>
-           </organization>
-         </contributor>
-         <contributor>
-           <role type="authority"/>
-           <organization>
-             <name>GB</name>
-           </organization>
-         </contributor>
-         <contributor>
-           <role type="proposer"/>
            <organization>
              <name>GB</name>
            </organization>

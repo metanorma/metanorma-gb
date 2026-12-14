@@ -28,8 +28,8 @@ module Metanorma
         end
       end
 
-      def metadata_contributor1(node, xml, type, role)
-        contrib = node.attr(type) || "GB"
+      def metadata_contributor1(node, xml, type, role, default: "GB")
+        contrib = node.attr(type) || default or return
         contrib.split(/, ?/).each do |c|
           xml.contributor do |x|
             x.role **{ type: role }
@@ -193,18 +193,22 @@ module Metanorma
 
       def metadata_author(node, xml)
         metadata_author_personal(node, xml)
-        metadata_contributor1(node, xml, "author-committee", "author")
+        metadata_contributor1(node, xml, "author-committee", "author",
+                              default: nil)
         i = 2
         while node.attr("author-committee_#{i}") do
-          metadata_contributor1(node, xml, "author-committee_#{i}", "author")
+          metadata_contributor1(node, xml, "author-committee_#{i}", "author",
+                                default: nil)
           i += 1
         end
       end
 
       def metadata_publisher(node, xml)
         metadata_contributor1(node, xml, "publisher", "publisher")
-        metadata_contributor1(node, xml, "authority", "authority")
-        metadata_contributor1(node, xml, "proposer", "proposer")
+        metadata_contributor1(node, xml, "authority", "authority",
+                              default: nil)
+        metadata_contributor1(node, xml, "proposer", "proposer",
+                              default: nil)
         metadata_contributor1(node, xml, "issuer", "issuer")
       end
 
