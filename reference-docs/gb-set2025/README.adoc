@@ -33,3 +33,33 @@ The cover fields the forms capture: ICS, CCS, 标准称谓, 文件编号 (prefix
 number, year), 替换文件编号, 标准名称, 英文名称, 一致性程度标识, 文稿类别
 (工作组讨论稿, 征求意见稿, 送审讨论稿, 送审稿, 报批稿), 草案完成时间, the
 patent feedback notice for drafts, 发布日期, 实施日期, 发布部门, 密级.
+
+== Which `templatelist.config` templates Metanorma covers
+
+Decision on metanorma/metanorma-gb#225 (companion documents of the drafting
+process). `config/templatelist.config` lists four groups of templates:
+
+[cols="3,3,3",options="header"]
+|===
+| Group (prefix in `templatelist.config`) | Templates | In Metanorma
+
+| 标准文件_ — drafting-process forms
+| 标准编制说明 (drafting explanation)
+| Authored with `:doctype: drafting-explanation`.
+
+| 标准文件_ — drafting-process forms
+| 标准会签页, 技术标准复审项目汇总表, 技术标准函审报告, 技术标准函审单,
+  技术标准计划项目汇总表, 技术标准审查代表名单, 技术标准项目立项申请表,
+  技术标准征求意见表, 技术标准征求意见汇总及处理表
+| Not authored in Metanorma (forms); see metanorma/metanorma-gb#225.
+
+| 技术图文_ — technical drawings and text
+| 安全关键件明细表, 标识件表, 采购规范模板, 电磁计算单, 关键项点表, 技术条件,
+  失效模式分析表, 试验大纲, 试制总结, 首件检验明细表, 文件目录, 用户手册,
+  重要度分级表
+| Not authored in Metanorma; see metanorma/metanorma-gb#225.
+
+| 企业标准_ — enterprise templates
+| 中车永济电机有限公司企业标准, 中国中车股份有限公司企业标准
+| Not authored in Metanorma (company-specific); see metanorma/metanorma-gb#225.
+|===
