@@ -80,6 +80,14 @@ RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeC
     expect(xml.at("//bibdata/status/stage[@language='zh']").text).to eq("征求意见稿")
   end
 
+  it "renders the composed title on the DOCX cover" do
+    expect(cover).to include("《棉短绒》编制说明")
+  end
+
+  it "omits classification and publication dates from the DOCX cover" do
+    expect(cover.join("\n")).not_to match(/ICS|CCS|发布|实施/)
+  end
+
   it "retains the draft number on the Word cover" do
     expect(cover).to include("GB/T 20223")
   end
@@ -119,6 +127,10 @@ RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeC
     let(:input) do
       super().sub('<stage abbreviation="CD">30</stage>',
                   '<stage abbreviation="IS">60</stage>')
+    end
+
+    it "shows the published stage label on the DOCX cover" do
+      expect(cover).to include("（标准）")
     end
 
     it "shows the published stage label on the HTML cover" do
