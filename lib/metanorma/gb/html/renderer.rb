@@ -58,13 +58,16 @@ module Metanorma
         def front_matter_assigns(doc)
           bibdata = doc.bibdata
           super.merge(bibdata ? cover_assigns(bibdata) : {})
+            .merge("print_header_id" => print_header_id(bibdata))
         end
 
         def render_coverpage(doc)
           bibdata = doc.bibdata
           return "" unless bibdata
 
-          render_liquid("cover.html.liquid", cover_assigns(bibdata))
+          assigns = cover_assigns(bibdata)
+            .merge("print_header_id" => print_header_id(bibdata))
+          render_liquid("cover.html.liquid", assigns)
         end
 
         def cover_assigns(bibdata)
@@ -218,6 +221,16 @@ module Metanorma
           ids = Array(safe_attr(bibdata, :doc_identifier))
           id = ids.find { |d| safe_attr(d, :type) == "gb" } || ids.first
           cover_date_text(safe_attr(id, :value))
+        end
+
+        def print_header_id(bibdata)
+          identifier = cover_doc_id(bibdata)
+          return identifier if identifier.to_s.empty?
+          return identifier if /—[0-9]{4}\z/.match?(identifier.strip)
+
+          copyright = Array(safe_attr(bibdata, :copyright)).first
+          year = cover_date_text(safe_attr(copyright, :from))
+          year.to_s.empty? ? identifier : "#{identifier}—#{year}"
         end
 
         def cover_supersedes(bibdata)
