@@ -24,15 +24,15 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
       "national" =>
         "d247078f347a9d8f3496b94257ece657960f00458593473dcad2a0801a8f3de6",
       "guidance" =>
-        "b4412a916fc7b32ceb0fc5b53714d59db2b7270413ff39cbda59be58009bdfbc",
+        "cdf1e6b8f07c39a114ce4b4be25f0dc735dcee32222ee4602ebe9aca2b66dc6d",
       "local" =>
-        "cbddadb322cedd29f674ff1cbc0e436e97e1cffa6d279cccbe82980e439cbbd4",
+        "f7d6c4eabb15fff819753719192d1b8666b38f1a7529421a972bf90837996c2b",
       "sector" =>
-        "c81ef6bfed21d14c89d04501054b2fbb3dfbf5ebba1f27a33da2daca0e9e8850",
+        "3a0826c743206cf128f6fb36d31c27c8c3a7ae524e6c81d0c0bb53fa31ff42f9",
       "enterprise" =>
-        "dbd8116018ce7179841d214145e4fbd82ba3d616ea25af133c7e4e1133c01488",
+        "8115f15aa02cc41b9c88e794d239e737e8877710e9b94d796063aee8f6e6df53",
       "group" =>
-        "409fda3c2a6dc2080134cdc1baf05f7d2c9ca56d6e59247fcea1092cfe426dcb",
+        "27f008f18e6d817643cd19c1d80433c89e52137a8ae5f28828edefaaca23097e",
     }
   end
 
