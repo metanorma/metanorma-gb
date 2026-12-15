@@ -1,5 +1,6 @@
 require "spec_helper"
 require "tmpdir"
+require "zip"
 require "metanorma/gb/document"
 require "metanorma/gb/html"
 require "metanorma/html/generator"
@@ -56,17 +57,26 @@ RSpec.describe Metanorma::Gb::Converter do
 
   def word_page(presentation_xml)
     Dir.mktmpdir do |dir|
-      path = File.join(dir, "test")
-      intro = File.join(dir, "intro.html")
-      File.write(intro, "<div>WORDTOC</div>")
-      IsoDoc::Gb::WordConvert.new(wordintropage: intro)
-        .convert(path, presentation_xml)
-      Nokogiri::HTML(File.read("#{path}.doc", encoding: "UTF-8"))
+      path = File.join(dir, "test.docx")
+      IsoDoc::Gb::Docx::Adapter.new.convert(presentation_xml, path)
+      Zip::File.open(path) do |zip|
+        Nokogiri::XML(zip.read("word/document.xml"))
+      end
     end
   end
 
   def fo_ns
     { "fo" => "http://www.w3.org/1999/XSL/Format" }
+  end
+
+  def word_foreword_paragraphs
+    document = word_page(presentation)
+    heading = document.at_xpath(
+      "//w:p[w:bookmarkStart[@w:name='#{foreword_id}']]",
+    )
+    heading.xpath("following-sibling::w:p").take_while do |paragraph|
+      !paragraph.at_xpath("w:pPr/w:sectPr")
+    end
   end
 
   def keep_renderer_fo
@@ -96,8 +106,7 @@ RSpec.describe Metanorma::Gb::Converter do
   end
 
   it "prints the lines in the Word output" do
-    foreword = word_page(presentation).at_css("a[name='#{foreword_id}']").parent
-    expect(credit_lines(foreword.css("p"))).to eq(sentences)
+    expect(credit_lines(word_foreword_paragraphs)).to eq(sentences)
   end
 
   it "prints the lines in the PDF output" do
