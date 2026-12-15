@@ -127,7 +127,6 @@ RSpec.describe Metanorma::Gb do
 
   it "converts a blank document" do
     FileUtils.rm_f "test.html"
-    FileUtils.rm_f "test.doc"
     FileUtils.rm_f "test.pdf"
     css_before = File.read(stylesheet)
     expect(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)).to be_xml_equivalent_to(<<~"OUTPUT").with_profile(:spec_friendly)
@@ -213,104 +212,8 @@ RSpec.describe Metanorma::Gb do
       </metanorma>
     OUTPUT
     expect(File.exist?("test.html")).to be true
-    expect(File.exist?("test.doc")).to be true
     expect(File.exist?("test.pdf")).to be true
     expect(File.read(stylesheet)).to eq css_before
-  end
-
-  it "uses Roman fonts" do
-    FileUtils.rm_f "test.doc"
-    Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
-      = Document title
-      Author
-      :docfile: test.adoc
-      :novalid:
-      :script: Latn
-      :no-pdf:
-
-    INPUT
-    html = File.read("test.doc", encoding: "utf-8")
-    expect(html).to match(%r[\bpre[^{]+\{[^{]+font-family: "Courier New", monospace;]m)
-    expect(html).to match(%r[body[^{]+\{[^{]+font-family: "Cambria", serif;]m)
-    expect(html).to match(%r[\.h2Annex[^{]+\{[^{]+font-family: "Calibri", sans-serif;]m)
-    expect(html).to match(%r[\.standard_class[^{]+\{[^{]+font-family: "Cambria", serif;]m)
-  end
-
-  it "uses Roman fonts, local scope" do
-    FileUtils.rm_f "test.doc"
-    Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
-      = Document title
-      Author
-      :docfile: test.adoc
-      :novalid:
-      :script: Latn
-      :scope: local
-      :no-pdf:
-
-    INPUT
-    html = File.read("test.doc", encoding: "utf-8")
-    expect(html).to match(%r[\bpre[^{]+\{[^{]+font-family: "Courier New", monospace;]m)
-    expect(html).to match(%r[body[^{]+\{[^{]+font-family: "Cambria", serif;]m)
-    expect(html).to match(%r[\.h2Annex[^{]+\{[^{]+font-family: "Calibri", sans-serif;]m)
-    expect(html).to match(%r[\.standard_class[^{]+\{[^{]+font-family: "Calibri", sans-serif;]m)
-  end
-
-  it "uses default Chinese fonts" do
-    FileUtils.rm_f "test.doc"
-    Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
-      = Document title
-      Author
-      :docfile: test.adoc
-      :novalid:
-      :no-pdf:
-
-    INPUT
-    html = File.read("test.doc", encoding: "utf-8")
-    expect(html).to match(%r[\bpre[^{]+\{[^{]+font-family: "Courier New", monospace;]m)
-    expect(html).to match(%r[body[^{]+\{[^{]+font-family: "SimSun", serif;]m)
-    expect(html).to match(%r[\.h2Annex[^{]+\{[^{]+font-family: "SimHei", sans-serif;]m)
-    expect(html).to match(%r[\.standard_class[^{]+\{[^{]+font-family: "SimSun", serif;]m)
-  end
-
-  it "uses Chinese fonts, local scope" do
-    FileUtils.rm_f "test.doc"
-    Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
-      = Document title
-      Author
-      :docfile: test.adoc
-      :novalid:
-      :script: Hans
-      :scope: local
-      :no-pdf:
-
-    INPUT
-    html = File.read("test.doc", encoding: "utf-8")
-    expect(html).to match(%r[\bpre[^{]+\{[^{]+font-family: "Courier New", monospace;]m)
-    expect(html).to match(%r[body[^{]+\{[^{]+font-family: "SimSun", serif;]m)
-    expect(html).to match(%r[\.h2Annex[^{]+\{[^{]+font-family: "SimHei", sans-serif;]m)
-    expect(html).to match(%r[\.standard_class[^{]+\{[^{]+font-family: "SimHei", sans-serif;]m)
-  end
-
-  it "uses specified fonts" do
-    FileUtils.rm_f "test.doc"
-    Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
-      = Document title
-      Author
-      :docfile: test.adoc
-      :novalid:
-      :script: Hans
-      :body-font: Zapf Chancery
-      :header-font: Comic Sans
-      :monospace-font: Andale Mono
-      :title-font: Symbol
-      :no-pdf:
-
-    INPUT
-    html = File.read("test.doc", encoding: "utf-8")
-    expect(html).to match(%r[\bpre[^{]+\{[^{]+font-family: "Andale Mono";]m)
-    expect(html).to match(%r[body[^{]+\{[^{]+font-family: "Zapf Chancery";]m)
-    expect(html).to match(%r[\.h2Annex[^{]+\{[^{]+font-family: "Comic Sans";]m)
-    expect(html).to match(%r[\.standard_class[^{]+\{[^{]+font-family: Symbol;]m)
   end
 
   it "states the security classification" do
@@ -359,7 +262,6 @@ RSpec.describe Metanorma::Gb do
   end
 
   it "does contributor cleanup" do
-    FileUtils.rm_f "test.doc"
     expect(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)).to be_xml_equivalent_to(<<~"OUTPUT").with_profile(:spec_friendly)
 
       = Document title

@@ -4,6 +4,10 @@ require "nokogiri"
 require "htmlentities"
 
 RSpec.describe IsoDoc::Gb do
+  let(:gbc) do
+    IsoDoc::Gb::PresentationXMLConvert.new(language: "zh", script: "Hans")
+  end
+
   describe "drafting-explanation metadata" do
     {
       "zh" => ["Hans", "编制说明", "《棉短绒》编制说明", "征求意见稿"],
@@ -11,9 +15,8 @@ RSpec.describe IsoDoc::Gb do
                "Drafting explanation for Cotton linter", "Draft for comments"],
     }.each do |lang, (script, label, title, stage)|
       context "with language #{lang}" do
-        let(:converter) { IsoDoc::Gb::WordConvert.new({}) }
         let(:xml) do
-          converter.convert_init(<<~XML, "test", true).first
+          gbc.convert_init(<<~XML, "test", true).first
             <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="semantic" flavor="gb">
               <bibdata type="standard">
                 <title type="title-main" language="zh">棉短绒</title>
@@ -28,7 +31,7 @@ RSpec.describe IsoDoc::Gb do
         end
 
         it "composes the title and retains the draft number and category" do
-          expect(converter.info(xml, nil)).to include(
+          expect(gbc.info(xml, nil)).to include(
             drafting_explanation: true, doctype_display: label,
             doctitle: title, docidentifier: "GB/T 20223", stageabbr: stage
           )
@@ -78,7 +81,6 @@ RSpec.describe IsoDoc::Gb do
   end
 
   it "processes IsoXML metadata in Chinese" do
-    gbc = IsoDoc::Gb::WordConvert.new({})
     docxml, filename, dir = gbc.convert_init(<<~"INPUT", "test", true)
     <gb-standard xmlns="http://riboseinc.com/gbstandard">
 <bibdata type="standard">
@@ -185,7 +187,6 @@ RSpec.describe IsoDoc::Gb do
   end
 
   it "processes IsoXML metadata in English" do
-    gbc = IsoDoc::Gb::WordConvert.new({})
     docxml, filename, dir = gbc.convert_init(<<~"INPUT", "test", true)
         <gb-standard xmlns="http://riboseinc.com/gbstandard">
 <bibdata type="standard">
@@ -291,7 +292,6 @@ RSpec.describe IsoDoc::Gb do
   end
 
   it "defaults to processesing IsoXML metadata in Chinese" do
-    gbc = IsoDoc::Gb::WordConvert.new({})
     docxml, filename, dir = gbc.convert_init(<<~"INPUT", "test", true)
     <gb-standard xmlns="http://riboseinc.com/gbstandard">
 <bibdata type="standard">
@@ -395,7 +395,6 @@ RSpec.describe IsoDoc::Gb do
   end
 
   it "processes equivalent ISO doc; no part number; draft > 1; no iteration; published status; local scope" do
-    gbc = IsoDoc::Gb::WordConvert.new({})
     docxml, filename, dir = gbc.convert_init(<<~"INPUT", "test", true)
     <gb-standard xmlns="http://riboseinc.com/gbstandard">
 <bibdata type="standard">
@@ -494,7 +493,6 @@ RSpec.describe IsoDoc::Gb do
   end
 
   it "processes non-equivalent ISO doc; no part number; draft > 1; no iteration; published status; enterprise scope" do
-    gbc = IsoDoc::Gb::WordConvert.new({})
     docxml, filename, dir = gbc.convert_init(<<~"INPUT", "test", true)
     <gb-standard xmlns="http://riboseinc.com/gbstandard">
 <bibdata type="standard">
@@ -593,7 +591,6 @@ RSpec.describe IsoDoc::Gb do
   end
 
   it "processes non-equivalent ISO doc; no part number; draft > 1; no iteration; published status; national scope" do
-    gbc = IsoDoc::Gb::WordConvert.new({})
     docxml, filename, dir = gbc.convert_init(<<~"INPUT", "test", true)
     <gb-standard xmlns="http://riboseinc.com/gbstandard">
 <bibdata type="standard">
@@ -692,7 +689,6 @@ RSpec.describe IsoDoc::Gb do
   end
 
   it "processes non-equivalent ISO doc; no part number; draft > 1; no iteration; published status; group scope" do
-    gbc = IsoDoc::Gb::WordConvert.new({})
     docxml, filename, dir = gbc.convert_init(<<~"INPUT", "test", true)
     <gb-standard xmlns="http://riboseinc.com/gbstandard">
 <bibdata type="standard">

@@ -131,8 +131,6 @@ module Metanorma
         presentation_xml_converter(node).convert(@filename + ".xml")
         html_converter(node).convert(@filename + ".presentation.xml", 
                                      nil, false, "#{@filename}.html")
-        Processor.new.output(nil, "#{@filename}.presentation.xml",
-                             "#{@filename}.doc", :doc)
         pdf_converter(node)&.convert(@filename + ".presentation.xml", 
                                      nil, false, "#{@filename}.pdf")
       end

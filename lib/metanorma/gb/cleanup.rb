@@ -1,4 +1,5 @@
 require "gb_agencies"
+require "isodoc/gb/base_convert"
 
 module Metanorma
   module Gb
@@ -116,7 +117,8 @@ module Metanorma
       end
 
       def omit_docid_prefix(prefix)
-        IsoDoc::Gb::WordConvert.new({}).omit_docid_prefix(prefix)
+        IsoDoc::Gb::PresentationXMLConvert.new({})
+          .extend(IsoDoc::Gb::BaseConvert).omit_docid_prefix(prefix)
       end
 
       # gb ships boilerplate.xml (standoc's XML boilerplate), not iso's
