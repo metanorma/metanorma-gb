@@ -3,6 +3,42 @@ require "tmpdir"
 
 # The card specifies this path for the package and checker integration spec.
 RSpec.describe Set2025::StyleSetCheck do # rubocop:disable RSpec/SpecFilePathFormat
+  let(:configured_styles) do
+    path = File.expand_path(
+      "../../reference-docs/gb-set2025/config/styles.config", __dir__
+    )
+    Nokogiri::XML(File.read(path)) { |config| config.strict.nonet }
+      .xpath("//stylename").map { |name| name.text.strip }.uniq
+  end
+
+  %w[国家标准_GB-T 国家标准化指导性技术文件_GB-Z 地方标准_DB
+     行业标准 企业标准_Q 团体标准_T].each do |template|
+    it "accepts #{template} with the real styles.config list" do
+      path = File.expand_path(
+        "../../data/gb/templates/set2025/#{template}.dotx", __dir__
+      )
+      package = Set2025::DocxPackage.new(path)
+
+      expect(described_class.violations(package, configured_styles)).to be_empty
+    end
+  end
+
+  it "rejects foreign paragraph and run styles with the real configuration" do
+    package = fixture(paragraph: "ForeignBody", run: "ForeignRun")
+
+    expect(described_class.violations(package, configured_styles))
+      .to contain_exactly("Foreign style: ForeignBody",
+                          "Foreign style: ForeignRun")
+  end
+
+  it "requires definitions for the additional template styles" do
+    package = fixture(paragraph: "标准称谓", run: "发布", defined: false)
+
+    expect(described_class.violations(package, configured_styles))
+      .to contain_exactly("Missing style definition: 标准称谓",
+                          "Missing style definition: 发布")
+  end
+
   def fixture(paragraph: "Body", run: "Emphasis", defined: true, names: {})
     namespace = Set2025::DocxPackage::WORD_NAMESPACE
     document = <<~XML
