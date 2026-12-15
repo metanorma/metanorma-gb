@@ -242,12 +242,12 @@
 					<fo:block text-align="center" margin-top="24mm">
 						<xsl:if test="$bibdata/mn:title[@language='zh' and normalize-space(.) != '']">
 							<fo:block font-family="SimSun, {$font_noto_serif}" font-size="26pt" line-height="130%">
-								<xsl:call-template name="insertTitle"><xsl:with-param name="lang" select="'zh'"/></xsl:call-template>
+								<xsl:call-template name="insertCoverTitle"><xsl:with-param name="lang" select="'zh'"/></xsl:call-template>
 							</fo:block>
 						</xsl:if>
 						<xsl:if test="$bibdata/mn:title[@language='en' and normalize-space(.) != '']">
 							<fo:block font-family="Cambria, {$font_noto_serif}" font-size="14pt" margin-top="10mm">
-								<xsl:call-template name="insertTitle"><xsl:with-param name="lang" select="'en'"/></xsl:call-template>
+								<xsl:call-template name="insertCoverTitle"><xsl:with-param name="lang" select="'en'"/></xsl:call-template>
 							</fo:block>
 						</xsl:if>
 						<xsl:if test="normalize-space($cover/mn:gb-iso-relation) != ''">
@@ -389,6 +389,16 @@
 			</fo:page-sequence>
 
 		</fo:root>
+	</xsl:template>
+
+	<!-- Match the HTML cover: join nonempty title components in intro/main/part order. -->
+	<xsl:template name="insertCoverTitle">
+		<xsl:param name="lang" select="'en'"/>
+		<xsl:for-each select="/mn:metanorma/mn:bibdata/mn:title[@language = $lang and (@type = 'title-intro' or @type = 'title-main' or @type = 'title-part') and normalize-space(.) != '']">
+			<xsl:sort select="@type"/>
+			<xsl:if test="position() != 1"><xsl:text> — </xsl:text></xsl:if>
+			<xsl:value-of select="."/>
+		</xsl:for-each>
 	</xsl:template>
 
 	<xsl:template name="insertTitle">
