@@ -66,6 +66,37 @@ module IsoDoc
         elem.replace(l10n("[#{@i18n.source}:#{esc sources}]"))
       end
 
+      # Unfetched GB references need not have type="standard". Cite their
+      # identifier in term sources, rather than the short bibliography text.
+      def fmt_origin_cite_full?(elem)
+        gb_source_identifier(elem) ? false : super
+      end
+
+      def anchor_linkend(node, linkend)
+        if node.name == "fmt-origin" && !node["style"] &&
+            (identifier = gb_source_identifier(node))
+          return docid_l10n(identifier)
+        end
+
+        super
+      end
+
+      def insert_biblio_callout(elem)
+        origin = source_semx(elem)
+        return if origin && gb_source_identifier(origin)
+
+        super
+      end
+
+      def gb_source_identifier(origin)
+        return unless @lang == "zh"
+
+        bib = @bibitem_lookup[origin["bibitemid"]] or return
+        identifier = bib.xpath(ns("./docidentifier"))
+          .map(&:text).find { |id| /\AGB(?:\/T)?[\s\u00a0]+\d/.match?(id) }
+        identifier&.sub(/-(\d{4})\z/, '—\1')
+      end
+
       # GB/T 1.1—2020 sets the identifier and the title of a reference
       # apart with an ideographic space, never a comma.
       def norm_ref_entry_code(_ordinal, ids, _standard, datefn, _bib)
