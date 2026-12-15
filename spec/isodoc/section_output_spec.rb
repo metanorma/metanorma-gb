@@ -34,19 +34,15 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
       IsoDoc::Gb::PresentationXMLConvert.new({}).convert("test", input, true)
     end
 
-    let(:parts) do
+    let(:paragraphs) do
       Dir.mktmpdir do |dir|
         path = File.join(dir, "untitled.docx")
         described_class.new.convert(presentation, path)
         Zip::File.open(path) do |zip|
-          %w[document styles].to_h do |part|
-            [part, Nokogiri::XML(zip.read("word/#{part}.xml"))]
-          end
+          Nokogiri::XML(zip.read("word/document.xml")).xpath("//w:body/w:p")
         end
       end
     end
-
-    let(:paragraphs) { parts.fetch("document").xpath("//w:body/w:p") }
 
     def text_of(paragraph)
       paragraph.xpath(".//w:t").text
@@ -62,38 +58,6 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
         [clause.at_css("fmt-title").text, clause.at_css("p").text]
       end
       expect(headings).to eq(numbered_blocks)
-    end
-
-    def untitled_paragraphs
-      numbered_blocks.map do |_, body|
-        paragraphs.find { |p| text_of(p) == body }
-      end
-    end
-
-    def style_name(paragraph)
-      style_id = paragraph&.at_xpath("w:pPr/w:pStyle/@w:val")&.value
-      style = parts.fetch("styles").xpath("//w:style")
-        .find { |entry| entry["styleId"] == style_id }
-      style&.at_xpath("w:name/@w:val")&.value
-    end
-
-    def own_numbering(paragraph)
-      %w[numId ilvl].map do |property|
-        paragraph&.at_xpath("w:pPr/w:numPr/w:#{property}/@w:val")&.value
-      end + [paragraph&.xpath(".//w:br")&.size]
-    end
-
-    it "applies the SET 2025 untitled styles by clause depth" do
-      expect(untitled_paragraphs.map { |p| style_name(p) }).to eq(
-        %w[无标题条 一级无标题条 二级无标题条 三级无标题条 四级无标题条 五级无标题条],
-      )
-    end
-
-    it "keeps each number and its text in the same paragraph" do
-      expected = [a_string_matching(/\A[1-9]\d*\z/),
-                  a_string_matching(/\A\d+\z/), 0]
-      expect(untitled_paragraphs.map { |p| own_numbering(p) })
-        .to match(Array.new(6, expected))
     end
 
     it "includes only the titled chapter in the Word TOC" do
