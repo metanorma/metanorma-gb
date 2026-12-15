@@ -7478,6 +7478,9 @@
 	<!-- origin -->
 	<!-- modification -->
 	<!-- ====== -->
+	<!-- Semantic term sources are rendered by their formatted termsource sibling. -->
+	<xsl:template match="*[local-name() = 'term']/*[local-name() = 'source']" priority="2"/>
+
 	<xsl:template match="*[local-name() = 'termsource']" name="termsource">
 		<fo:block xsl:use-attribute-sets="termsource-style">
 
