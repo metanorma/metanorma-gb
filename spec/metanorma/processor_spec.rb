@@ -125,7 +125,7 @@ RSpec.describe Metanorma::Gb::Processor do
 <presentation-metadata><document-scheme>2024</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels></presentation-metadata></metanorma-extension>
 <boilerplate>
   
-</boilerplate><sections> </sections>
+</boilerplate><preface><foreword><title>Foreword</title><p id="_d2c93ff8-9a46-7153-459e-69d1b27b82d4">Main drafters of this document: Author.</p></foreword></preface><sections> </sections>
 </metanorma>
     OUTPUT
   end

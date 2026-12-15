@@ -24,10 +24,10 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::FigureRenderer do # rubocop:disable 
     XML
   end
 
-  # The ISO figure renderer dispatches a figure's key list through the
-  # walker; these figures carry none, so a walker that renders nothing does.
-  def walker
-    IsoDoc::Iso::Docx::Renderers::Walker.new(->(_node, _doc) {})
+  # metanorma-iso dispatches the figure's key list even when it is empty
+  # ([]), so the renderer needs a walker to hand it to.
+  def no_op_walker
+    Class.new { def dispatch(*); end }.new
   end
 
   def build_renderer
@@ -36,10 +36,10 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::FigureRenderer do # rubocop:disable 
     inline = IsoDoc::Iso::Docx::InlineRenderer.new(context, resolver, document)
     image = IsoDoc::Iso::Docx::Renderers::ImageRenderer.new(
       resolver: resolver, context: context,
-      inline_renderer: inline, walker: walker
+      inline_renderer: inline, walker: no_op_walker
     )
     described_class.new(resolver: resolver, context: context,
-                        inline_renderer: inline, walker: walker,
+                        inline_renderer: inline, walker: no_op_walker,
                         image_renderer: image)
   end
 
