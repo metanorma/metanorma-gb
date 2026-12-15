@@ -85,6 +85,19 @@ RSpec.describe Metanorma::Gb::Converter do
     expect(convert_foreword({}).xpath("//foreword")).to be_empty
   end
 
+  it "does not create a foreword for a drafting explanation with a proposer" do
+    xml = convert_foreword({ proposer: ":proposer: 中国电器工业协会" },
+                           options: ":doctype: drafting-explanation")
+    expect(xml.xpath("//foreword")).to be_empty
+  end
+
+  it "keeps an authored drafting explanation foreword without adding credits" do
+    xml = convert_foreword(credits, options: ":doctype: drafting-explanation",
+                                    preface: "== 前言\n\nAuthored text.")
+    expect(xml.xpath("/*/preface/foreword/p").map(&:text))
+      .to eq(["Authored text."])
+  end
+
   it "creates a foreword with only the author byline as a drafter" do
     output = Asciidoctor.convert(ASCIIDOC_BLANK_HDR, backend: :gb,
                                                      header_footer: true)

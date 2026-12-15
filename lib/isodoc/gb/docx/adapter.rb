@@ -25,7 +25,9 @@ module IsoDoc
 
         def build_top_level_renderers
           super
-          @cover_renderer = CoverRenderer.new
+          @cover_renderer = CoverRenderer.new(
+            drafting_explanation_title: @drafting_explanation_title,
+          )
         end
 
         def parse_xml(source)
@@ -34,6 +36,9 @@ module IsoDoc
                 else
                   source.to_s
                 end
+          # Reuse the localized multipart title composed by presentation XML.
+          @drafting_explanation_title = Nokogiri::XML(xml)
+            .at_xpath("//*[local-name()='gb-drafting-explanation-title']")&.text
           parse_model_with_ordering(Metanorma::Gb::Document::Root,
                                     flatten_number_stems(xml))
         end

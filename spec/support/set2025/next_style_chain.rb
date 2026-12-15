@@ -2,7 +2,7 @@ require_relative "docx_package"
 
 module Set2025
   class NextStyleChain
-    # The chain maps style IDs to a single allowed successor or an array of IDs.
+    # Each style maps to a successor ID, an array of IDs, or nil for no w:next.
     def self.violations(path, chain)
       package = DocxPackage.new(path)
       paragraph_violations(package.paragraph_sequence, chain) +
@@ -12,6 +12,7 @@ module Set2025
     def self.paragraph_violations(sequence, chain)
       styles = sequence.map { |style| style || "Normal" }
       styles.each_with_index.filter_map do |style, index|
+        # A nil successor leaves the following paragraph unrestricted.
         allowed = Array(chain[style])
         following = styles.fetch(index + 1, "(end of document)")
         next if allowed.empty? || allowed.include?(following)
@@ -23,8 +24,14 @@ module Set2025
 
     def self.declaration_violations(declarations, chain)
       chain.filter_map do |style, successors|
-        allowed = Array(successors)
         declared = declarations[style]
+        if successors.nil?
+          next if declared.nil?
+
+          next "Style #{style}: expected no w:next, found #{declared}"
+        end
+
+        allowed = Array(successors)
         next if allowed.include?(declared)
 
         "Style #{style}: expected w:next #{allowed.join(' or ')}, " \

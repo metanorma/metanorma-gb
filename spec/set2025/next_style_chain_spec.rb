@@ -64,6 +64,19 @@ RSpec.describe Set2025::NextStyleChain do
     end
   end
 
+  it "accepts an absent w:next when the template has none" do
+    fixture(broken: false) do |path|
+      expect(described_class.violations(path, { "Normal" => nil })).to be_empty
+    end
+  end
+
+  it "reports an unexpected w:next without restricting the next paragraph" do
+    fixture(broken: false) do |path|
+      expect(described_class.violations(path, { "List" => nil }))
+        .to contain_exactly("Style List: expected no w:next, found Normal")
+    end
+  end
+
   it "accepts the allowed transitions and declarations" do
     fixture(broken: false) do |path|
       expect(described_class.violations(path, chain)).to be_empty

@@ -132,10 +132,10 @@ module Metanorma
         initial_boilerplate(xmldoc, isodoc)
         return if @keepboilerplate
 
-        foreword_drafting_cleanup(xmldoc) if isodoc
         return if xmldoc.at("//bibdata/ext/doctype")&.text ==
           "drafting-explanation"
 
+        foreword_drafting_cleanup(xmldoc) if isodoc
         xmldoc.xpath(self.class::TERM_CLAUSE).each do |f|
           term_defs_boilerplate(f.at("./title"),
                                 xmldoc.xpath(".//termdocsource"),

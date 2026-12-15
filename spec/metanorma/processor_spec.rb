@@ -94,6 +94,68 @@ RSpec.describe Metanorma::Gb::Processor do
       .to include("Compiled body text.")
   end
 
+  def scoped_source(scope, prefix, mandate)
+    attributes = ":scope: #{scope}\n:prefix: #{prefix}\n:mandate: #{mandate}"
+    cli_source.sub(":novalid:", ":novalid:\n#{attributes}")
+      .sub(":language: en", ":language: zh")
+      .sub(":script: Latn", ":script: Hans")
+  end
+
+  def scoped_parts(zip)
+    parts = zip.entries.select do |entry|
+      entry.name.match?(%r{\Aword/header\d+\.xml\z})
+    end
+    headers = parts.map do |entry|
+      Nokogiri::XML(entry.get_input_stream.read).xpath("//w:t").text
+    end
+    [headers, Nokogiri::XML(zip.read("word/styles.xml")),
+     Nokogiri::XML(zip.read("word/document.xml"))]
+  end
+
+  def compile_scoped_docx(scope, prefix, mandate, extensions)
+    Dir.mktmpdir("gb-scope") do |dir|
+      Dir.chdir(dir) do
+        File.write("sample.adoc", scoped_source(scope, prefix, mandate))
+        Metanorma::Compile.new.compile(
+          "sample.adoc", type: "gb", extension_keys: extensions,
+                         agree_to_terms: true
+        )
+        Zip::File.open("sample.docx") { |zip| scoped_parts(zip) }
+      end
+    end
+  end
+
+  def check_scope_styles(parts, scope, mandate)
+    _headers, styles, document = parts
+    if %w[group local].include?(scope)
+      names = styles.xpath("//w:style[@w:type='character']/w:name/@w:val")
+      expect(names.map(&:value)).to include("发布")
+    end
+    if mandate == "guidelines"
+      expect(document.xpath("//w:body//w:t").text)
+        .to include("中华人民共和国国家标准化指导性技术文件")
+    end
+  end
+
+  [
+    ["group", "T/ABC", "recommended", "T/ XXXX—XXXX"],
+    ["local", "DB11", "recommended", "DBXX/T XXXX—XXXX"],
+    ["national", "GB", "guidelines", "GB/Z XXXXX—XXXX"],
+    ["national", "GB", "recommended", "GB/T XXXXX—XXXX"],
+    ["sector", "JT", "recommended", "XX/T XXXXX—XXXX"],
+    ["enterprise", "Q/ABC", "recommended", "Q/XXX XXXX—XXXX"],
+  ].product([%i[xml docx],
+             %i[docx]]).each do |(scope, prefix, mandate, header), extensions|
+    it "routes #{scope}/#{mandate} with #{extensions.join(', ')}",
+       :aggregate_failures do
+      parts = compile_scoped_docx(scope, prefix, mandate, extensions)
+      expect(parts.first).to include(header)
+      expect(parts.last.xpath("//w:body//w:t").map(&:text))
+        .to include("Compiled body text.")
+      check_scope_styles(parts, scope, mandate)
+    end
+  end
+
   it "keeps an explicit GB authority among the organisation contributors" do
     input = ASCIIDOC_BLANK_HDR.sub(":nodoc:", ":authority: GB\n:nodoc:")
     xml = Nokogiri::XML(processor.input_to_isodoc(input, nil))
