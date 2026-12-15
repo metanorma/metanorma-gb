@@ -128,6 +128,27 @@ RSpec.describe IsoDoc::Gb::PdfConvert do
     expect(verso).to have_attributes(text: "\u00a0")
   end
 
+  it "renders the English main title without a leading delimiter" do
+    title = cover.at_xpath(".//fo:block[contains(text(), 'Cotton linter')]",
+                           "fo" => "http://www.w3.org/1999/XSL/Format")
+    expect(title.text).to eq("Cotton linter")
+  end
+
+  context "with an English introductory title" do
+    let(:document_xml) do
+      national_draft.sub("<bibdata type=\"standard\">", <<~XML)
+        <bibdata type="standard">
+          <title language="en" type="title-intro">Textiles</title>
+      XML
+    end
+
+    it "separates the introductory and main titles with an em dash" do
+      title = cover.at_xpath(".//fo:block[contains(text(), 'Cotton linter')]",
+                             "fo" => "http://www.w3.org/1999/XSL/Format")
+      expect(title.text).to eq("Textiles—Cotton linter")
+    end
+  end
+
   def ordered_cover_fields
     [
       "ICS 59.060.10", "CCS W11", "密级：内部", "gb-emblem-gb",

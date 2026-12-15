@@ -400,10 +400,13 @@
 			</xsl:choose>
 		</xsl:variable>
 
-		<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:title[@language = $lang and @type='title-intro']"/>
+		<xsl:variable name="title-intro" select="/mn:metanorma/mn:bibdata/mn:title[@language = $lang and @type='title-intro']"/>
+		<xsl:value-of select="$title-intro"/>
 		<xsl:variable name="title-main" select="/mn:metanorma/mn:bibdata/mn:title[@language = $lang and @type = 'title-main']"/>
 		<xsl:if test="normalize-space($title-main) != ''">
-			<xsl:value-of select="$delimeter"/>
+			<xsl:if test="normalize-space($title-intro) != ''">
+				<xsl:value-of select="$delimeter"/>
+			</xsl:if>
 			<xsl:value-of select="$title-main"/>
 		</xsl:if>
 		<xsl:variable name="title-part" select="/mn:metanorma/mn:bibdata/mn:title[@language = $lang and @type = 'title-part']"/>
