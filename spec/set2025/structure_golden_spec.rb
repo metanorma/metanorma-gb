@@ -70,13 +70,17 @@ RSpec.describe Set2025::StructureSummary do # rubocop:disable RSpec/SpecFilePath
     fixture(document_xml: closing)
   end
 
-  def fixture(document_xml: document, numbering_xml: numbering)
+  def fixture(document_xml: document, numbering_xml: numbering, styles: "")
     Dir.mktmpdir do |dir|
       path = File.join(dir, "fixture.docx")
       Zip::OutputStream.open(path) do |zip|
         parts = {
           "word/document.xml" => document_xml,
-          "word/styles.xml" => "<w:styles xmlns:w='#{Set2025::DocxPackage::WORD_NAMESPACE}'/>",
+          "word/styles.xml" => <<~XML,
+            <w:styles xmlns:w="#{Set2025::DocxPackage::WORD_NAMESPACE}">
+              #{styles}
+            </w:styles>
+          XML
           "word/numbering.xml" => numbering_xml,
         }
         parts.compact.each do |name, xml|
@@ -86,6 +90,25 @@ RSpec.describe Set2025::StructureSummary do # rubocop:disable RSpec/SpecFilePath
       end
       described_class.new(path)
     end
+  end
+
+  def styled_cover
+    styles = <<~XML
+      <w:style w:styleId="Number"><w:name w:val="标准文件_文件编号"/></w:style>
+      <w:style w:styleId="Generic"><w:name w:val="封面正文"/></w:style>
+    XML
+    xml = document.sub("</w:sdt>", <<~XML)
+      </w:sdt>
+      <w:p><w:pPr><w:pStyle w:val="Number"/></w:pPr></w:p>
+      <w:p><w:r><w:t>Unstyled</w:t></w:r></w:p>
+      <w:p><w:pPr><w:pStyle w:val="Generic"/></w:pPr></w:p>
+    XML
+    fixture(document_xml: xml, styles: styles)
+  end
+
+  it "reads named cover styles in order alongside form fields" do
+    expect(styled_cover.cover_fields)
+      .to eq(%w[Title cover/identifier DocumentNumber])
   end
 
   def without(xml, xpath)
