@@ -180,6 +180,53 @@ RSpec.describe IsoDoc::Gb::PdfConvert do
     end
   end
 
+  def multipart_titles
+    ["粮油检验 — 棉短绒 — 大米",
+     "Cereals and pulses — Cotton linter — Rice"]
+  end
+
+  def html_titles
+    html_cover.css(".gb-cover-title, .gb-cover-title-other")
+      .map { |node| node.text.strip }
+  end
+
+  def body_title
+    cover.document.at_xpath(
+      "//fo:page-sequence[@master-reference='document']/" \
+      "fo:flow/fo:block[1]/fo:block[1]",
+      "fo" => "http://www.w3.org/1999/XSL/Format",
+    ).text
+  end
+
+  %w[zh en].each do |language|
+    context "with multipart titles in a #{language} document" do
+      let(:document_xml) do
+        script = language == "zh" ? "Hans" : "Latn"
+        national_draft
+          .sub('<language current="true">zh</language>',
+               "<language current='true'>#{language}</language>")
+          .sub('<script current="true">Hans</script>',
+               "<script current='true'>#{script}</script>")
+          .sub("<ext>", '<ext><structuredidentifier><project-number part="1">' \
+                        "20223</project-number></structuredidentifier>")
+          .sub('<bibdata type="standard">', <<~XML)
+            <bibdata type="standard">
+              <title language="zh" type="title-intro">粮油检验</title>
+              <title language="zh" type="title-part">大米</title>
+              <title language="en" type="title-intro">Cereals and pulses</title>
+              <title language="en" type="title-part">Rice</title>
+          XML
+      end
+
+      it "matches the HTML titles without part labels", :aggregate_failures do
+        expect(html_titles).to match_array(multipart_titles)
+        expect(cover_text).to include(*multipart_titles)
+        expect(cover_text).not_to include("Part.sg", "Part 1:", "第 1 部分:")
+        expect(body_title).to eq(html_cover.at(".gb-cover-title").text.strip)
+      end
+    end
+  end
+
   context "with a published standard" do
     let(:document_xml) { national_draft.sub(">30</stage>", ">60</stage>") }
 
