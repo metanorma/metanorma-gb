@@ -120,7 +120,12 @@ module IsoDoc
         def gbtype
           type = @bib.ext&.gbtype
           [type&.gbscope || "national", type&.gbprefix || "GB",
-           type&.gbmandate || "mandatory"]
+           agency_mandate(type&.gbmandate)]
+        end
+
+        def agency_mandate(mandate)
+          # gb-agencies calls the GB schema's "guidelines" mandate "guide".
+          mandate == "guidelines" ? "guide" : (mandate || "mandatory")
         end
 
         def agencies
