@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
+require "digest"
 require "tmpdir"
 require_relative "../support/set2025/next_style_chain"
 require_relative "../support/set2025/structure_summary"
@@ -13,6 +14,26 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
     )
     Nokogiri::XML(File.read(path)) { |config| config.strict.nonet }
       .xpath("/config/item/stylename").map(&:text)
+  end
+
+  # Only the reviewed SET 2025 gaps in the PR may be pending. Sort the
+  # messages to ignore ordering but retain duplicates. Review any partial
+  # fix before updating its SHA-256. A complete fix passes immediately.
+  let(:reviewed_differences) do
+    {
+      "national" =>
+        "d247078f347a9d8f3496b94257ece657960f00458593473dcad2a0801a8f3de6",
+      "guidance" =>
+        "b4412a916fc7b32ceb0fc5b53714d59db2b7270413ff39cbda59be58009bdfbc",
+      "local" =>
+        "cbddadb322cedd29f674ff1cbc0e436e97e1cffa6d279cccbe82980e439cbbd4",
+      "sector" =>
+        "c81ef6bfed21d14c89d04501054b2fbb3dfbf5ebba1f27a33da2daca0e9e8850",
+      "enterprise" =>
+        "dbd8116018ce7179841d214145e4fbd82ba3d616ea25af133c7e4e1133c01488",
+      "group" =>
+        "409fda3c2a6dc2080134cdc1baf05f7d2c9ca56d6e59247fcea1092cfe426dcb",
+    }
   end
 
   def template_path(scope, mandate)
@@ -109,6 +130,46 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
     end
   end
 
+  def expect_structure(kind, differences)
+    message = differences.join("\n")
+    fingerprint = Digest::SHA256.hexdigest(differences.sort.join("\n"))
+    pending(message) if fingerprint == reviewed_differences[kind]
+    expect(differences).to be_empty, message
+  end
+
+  context "with the national template as a control" do
+    let(:path) { template_path("national", "recommended") }
+    let(:golden) { Set2025::StructureSummary.new(path) }
+    let(:candidate) { Set2025::StructureSummary.new(path) }
+
+    def expect_live_failure(message)
+      differences = candidate.differences(golden)
+      expect { expect_structure("national", differences) }
+        .to raise_error(RSpec::Expectations::ExpectationNotMetError, message)
+    end
+
+    it "passes a matching document without marking it pending" do
+      expect_structure("national", candidate.differences(golden))
+    end
+
+    it "fails on a lost section in an otherwise matching document" do
+      candidate.sections.shift
+      expect_live_failure(/Missing section: 1/)
+    end
+
+    it "fails on a lost numbering definition alongside another difference" do
+      candidate.sections.shift
+      candidate.numbering.delete("abstractNum 0")
+      expect_live_failure(/Missing numbering definition: abstractNum 0/)
+    end
+
+    it "fails on a lost cover field alongside another difference" do
+      candidate.sections.shift
+      candidate.cover_fields.delete("ICS")
+      expect_live_failure(/Missing cover field: ICS/)
+    end
+  end
+
   [
     ["national", "national", "GB", "recommended"],
     ["guidance", "national", "GB", "guidelines"],
@@ -130,8 +191,7 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
       path = template_path(scope, mandate)
       actual = compile_sample(sample(scope, prefix, mandate))
       differences = actual.differences(Set2025::StructureSummary.new(path))
-      pending(differences.join("\n")) unless differences.empty?
-      expect(differences).to be_empty
+      expect_structure(kind, differences)
     end
   end
 end
