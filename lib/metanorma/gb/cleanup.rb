@@ -131,6 +131,8 @@ module Metanorma
         isodoc = boilerplate_isodoc(xmldoc)
         initial_boilerplate(xmldoc, isodoc)
         return if @keepboilerplate
+
+        foreword_drafting_cleanup(xmldoc) if isodoc
         return if xmldoc.at("//bibdata/ext/doctype")&.text ==
           "drafting-explanation"
 
@@ -141,6 +143,96 @@ module Metanorma
         end
         f = xmldoc.at(self.class::NORM_REF) and
           norm_ref_preface(f, isodoc)
+      end
+
+      def foreword_drafting_cleanup(xmldoc)
+        sentences = foreword_drafting_sentences(xmldoc.root.at("bibdata"))
+        return if sentences.empty?
+
+        foreword = xmldoc.root.at("preface/foreword") || create_foreword(xmldoc)
+        append_credits(xmldoc, foreword, sentences)
+      end
+
+      def append_credits(xmldoc, foreword, sentences)
+        existing = foreword.xpath("./p").map { |p| drafting_text(p.text) }
+        (sentences - existing).each do |sentence|
+          foreword.add_child(drafting_node(xmldoc, "p", sentence))
+        end
+      end
+
+      # Nodes are made by the document itself: fragments parsed from a string
+      # belong to another document and are dropped when the XML is rebuilt
+      # (:sectioned-semantic:).
+      def drafting_node(xmldoc, name, text = nil)
+        node = xmldoc.create_element(name)
+        node.content = text if text
+        node
+      end
+
+      def drafting_text(text)
+        text.gsub(/[[:space:]]+/, " ").strip
+      end
+
+      def foreword_drafting_sentences(bibdata)
+        separator = @lang == "en" ? ", " : "、"
+        foreword_drafting_names(bibdata).filter_map do |key, names|
+          next if names.empty?
+
+          @i18n.public_send(key).sub("{{ var1 }}") { names.join(separator) }
+        end
+      end
+
+      DRAFTING_ORGANIZATION_ROLES = {
+        proposer: :foreword_proposer,
+        authority: :foreword_authority,
+        author: :foreword_drafting_orgs,
+      }.freeze
+
+      def foreword_drafting_names(bibdata)
+        DRAFTING_ORGANIZATION_ROLES.to_h do |role, key|
+          organizations = bibdata.xpath(
+            "contributor[role/@type = '#{role}']/organization",
+          )
+          names = organizations.filter_map do |org|
+            drafting_name(org.xpath("name"))
+          end
+          [key, names.uniq]
+        end.merge(foreword_drafters: foreword_drafters(bibdata))
+      end
+
+      def foreword_drafters(bibdata)
+        bibdata.xpath("contributor[role/@type = 'author']/person/name")
+          .filter_map do |name|
+            drafting_name(name.xpath("completename")) ||
+              drafting_name(name.xpath("surname"))
+          end
+      end
+
+      def drafting_name(nodes)
+        names = nodes.reject { |node| drafting_text(node.text).empty? }
+        preferred = names.find { |node| node["language"] == @lang }
+        (preferred || names.first)&.then { |node| drafting_text(node.text) }
+      end
+
+      def drafting_preface(xmldoc)
+        xmldoc.root.at("preface") || begin
+          preface = drafting_node(xmldoc, "preface")
+          xmldoc.root.at("sections").add_previous_sibling(preface)
+          preface
+        end
+      end
+
+      def create_foreword(xmldoc)
+        preface = drafting_preface(xmldoc)
+        following = preface.elements.find { |node| node.name != "abstract" }
+        foreword = drafting_node(xmldoc, "foreword")
+        if following
+          following.add_previous_sibling(foreword)
+        else
+          preface.add_child(foreword)
+        end
+        foreword.add_child(drafting_node(xmldoc, "title", @i18n.foreword))
+        foreword
       end
     end
   end

@@ -208,6 +208,7 @@ RSpec.describe Metanorma::Gb do
 </boilerplate><preface><foreword id="_" obligation="informative">
 <title id="_">Foreword</title>
 <p id="_">Text</p>
+<p id="_">Main drafters of this document: Author.</p>
 </foreword><introduction id="_" obligation="informative">
 <title id="_">Introduction</title>
 <clause id="_" inline-header="false" obligation="informative">
@@ -355,6 +356,7 @@ OUTPUT
 </boilerplate><preface><foreword id="_" obligation="informative">
 <title id="_">前言</title>
 <p id="_">Text</p>
+<p id="_">本文件主要起草人：Author。</p>
 </foreword><introduction id="_" obligation="informative">
 <title id="_">引言</title>
 <clause id="_" inline-header="false" obligation="informative">
@@ -453,7 +455,7 @@ OUTPUT
 <presentation-metadata><document-scheme>2024</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels></presentation-metadata></metanorma-extension>
 <boilerplate>
   
-</boilerplate><sections><terms id="_" obligation="normative">
+</boilerplate><preface><foreword><title>Foreword</title><p id="_">Main drafters of this document: Author.</p></foreword></preface><sections><terms id="_" obligation="normative">
 <title id="_">Terms and definitions</title><p id="_">No terms and definitions are listed in this document.</p>
 </terms>
 </sections>
