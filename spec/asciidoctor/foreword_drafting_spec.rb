@@ -93,6 +93,31 @@ RSpec.describe Metanorma::Gb::Converter do
       .to eq(["Foreword", "Main drafters of this document: Author."])
   end
 
+  it "keeps the foreword title and lines in sectioned semantic mode" do
+    xml = convert_foreword(credits, options: ":sectioned-semantic:")
+    forewords = xml.xpath("/*/preface/foreword")
+    expect(forewords.map { |node| node.elements.map(&:text) })
+      .to eq([["前言", *zh_sentences]])
+  end
+
+  it "does not repeat a credit the foreword already states" do
+    preface = "== 前言\n\n#{zh_sentences.first}"
+    xml = convert_foreword(credits, preface: preface)
+    expect(xml.xpath("/*/preface/foreword/p").map(&:text)).to eq(zh_sentences)
+  end
+
+  it "names an organisation once when it is listed twice" do
+    repeated = { organizations: ":author-committee: D\n:author-committee_2: D" }
+    xml = convert_foreword(repeated)
+    expect(xml.xpath("/*/preface/foreword/p").map(&:text))
+      .to eq(["本文件起草单位：D。"])
+  end
+
+  it "does not create a foreword for contributors with blank names" do
+    blank = { people: ":author: \u3000, \u00A0" }
+    expect(convert_foreword(blank).xpath("//foreword")).to be_empty
+  end
+
   it "respects keep-boilerplate even when contributors are present" do
     xml = convert_foreword(credits, options: ":keep-boilerplate:")
     expect(xml.xpath("//foreword")).to be_empty
