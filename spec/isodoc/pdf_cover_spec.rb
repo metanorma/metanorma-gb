@@ -190,6 +190,14 @@ RSpec.describe IsoDoc::Gb::PdfConvert do
       .map { |node| node.text.strip }
   end
 
+  def body_title
+    cover.document.at_xpath(
+      "//fo:page-sequence[@master-reference='document']/" \
+      "fo:flow/fo:block[1]/fo:block[1]",
+      "fo" => "http://www.w3.org/1999/XSL/Format",
+    ).text
+  end
+
   %w[zh en].each do |language|
     context "with multipart titles in a #{language} document" do
       let(:document_xml) do
@@ -214,6 +222,7 @@ RSpec.describe IsoDoc::Gb::PdfConvert do
         expect(html_titles).to match_array(multipart_titles)
         expect(cover_text).to include(*multipart_titles)
         expect(cover_text).not_to include("Part.sg", "Part 1:", "第 1 部分:")
+        expect(body_title).to eq(html_cover.at(".gb-cover-title").text.strip)
       end
     end
   end
