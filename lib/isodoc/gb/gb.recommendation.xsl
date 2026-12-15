@@ -6,8 +6,6 @@
 
 	<xsl:variable name="debug">false</xsl:variable>
 
-	<xsl:variable name="part" select="normalize-space(/mn:metanorma/mn:bibdata/mn:ext/mn:structuredidentifier/mn:project-number/@part)"/>
-
 	<xsl:variable name="standard-name">
 		<xsl:call-template name="capitalize">
 			<xsl:with-param name="str" select="/mn:metanorma/mn:bibdata/mn:ext/mn:gbtype/mn:gbscope"/>
@@ -359,7 +357,6 @@
 				<fo:flow flow-name="xsl-region-body">
 					<fo:block line-height="150%">
 
-						<!-- Cereals and pulses—Specifications and test methods—Part 1: Rice -->
 						<fo:block font-family="SimHei" font-size="16pt" text-align="center" line-height="130%" margin-bottom="18pt">
 							<xsl:call-template name="insertTitle">
 								<xsl:with-param name="lang" select="$language"/>
@@ -391,44 +388,14 @@
 		</fo:root>
 	</xsl:template>
 
+	<!-- Match the HTML cover: join nonempty title components in intro/main/part order. -->
 	<xsl:template name="insertTitle">
 		<xsl:param name="lang" select="'en'"/>
-		<xsl:variable name="delimeter">
-			<xsl:choose>
-				<xsl:when test="$lang = 'zh'"> </xsl:when>
-				<xsl:otherwise>—</xsl:otherwise>
-			</xsl:choose>
-		</xsl:variable>
-
-		<xsl:variable name="title-intro" select="/mn:metanorma/mn:bibdata/mn:title[@language = $lang and @type='title-intro']"/>
-		<xsl:value-of select="$title-intro"/>
-		<xsl:variable name="title-main" select="/mn:metanorma/mn:bibdata/mn:title[@language = $lang and @type = 'title-main']"/>
-		<xsl:if test="normalize-space($title-main) != ''">
-			<xsl:if test="normalize-space($title-intro) != ''">
-				<xsl:value-of select="$delimeter"/>
-			</xsl:if>
-			<xsl:value-of select="$title-main"/>
-		</xsl:if>
-		<xsl:variable name="title-part" select="/mn:metanorma/mn:bibdata/mn:title[@language = $lang and @type = 'title-part']"/>
-		<xsl:if test="normalize-space($title-part) != ''">
-			<xsl:value-of select="$delimeter"/>
-			<xsl:if test="$part != ''">
-				<xsl:choose>
-					<xsl:when test="$lang = 'zh'">
-						<xsl:value-of select="java:replaceAll(java:java.lang.String.new($titles/title-part[@lang='zh']),'#',$part)"/>
-					</xsl:when>
-					<xsl:otherwise>
-						<xsl:call-template name="getLocalizedString">
-							<xsl:with-param name="key">Part.sg</xsl:with-param>
-						</xsl:call-template>
-						<xsl:text> </xsl:text>
-						<xsl:value-of select="$part"/>
-						<xsl:text>: </xsl:text>
-					</xsl:otherwise>
-				</xsl:choose>
-			</xsl:if>
-			<xsl:value-of select="$title-part"/>
-		</xsl:if>
+		<xsl:for-each select="/mn:metanorma/mn:bibdata/mn:title[@language = $lang and (@type = 'title-intro' or @type = 'title-main' or @type = 'title-part') and normalize-space(.) != '']">
+			<xsl:sort select="@type"/>
+			<xsl:if test="position() != 1"><xsl:text> — </xsl:text></xsl:if>
+			<xsl:value-of select="."/>
+		</xsl:for-each>
 	</xsl:template>
 
 	<xsl:template match="node()">
