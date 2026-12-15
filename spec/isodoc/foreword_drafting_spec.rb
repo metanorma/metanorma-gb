@@ -1,6 +1,7 @@
 require "spec_helper"
 require "metanorma/html/generator"
 require "tmpdir"
+require "zip"
 
 foreword_cases = {
   "zh" => ["Hans", "前言",
@@ -46,11 +47,19 @@ RSpec.describe "Foreword drafting lines" do # rubocop:disable RSpec/DescribeClas
       end
       let(:word_texts) do
         Dir.mktmpdir("gb-foreword-drafting") do |dir|
-          filename = File.join(dir, "test")
-          IsoDoc::Gb::WordConvert.new({}).convert(filename, presentation, false)
-          doc = Nokogiri::HTML(File.read("#{filename}.doc"))
-          doc.xpath("//a[@id='fwd']/parent::div//p")
-            .map { |p| p.text.gsub(/\s+/, " ").strip }
+          filename = File.join(dir, "test.docx")
+          IsoDoc::Gb::Docx::Adapter.new.convert(presentation, filename)
+          doc = Zip::File.open(filename) do |zip|
+            Nokogiri::XML(zip.read("word/document.xml"))
+          end
+          heading = doc.at_xpath("//w:p[w:bookmarkStart[@w:name='fwd']]")
+          heading.xpath("following-sibling::w:p").take_while do |paragraph|
+            !paragraph.at_xpath("w:pPr/w:sectPr")
+          end.reject do |paragraph|
+            # DOCX uses a separate paragraph for the trailing page break.
+            paragraph.at_xpath("w:r/w:br[@w:type='page']") &&
+              !paragraph.at_xpath(".//w:t")
+          end.map { |p| p.xpath(".//w:t").map(&:text).join.gsub(/\s+/, " ").strip }
         end
       end
 
@@ -74,6 +83,11 @@ RSpec.describe "Foreword drafting lines" do # rubocop:disable RSpec/DescribeClas
       end
 
       it "limits the Word paragraphs checked to the foreword" do
+        expect(word_texts).to eq lines
+      end
+
+      it "renders the foreword through the DOCX adapter" do
+        expect(IsoDoc::Gb::Docx::Adapter).to receive(:new).and_call_original
         expect(word_texts).to eq lines
       end
 
