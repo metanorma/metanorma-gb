@@ -2,6 +2,7 @@
 
 require "spec_helper"
 require "tmpdir"
+require_relative "../support/set2025/next_style_chain"
 
 # Keep the end-to-end check alongside the SET 2025 package checks.
 RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
@@ -25,6 +26,23 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
     xml.remove_namespaces!
     expect(xml.at_xpath("//gbtype/gbscope").text).to eq(scope)
     expect(xml.at_xpath("//gbtype/gbmandate").text).to eq(mandate)
+  end
+
+  def next_style_chain(scope, mandate)
+    template = IsoDoc::Gb::Set2025.template_for(scope, mandate)
+    path = File.join(IsoDoc::Gb::Set2025::TEMPLATES_DIR, template.file)
+    package = Set2025::DocxPackage.new(path)
+    names = managed_styles.grep(/章标题|条标题|列项|级项/)
+    package.next_styles_by_id.select do |id, _successor|
+      names.include?(package.style_names_by_id[id])
+    end
+  end
+
+  def expect_next_style_chain(scope, mandate)
+    violations = Set2025::NextStyleChain.violations(
+      "sample.docx", next_style_chain(scope, mandate)
+    )
+    expect(violations).to be_empty
   end
 
   def expect_document(package, document, scope, mandate)
@@ -94,6 +112,7 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
       compile_sample(sample(scope, prefix, mandate)) do |package, document, xml|
         expect_metadata(xml, scope, mandate)
         expect_document(package, document, scope, mandate)
+        expect_next_style_chain(scope, mandate)
       end
     end
   end
