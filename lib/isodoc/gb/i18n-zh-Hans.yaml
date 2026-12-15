@@ -3,6 +3,7 @@ implementationdate_lbl: 实施
 supercedes_lbl: 代替
 partly_supercedes_lbl: 部分代替
 completion_date: 本稿完成日期：
+drafting_explanation_title: "《{{ var1 }}》编制说明"
 PRC: 中华人民共和国
 industry_standard: 行业标准
 local_standard: 地方标准
@@ -32,6 +33,7 @@ title_prefixes:
   annex: "附录{{ var1 }}"
   appendix: "附录{{ var1 }}"
 doctype_dict:
+  drafting-explanation: 编制说明
   international-standard: 国际标准
   technical-specification: 技术规格
   technical-report: 技术报告

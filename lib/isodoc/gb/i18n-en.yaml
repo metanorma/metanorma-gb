@@ -4,6 +4,9 @@ implementationdate_lbl: Implementation Date
 supercedes_lbl: Supercedes
 partly_supercedes_lbl: Partly Supercedes
 completion_date: 'Completion date for this manuscript: '
+drafting_explanation_title: "Drafting explanation for {{ var1 }}"
+doctype_dict:
+  drafting-explanation: Drafting explanation
 PRC: "People's Republic of China "
 industry_standard: " Industry Standard"
 local_standard: " Local Standard"

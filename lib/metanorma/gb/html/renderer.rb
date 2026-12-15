@@ -70,6 +70,11 @@ module Metanorma
         def cover_assigns(bibdata)
           lang = cover_language(bibdata)
           labels = cover_labels(lang)
+          if Array(safe_attr(cover_ext(bibdata), :doctype_element))
+              .any? { |doctype| doctype.value == "drafting-explanation" }
+            return drafting_explanation_assigns(bibdata, lang, labels)
+          end
+
           chinese = lang == "zh"
           {
             **cover_library_assigns(bibdata, lang, labels),
@@ -77,6 +82,19 @@ module Metanorma
             **cover_relation_assigns(bibdata, chinese),
             **cover_draft_assigns(bibdata, labels),
             **cover_date_assigns(bibdata, labels),
+          }
+        end
+
+        def drafting_explanation_assigns(bibdata, lang, labels)
+          pattern = labels.fetch("drafting_explanation_title")
+          {
+            "drafting_explanation" => true,
+            "main_title" => ::Liquid::Template.parse(pattern)
+              .render("var1" => cover_title(bibdata, lang)),
+            "doc_id" => cover_doc_id(bibdata),
+            "draft_category" => cover_draft_category(bibdata, labels),
+            "open_paren" => lang == "zh" ? "（" : "(",
+            "close_paren" => lang == "zh" ? "）" : ")",
           }
         end
 

@@ -1,5 +1,12 @@
 <div class="coverpage">
 
+{% if drafting_explanation %}
+<p class="standard_number">{{ docidentifier }}</p>
+<p class="standard_name">{{ doctitle }}</p>
+{% if stagelabel %}
+<p class="draft_type">{% if language == "zh" %}（{{ stagelabel }}）{% else %}({{ stagelabel }}){% endif %}</p>
+{% endif %}
+{% else %}
 <p class="ccs_container"><span class="ccs_label">ICS</span> <span class="ccs">{{ libraryid_ics }}</span></p>
 <p class="ccs_container"><span class="ccs_label">{{ libraryid_ccs | slice: 0 }}</span> <span class="ccs">{{ libraryid_ccs | slice: 1, libraryid_ccs.size }}</span></p>
 
@@ -51,6 +58,7 @@
 {% endif %}
 </tr>
 </table>
+{% endif %}
 
 <p class="MsoNormal"> </p>
 

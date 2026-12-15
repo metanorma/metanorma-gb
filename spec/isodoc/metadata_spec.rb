@@ -4,6 +4,39 @@ require "nokogiri"
 require "htmlentities"
 
 RSpec.describe IsoDoc::Gb do
+  describe "drafting-explanation metadata" do
+    {
+      "zh" => ["Hans", "编制说明", "《棉短绒》编制说明", "征求意见稿"],
+      "en" => ["Latn", "Drafting explanation",
+               "Drafting explanation for Cotton linter", "Draft for comments"],
+    }.each do |lang, (script, label, title, stage)|
+      context "with language #{lang}" do
+        let(:converter) { IsoDoc::Gb::WordConvert.new({}) }
+        let(:xml) do
+          converter.convert_init(<<~XML, "test", true).first
+            <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="semantic" flavor="gb">
+              <bibdata type="standard">
+                <title type="title-main" language="zh">棉短绒</title>
+                <title type="title-main" language="en">Cotton linter</title>
+                <docidentifier type="gb">GB/T 20223</docidentifier>
+                <language>#{lang}</language><script>#{script}</script>
+                <status><stage abbreviation="CD">30</stage></status>
+                <ext><doctype>drafting-explanation</doctype></ext>
+              </bibdata>
+            </metanorma>
+          XML
+        end
+
+        it "composes the title and retains the draft number and category" do
+          expect(converter.info(xml, nil)).to include(
+            drafting_explanation: true, doctype_display: label,
+            doctitle: title, docidentifier: "GB/T 20223", stageabbr: stage
+          )
+        end
+      end
+    end
+  end
+
   describe "Chinese presentation bibdata" do
     [[nil, "征求意见稿"], ["review-discussion", "送审讨论稿"]].each do |category, label|
       context "with draft category #{category || 'derived from stage 30'}" do
