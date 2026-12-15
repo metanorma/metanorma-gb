@@ -3,6 +3,87 @@ require "tmpdir"
 require "zip"
 
 RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
+  context "with untitled clauses authored in AsciiDoc" do
+    let(:source) do
+      ISOBIB_BLANK_HDR.rstrip + "\n" + <<~ADOC
+        :toclevels: 6
+
+        [[chapter]]
+        == Titled chapter
+
+        Chapter body.
+
+        [[untitled-1]]
+        [%untitled]
+        === {blank}
+
+        Untitled text 1
+
+        [[untitled-2]]
+        [%untitled]
+        ==== {blank}
+
+        Untitled text 2
+
+        [[untitled-3]]
+        [%untitled]
+        ===== {blank}
+
+        Untitled text 3
+
+        [[untitled-4]]
+        [%untitled]
+        ====== {blank}
+
+        Untitled text 4
+
+        :leveloffset: +1
+
+        [[untitled-5]]
+        [%untitled]
+        ====== {blank}
+
+        Untitled text 5
+
+        [[titled-deep]]
+        ====== Titled deep clause
+
+        Deep body.
+
+        :leveloffset: -1
+      ADOC
+    end
+
+    let(:presentation_xml) do
+      Dir.mktmpdir do |dir|
+        Dir.chdir(dir) do
+          semantic = Asciidoctor.convert(source, backend: :gb,
+                                                 header_footer: true)
+          presentation = IsoDoc::Gb::PresentationXMLConvert.new({})
+            .convert("untitled", semantic, true)
+          Nokogiri::XML(presentation).remove_namespaces!
+        end
+      end
+    end
+
+    # GB clause levels one to five are XML depths two to six.
+    let(:presentation_clauses) do
+      (1..5).map do |level|
+        clause = presentation_xml.at_xpath("//clause[@id='untitled-#{level}']")
+        title = clause.at_xpath("./fmt-title")
+        [clause["inline-header"], clause.at_xpath("./title"),
+         title["depth"], title.text]
+      end
+    end
+
+    it "keeps only the clause number in each inline fmt-title" do
+      expected = (1..5).map do |level|
+        ["true", nil, (level + 1).to_s, "1#{'.1' * level}"]
+      end
+      expect(presentation_clauses).to eq(expected)
+    end
+  end
+
   describe IsoDoc::Gb::Docx::Adapter do
     let(:untitled_chain) do
       (1..6).reverse_each.reduce("") do |children, depth|
