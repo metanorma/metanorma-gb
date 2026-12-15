@@ -48,12 +48,6 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
 
     let(:paragraphs) { parts.fetch("document").xpath("//w:body/w:p") }
 
-    def untitled_paragraphs
-      paragraphs.select do |paragraph|
-        paragraph.at_xpath("w:bookmarkStart[starts-with(@w:name, 'untitled-')]")
-      end
-    end
-
     def text_of(paragraph)
       paragraph.xpath(".//w:t").text
     end
@@ -68,31 +62,6 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
         [clause.at_css("fmt-title").text, clause.at_css("p").text]
       end
       expect(headings).to eq(numbered_blocks)
-    end
-
-    def style_name(paragraph)
-      id = paragraph.at_xpath("w:pPr/w:pStyle/@w:val").value
-      path = "//w:style[@w:styleId='#{id}']/w:name/@w:val"
-      parts.fetch("styles").at_xpath(path).value
-    end
-
-    it "applies the SET 2025 untitled styles by depth in DOCX" do
-      expect(untitled_paragraphs.map { |p| style_name(p) }).to eq(
-        %w[无标题条 一级无标题条 二级无标题条 三级无标题条 四级无标题条 五级无标题条],
-      )
-    end
-
-    def numbered_paragraph(paragraph)
-      numbering = paragraph.at_xpath("w:pPr/w:numPr")
-      [numbering&.at_xpath("w:numId/@w:val")&.value,
-       numbering&.at_xpath("w:ilvl/@w:val")&.value,
-       text_of(paragraph), paragraph.at_xpath(".//w:br")]
-    end
-
-    it "keeps Word numbering and body text together at all six depths" do
-      expected = (1..6).map { |i| ["2", i.to_s, "Untitled text #{i}", nil] }
-      expect(untitled_paragraphs.map { |p| numbered_paragraph(p) })
-        .to eq(expected)
     end
 
     it "includes only the titled chapter in the Word TOC" do

@@ -112,59 +112,21 @@ module IsoDoc
         class ClauseRenderer < IsoDoc::Iso::Docx::Renderers::ClauseRenderer
           include TemplateHeadings
 
-          def initialize(share_chapter_counter: false, **)
-            super(**)
-            @share_chapter_counter = share_chapter_counter
-          end
-
           private
 
           def render_untitled_section(section, doc)
             return super unless numbered_untitled_clause?(section)
 
-            inline = starts_with_paragraph?(section)
-            return super if !inline && section_title(section)
-
+            family = "untitled-#{@context.section_depth - 2}"
+            numbering = @heading_numbering.resolve(family)
             names = untitled_bookmark_names(section)
-            @inline_renderer.with_untitled_numbering(untitled_numbering) do
-              render_untitled_body(section, doc, names, inline)
+            @inline_renderer.with_untitled_numbering(numbering) do
+              render_untitled_body(section, doc, names)
             end
           end
 
-          # Word tracks each numId independently. In a complete document the
-          # untitled styles must continue the preceding titled chapter's list.
-          def untitled_numbering
-            depth = @context.section_depth
-            if depth == 1
-              style = heading_style("clause[titleless]")
-              return @heading_numbering.resolve("chapter")
-                  .merge(style_id: style.fetch("id"))
-            end
-
-            numbering = @heading_numbering.resolve("untitled-#{depth - 2}")
-            return numbering unless @share_chapter_counter
-
-            chapter = @heading_numbering.resolve("chapter")
-            numbering.merge(num_id: chapter.fetch(:num_id))
-          end
-
-          def starts_with_paragraph?(section)
-            first = section.paragraphs.first
-            return false unless first
-            return true unless ordered?(section)
-
-            label = Metanorma::Document::Components::Inline::FmtXrefLabelElement
-            each_ordered_element(section) do |type, child|
-              next unless type == :element
-              next if child.equal?(section_title(section)) || child.is_a?(label)
-
-              return child.equal?(first)
-            end
-            false
-          end
-
-          def render_untitled_body(section, doc, names, inline)
-            if inline
+          def render_untitled_body(section, doc, names)
+            if section.paragraphs.any? && first_child_paragraph?(section)
               @inline_renderer.with_clause_number(nil, names) do
                 walk_children(section, doc)
               end
@@ -175,7 +137,7 @@ module IsoDoc
           end
 
           def numbered_untitled_clause?(section)
-            (1..6).cover?(@context.section_depth) &&
+            (2..6).cover?(@context.section_depth) &&
               !@context.in_introduction && !@context.in_annex &&
               !section.unnumbered && !@context.suppress_heading_numbers?
           end
