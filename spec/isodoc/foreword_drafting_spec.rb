@@ -49,7 +49,8 @@ RSpec.describe "Foreword drafting lines" do # rubocop:disable RSpec/DescribeClas
           filename = File.join(dir, "test")
           IsoDoc::Gb::WordConvert.new({}).convert(filename, presentation, false)
           doc = Nokogiri::HTML(File.read("#{filename}.doc"))
-          doc.xpath("//p").map { |p| p.text.gsub(/\s+/, " ").strip }
+          doc.xpath("//a[@id='fwd']/parent::div//p")
+            .map { |p| p.text.gsub(/\s+/, " ").strip }
         end
       end
 
@@ -70,6 +71,10 @@ RSpec.describe "Foreword drafting lines" do # rubocop:disable RSpec/DescribeClas
         html = Nokogiri::HTML(Metanorma::Html::Generator.generate(model))
         paras = html.xpath("//*[@id='fwd']//p").map { |p| p.text.strip }
         expect_in_order(paras, lines)
+      end
+
+      it "limits the Word paragraphs checked to the foreword" do
+        expect(word_texts).to eq lines
       end
 
       it "renders the lines in order in the Word foreword" do
