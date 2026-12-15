@@ -1,8 +1,13 @@
 # frozen_string_literal: true
 
+# Refresh all six goldens explicitly with:
+# SET2025_UPDATE_GOLDENS=1 bundle exec rspec spec/set2025/generated_docx_spec.rb
+# Normal runs (including CI) compare against the committed goldens.
 require "spec_helper"
 require "tmpdir"
+require "fileutils"
 require_relative "../support/set2025/next_style_chain"
+require_relative "../support/set2025/structure_summary"
 
 # Keep the end-to-end check alongside the SET 2025 package checks.
 RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
@@ -80,14 +85,31 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
     ADOC
   end
 
-  def compile_sample(source)
+  def expect_golden(kind)
+    golden = File.expand_path("../fixtures/set2025/golden/#{kind}.docx",
+                              __dir__)
+    if ENV["SET2025_UPDATE_GOLDENS"] == "1"
+      FileUtils.mkdir_p(File.dirname(golden))
+      FileUtils.cp("sample.docx", golden)
+    else
+      differences = Set2025::StructureSummary.new("sample.docx")
+        .differences(Set2025::StructureSummary.new(golden))
+      expect(differences).to be_empty
+    end
+  end
+
+  def compile_docx(source)
+    File.write("sample.adoc", source)
+    Metanorma::Compile.new.compile(
+      "sample.adoc", type: "gb", extension_keys: %i[xml docx],
+                     agree_to_terms: true
+    )
+  end
+
+  def compile_sample(source, kind)
     Dir.mktmpdir("gb-set2025") do |dir|
       Dir.chdir(dir) do
-        File.write("sample.adoc", source)
-        Metanorma::Compile.new.compile(
-          "sample.adoc", type: "gb", extension_keys: %i[xml docx],
-                         agree_to_terms: true
-        )
+        compile_docx(source)
         package = Set2025::DocxPackage.new("sample.docx")
         Zip::File.open("sample.docx") do |zip|
           document = Nokogiri::XML(zip.read("word/document.xml")) do |config|
@@ -95,6 +117,7 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
           end
           yield package, document, Nokogiri::XML(File.read("sample.xml"))
         end
+        expect_golden(kind)
       end
     end
   end
@@ -109,9 +132,9 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
   ].each do |kind, scope, prefix, mandate|
     it "compiles a #{kind} sample into a styled DOCX package",
        :aggregate_failures do
-      compile_sample(sample(scope, prefix, mandate)) do |package, document, xml|
+      compile_sample(sample(scope, prefix, mandate), kind) do |pkg, doc, xml|
         expect_metadata(xml, scope, mandate)
-        expect_document(package, document, scope, mandate)
+        expect_document(pkg, doc, scope, mandate)
         expect_next_style_chain(scope, mandate)
       end
     end
