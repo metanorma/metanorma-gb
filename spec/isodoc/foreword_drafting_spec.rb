@@ -59,7 +59,9 @@ RSpec.describe "Foreword drafting lines" do # rubocop:disable RSpec/DescribeClas
             # DOCX uses a separate paragraph for the trailing page break.
             paragraph.at_xpath("w:r/w:br[@w:type='page']") &&
               !paragraph.at_xpath(".//w:t")
-          end.map { |p| p.xpath(".//w:t").map(&:text).join.gsub(/\s+/, " ").strip }
+          end.map do |p|
+            p.xpath(".//w:t").map(&:text).join.gsub(/\s+/, " ").strip
+          end
         end
       end
 
@@ -86,9 +88,10 @@ RSpec.describe "Foreword drafting lines" do # rubocop:disable RSpec/DescribeClas
         expect(word_texts).to eq lines
       end
 
-      it "renders the foreword through the DOCX adapter" do
-        expect(IsoDoc::Gb::Docx::Adapter).to receive(:new).and_call_original
+      it "renders the foreword through the DOCX adapter", :aggregate_failures do
+        allow(IsoDoc::Gb::Docx::Adapter).to receive(:new).and_call_original
         expect(word_texts).to eq lines
+        expect(IsoDoc::Gb::Docx::Adapter).to have_received(:new)
       end
 
       it "renders the lines in order in the Word foreword" do
