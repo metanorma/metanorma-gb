@@ -20,7 +20,28 @@ RSpec.describe IsoDoc::Gb::Docx::Templates do
 
   it "defaults to the national golden", :aggregate_failures do
     expect(described_class.template_path).to eq(path)
-    expect(described_class.template_path("local")).to eq(path)
+    expect(described_class.template_path(nil, nil)).to eq(path)
+    expect(described_class.template_path("unknown")).to eq(path)
+    expect(described_class.template_path("local"))
+      .to eq(File.join(IsoDoc::Gb::Set2025::TEMPLATES_DIR, "地方标准_DB.dotx"))
+  end
+
+  it "routes national standards to the national golden" do
+    expect(described_class.template_path("national", "recommended"))
+      .to eq(File.expand_path("../../../data/gb/docx/golden.docx", __dir__))
+  end
+
+  [
+    ["national", "guidelines", "国家标准化指导性技术文件_GB-Z.dotx"],
+    ["local", "recommended", "地方标准_DB.dotx"],
+    ["sector", "recommended", "行业标准.dotx"],
+    ["enterprise", "recommended", "企业标准_Q.dotx"],
+    ["group", "recommended", "团体标准_T.dotx"],
+  ].each do |scope, mandate, filename|
+    it "routes #{scope} #{mandate} to its packaged template" do
+      expect(described_class.template_path(scope, mandate))
+        .to eq(File.join(IsoDoc::Gb::Set2025::TEMPLATES_DIR, filename))
+    end
   end
 
   it "loads both sections with Uniword", :aggregate_failures do
