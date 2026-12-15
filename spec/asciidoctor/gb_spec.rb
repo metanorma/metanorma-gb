@@ -120,6 +120,7 @@ RSpec.describe Metanorma::Gb do
           </presentation-metadata>
         </metanorma-extension>
         <boilerplate> </boilerplate>
+        <preface><foreword><title>Foreword</title><p id='_d2c93ff8-9a46-7153-459e-69d1b27b82d4'>Main drafters of this document: Author.</p></foreword></preface>
         <sections> </sections>
       </metanorma>
     OUTPUT
@@ -209,6 +210,7 @@ RSpec.describe Metanorma::Gb do
           </presentation-metadata>
         </metanorma-extension>
         <boilerplate> </boilerplate>
+        <preface><foreword><title>Foreword</title><p id='_d2c93ff8-9a46-7153-459e-69d1b27b82d4'>Main drafters of this document: Author.</p></foreword></preface>
         <sections> </sections>
       </metanorma>
     OUTPUT
@@ -449,6 +451,7 @@ RSpec.describe Metanorma::Gb do
           </presentation-metadata>
         </metanorma-extension>
         <boilerplate> </boilerplate>
+        <preface><foreword><title>Foreword</title><p id='_d2c93ff8-9a46-7153-459e-69d1b27b82d4'>Main drafters of this document: Author.</p></foreword></preface>
         <sections> </sections>
       </metanorma>
     OUTPUT
@@ -537,6 +540,7 @@ RSpec.describe Metanorma::Gb do
           </presentation-metadata>
         </metanorma-extension>
         <boilerplate> </boilerplate>
+        <preface><foreword><title>Foreword</title><p id='_'>Main drafters of this document: Author.</p></foreword></preface>
         <sections>
           <terms id='_' obligation='normative'>
             <title id='_'>Terms and definitions</title>
@@ -780,6 +784,7 @@ RSpec.describe Metanorma::Gb do
           </presentation-metadata>
         </metanorma-extension>
         <boilerplate> </boilerplate>
+        <preface><foreword><title>Foreword</title><p id='_'>Main drafters of this document: Author.</p></foreword></preface>
         <sections>
           <em>emphasis</em>
           <strong>strong</strong>
@@ -920,6 +925,7 @@ RSpec.describe Metanorma::Gb do
           </presentation-metadata>
         </metanorma-extension>
         <boilerplate> </boilerplate>
+        <preface><foreword><title>Foreword</title><p id='_'>Main drafters of this document: Author.</p></foreword></preface>
         <sections>
           <p id='_'>
             <string language='en'>en</string>
@@ -1007,6 +1013,7 @@ RSpec.describe Metanorma::Gb do
           </presentation-metadata>
         </metanorma-extension>
         <boilerplate> </boilerplate>
+        <preface><foreword><title>Foreword</title><p id='_'>Main drafters of this document: Author.</p></foreword></preface>
         <sections>
           <deprecates language='zh'>
             <expression>
@@ -1101,6 +1108,7 @@ RSpec.describe Metanorma::Gb do
            </presentation-metadata>
          </metanorma-extension>
          <boilerplate> </boilerplate>
+         <preface><foreword><title>Foreword</title><p id='_'>Main drafters of this document: Author.</p></foreword></preface>
          <sections> </sections>
          <bibliography>
            <references id='_' normative='false' obligation='informative'>
@@ -1208,6 +1216,7 @@ RSpec.describe Metanorma::Gb do
             <p id='_'>
               <eref type='inline' bibitemid='iso123' citeas='GB/T 20223'/>
             </p>
+            <p id='_'>Main drafters of this document: Author.</p>
           </foreword>
         </preface>
         <sections> </sections>
@@ -1283,6 +1292,7 @@ RSpec.describe Metanorma::Gb do
             <p id='_'>
               <eref type='inline' bibitemid='iso123' citeas='GB/T 20223'/>
             </p>
+            <p id='_'>本文件主要起草人：Author。</p>
           </foreword>
         </preface>
         <sections> </sections>

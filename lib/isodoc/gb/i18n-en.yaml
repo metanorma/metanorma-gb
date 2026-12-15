@@ -1,4 +1,8 @@
 publicationdate_lbl: Issuance Date
+foreword_proposer: "This document was proposed by {{ var1 }}."
+foreword_authority: "This document is under the jurisdiction of {{ var1 }}."
+foreword_drafting_orgs: "Drafting organizations of this document: {{ var1 }}."
+foreword_drafters: "Main drafters of this document: {{ var1 }}."
 security_lbl: Security classification
 implementationdate_lbl: Implementation Date
 supercedes_lbl: Supercedes
