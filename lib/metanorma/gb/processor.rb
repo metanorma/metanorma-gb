@@ -1,5 +1,6 @@
 require "metanorma/processor"
 require "isodoc/gb/docx"
+require "isodoc/gb/set2025"
 require "tmpdir"
 
 module Metanorma
@@ -80,7 +81,8 @@ module Metanorma
       private
 
       def output_docx(xml, outname)
-        adapter = IsoDoc::Gb::Docx::Adapter.new
+        template = docx_template(xml)
+        adapter = IsoDoc::Gb::Docx::Adapter.new(template_path: template)
         return adapter.convert(xml, outname) if File.extname(outname) == ".docx"
 
         # The adapter selects MHTML for .doc paths, so stage a DOCX package.
@@ -90,6 +92,17 @@ module Metanorma
           File.rename(path, outname)
           outname
         end
+      end
+
+      def docx_template(xml)
+        doc = Nokogiri::XML(xml.to_s)
+        doc.remove_namespaces!
+        type = doc.at_xpath("/metanorma/bibdata/ext/gbtype")
+        template = IsoDoc::Gb::Set2025.template_for(
+          type&.at_xpath("gbscope")&.text,
+          type&.at_xpath("gbmandate")&.text,
+        )
+        File.join(IsoDoc::Gb::Set2025::TEMPLATES_DIR, template.file)
       end
     end
   end
