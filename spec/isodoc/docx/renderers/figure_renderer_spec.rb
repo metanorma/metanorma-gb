@@ -24,16 +24,22 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::FigureRenderer do # rubocop:disable 
     XML
   end
 
+  # The ISO figure renderer dispatches a figure's key list through the
+  # walker; these figures carry none, so a walker that renders nothing does.
+  def walker
+    IsoDoc::Iso::Docx::Renderers::Walker.new(->(_node, _doc) {})
+  end
+
   def build_renderer
     mapping = IsoDoc::Iso::DocxStyleMapping.new(template: :dis)
     resolver = IsoDoc::Iso::Docx::StyleResolver.new(mapping, context)
     inline = IsoDoc::Iso::Docx::InlineRenderer.new(context, resolver, document)
     image = IsoDoc::Iso::Docx::Renderers::ImageRenderer.new(
       resolver: resolver, context: context,
-      inline_renderer: inline, walker: nil
+      inline_renderer: inline, walker: walker
     )
     described_class.new(resolver: resolver, context: context,
-                        inline_renderer: inline, walker: nil,
+                        inline_renderer: inline, walker: walker,
                         image_renderer: image)
   end
 
