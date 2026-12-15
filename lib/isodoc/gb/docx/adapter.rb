@@ -4,7 +4,6 @@ require "isodoc/iso/docx"
 require "metanorma/gb/document"
 require_relative "templates"
 require_relative "cover_renderer"
-require_relative "renderers/list"
 
 module IsoDoc
   module Gb
@@ -23,20 +22,6 @@ module IsoDoc
         end
 
         private
-
-        def build_core_state(doc)
-          super
-          @list_document = doc
-        end
-
-        def register_block_renderers(registry)
-          super
-          renderer = new_renderer(Renderers::ListRenderer,
-                                  document: @list_document)
-          lists = Metanorma::Document::Components::Lists
-          registry.register(lists::OrderedList, renderer)
-          registry.register(lists::UnorderedList, renderer)
-        end
 
         def build_top_level_renderers
           super
