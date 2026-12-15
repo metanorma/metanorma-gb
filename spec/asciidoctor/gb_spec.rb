@@ -15,6 +15,15 @@ RSpec.describe Metanorma::Gb do
     File.expand_path("../../lib/isodoc/gb/html/htmlstyle.css", __dir__)
   end
 
+  # The .doc output is a DOCX package since the Uniword routing, which
+  # carries no CSS. The font options still template the Word stylesheet of
+  # IsoDoc::Gb::WordConvert, so read that from the presentation XML.
+  def legacy_word_css(options)
+    IsoDoc::Gb::WordConvert.new(options)
+      .convert("test.presentation.xml", nil, false, "test.doc")
+    File.read("test.doc", encoding: "utf-8")
+  end
+
   it "has a version number" do
     expect(Metanorma::Gb::VERSION).not_to be nil
   end
@@ -231,7 +240,7 @@ RSpec.describe Metanorma::Gb do
       :no-pdf:
 
     INPUT
-    html = File.read("test.doc", encoding: "utf-8")
+    html = legacy_word_css(script: "Latn")
     expect(html).to match(%r[\bpre[^{]+\{[^{]+font-family: "Courier New", monospace;]m)
     expect(html).to match(%r[body[^{]+\{[^{]+font-family: "Cambria", serif;]m)
     expect(html).to match(%r[\.h2Annex[^{]+\{[^{]+font-family: "Calibri", sans-serif;]m)
@@ -250,7 +259,7 @@ RSpec.describe Metanorma::Gb do
       :no-pdf:
 
     INPUT
-    html = File.read("test.doc", encoding: "utf-8")
+    html = legacy_word_css(script: "Latn", scope: "local")
     expect(html).to match(%r[\bpre[^{]+\{[^{]+font-family: "Courier New", monospace;]m)
     expect(html).to match(%r[body[^{]+\{[^{]+font-family: "Cambria", serif;]m)
     expect(html).to match(%r[\.h2Annex[^{]+\{[^{]+font-family: "Calibri", sans-serif;]m)
@@ -267,7 +276,7 @@ RSpec.describe Metanorma::Gb do
       :no-pdf:
 
     INPUT
-    html = File.read("test.doc", encoding: "utf-8")
+    html = legacy_word_css(script: "Hans")
     expect(html).to match(%r[\bpre[^{]+\{[^{]+font-family: "Courier New", monospace;]m)
     expect(html).to match(%r[body[^{]+\{[^{]+font-family: "SimSun", serif;]m)
     expect(html).to match(%r[\.h2Annex[^{]+\{[^{]+font-family: "SimHei", sans-serif;]m)
@@ -286,7 +295,7 @@ RSpec.describe Metanorma::Gb do
       :no-pdf:
 
     INPUT
-    html = File.read("test.doc", encoding: "utf-8")
+    html = legacy_word_css(script: "Hans", scope: "local")
     expect(html).to match(%r[\bpre[^{]+\{[^{]+font-family: "Courier New", monospace;]m)
     expect(html).to match(%r[body[^{]+\{[^{]+font-family: "SimSun", serif;]m)
     expect(html).to match(%r[\.h2Annex[^{]+\{[^{]+font-family: "SimHei", sans-serif;]m)
@@ -308,7 +317,7 @@ RSpec.describe Metanorma::Gb do
       :no-pdf:
 
     INPUT
-    html = File.read("test.doc", encoding: "utf-8")
+    html = legacy_word_css(script: "Hans", bodyfont: "Zapf Chancery", headerfont: "Comic Sans", monospacefont: "Andale Mono", titlefont: "Symbol")
     expect(html).to match(%r[\bpre[^{]+\{[^{]+font-family: "Andale Mono";]m)
     expect(html).to match(%r[body[^{]+\{[^{]+font-family: "Zapf Chancery";]m)
     expect(html).to match(%r[\.h2Annex[^{]+\{[^{]+font-family: "Comic Sans";]m)
