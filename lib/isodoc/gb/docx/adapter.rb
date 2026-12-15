@@ -4,6 +4,7 @@ require "isodoc/iso/docx"
 require "metanorma/gb/document"
 require_relative "templates"
 require_relative "cover_renderer"
+require_relative "renderers/clause"
 
 module IsoDoc
   module Gb
@@ -22,6 +23,22 @@ module IsoDoc
         end
 
         private
+
+        def build_core_state(doc)
+          super
+          @inline_renderer = Renderers::HeadingInlineRenderer.new(
+            @context, @resolver, doc
+          )
+        end
+
+        def register_section_renderers(registry)
+          super
+          registry.register(
+            Metanorma::Iso::Document::Sections::IsoClauseSection,
+            new_renderer(Renderers::ClauseRenderer,
+                         share_chapter_counter: true),
+          )
+        end
 
         def build_top_level_renderers
           super
