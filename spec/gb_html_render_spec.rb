@@ -63,6 +63,33 @@ type="presentation" flavor="gb">
     expect(page.at(".gb-print-header")).to be_nil
   end
 
+  context "with a copyright year" do
+    let(:identifier) { "GB/T 20223" }
+    let(:xml) do
+      super().sub("</bibdata>", <<~XML)
+        <docidentifier type="gb">#{identifier}</docidentifier>
+        <copyright><from>2026</from></copyright>
+        </bibdata>
+      XML
+    end
+
+    it "appends the year to the draft print header" do
+      expect(page.at(".gb-print-header").text).to eq("GB/T 20223—2026")
+    end
+
+    it "preserves the draft identifier on the cover" do
+      expect(page.at(".gb-cover-docid").text).to eq("GB/T 20223")
+    end
+
+    context "with a year already in the identifier" do
+      let(:identifier) { "GB/T 20223—2025" }
+
+      it "prints the identifier without appending another year" do
+        expect(page.at(".gb-print-header").text).to eq(identifier)
+      end
+    end
+  end
+
   context "with the print stylesheet" do
     let(:css) { page.css("style").map(&:text).join("\n") }
 
