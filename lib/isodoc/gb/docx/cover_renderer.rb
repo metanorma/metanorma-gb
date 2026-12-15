@@ -16,7 +16,8 @@ module IsoDoc
           "identical" => "IDT", "equivalent" => "MOD", "nonequivalent" => "NEQ"
         }.freeze
 
-        def initialize
+        def initialize(drafting_explanation_title: nil)
+          @drafting_explanation_title = drafting_explanation_title
           @constructs = YAML.safe_load_file(File.join(DATA_DIR,
                                                       "style_mapping.yml"))
             .fetch("constructs")
@@ -79,7 +80,24 @@ module IsoDoc
         end
 
         def fields
+          return drafting_explanation_fields if drafting_explanation?
+
           classification_fields.merge(identity_fields).merge(publication_fields)
+        end
+
+        def drafting_explanation?
+          Array(@bib.ext&.doctype_element)
+            .any? { |doctype| doctype.value == "drafting-explanation" }
+        end
+
+        def drafting_explanation_fields
+          {
+            "identifier" => @bib.doc_identifier.find do |id|
+              id.type == "gb"
+            end&.value,
+            "title" => @drafting_explanation_title,
+            "draft-category" => draft_category,
+          }
         end
 
         def classification_fields
