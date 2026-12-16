@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require "digest"
 require "tmpdir"
 require_relative "../support/set2025/next_style_chain"
 require_relative "../support/set2025/structure_summary"
@@ -14,26 +13,6 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
     )
     Nokogiri::XML(File.read(path)) { |config| config.strict.nonet }
       .xpath("/config/item/stylename").map(&:text)
-  end
-
-  # Only the reviewed SET 2025 gaps in the PR may be pending. Sort the
-  # messages to ignore ordering but retain duplicates. Review any partial
-  # fix before updating its SHA-256. A complete fix passes immediately.
-  let(:reviewed_differences) do
-    {
-      "national" =>
-        "d247078f347a9d8f3496b94257ece657960f00458593473dcad2a0801a8f3de6",
-      "guidance" =>
-        "cdf1e6b8f07c39a114ce4b4be25f0dc735dcee32222ee4602ebe9aca2b66dc6d",
-      "local" =>
-        "f7d6c4eabb15fff819753719192d1b8666b38f1a7529421a972bf90837996c2b",
-      "sector" =>
-        "3a0826c743206cf128f6fb36d31c27c8c3a7ae524e6c81d0c0bb53fa31ff42f9",
-      "enterprise" =>
-        "8115f15aa02cc41b9c88e794d239e737e8877710e9b94d796063aee8f6e6df53",
-      "group" =>
-        "27f008f18e6d817643cd19c1d80433c89e52137a8ae5f28828edefaaca23097e",
-    }
   end
 
   def template_path(scope, mandate)
@@ -80,24 +59,27 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
       .to be_empty
   end
 
-  def sample(scope, prefix, mandate)
+  def sample(scope, prefix, mandate, front_matter: true)
     <<~ADOC
       = Sample standard
       :docnumber: 12345
       :copyright-year: 2025
-      :language: en
-      :script: Latn
+      :language: zh
+      :script: Hans
+      :library-ics: 35.040
+      :library-ccs: L 80
+      :published-date: 2025-06-01
+      :implemented-date: 2026-01-01
       :title-main-en: Sample standard
       :title-main-zh: 示例标准
       :scope: #{scope}
       :prefix: #{prefix}
       :mandate: #{mandate}
+      :toclevels-doc: #{front_matter ? 3 : 0}
       :novalid:
       :no-isobib:
 
-      == Foreword
-
-      Sample foreword.
+      #{"== Foreword\n\nSample foreword." if front_matter}
 
       == Scope
 
@@ -124,16 +106,49 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
           document = Nokogiri::XML(zip.read("word/document.xml")) do |config|
             config.strict.nonet
           end
-          yield package, document, Nokogiri::XML(File.read("sample.xml"))
+          yield package, document, Nokogiri::XML(File.read("sample.xml")), zip
         end
       end
     end
   end
 
-  def expect_structure(kind, differences)
+  def expect_sample(scope, prefix, mandate)
+    source = sample(scope, prefix, mandate)
+    compile_sample(source) do |package, document, xml, zip|
+      expect_cover(document, scope)
+      expect_artwork(zip, document) if scope == "national"
+      expect_metadata(xml, scope, mandate)
+      expect_document(package, document, scope, mandate)
+      expect_next_style_chain(scope, mandate)
+    end
+  end
+
+  def expect_cover(document, scope)
+    cover = document.xpath("//w:body/w:p[w:pPr/w:sectPr]/preceding-sibling::*")
+    text = cover.xpath(".//w:t").text
+    expect(text).to include("示例标准", "Sample standard", "L 80", "12345")
+    expect(text).to include("35.040") unless scope == "enterprise"
+    expect_dates(text)
+    expect(text).not_to include("点击此处")
+  end
+
+  def expect_dates(text)
+    expect(text).to match(/2025 *- *06 *- *01发布/)
+    expect(text).to match(/2026 *- *01 *- *01实施/)
+  end
+
+  def expect_artwork(zip, document)
+    ids = document.xpath("//w:body//@r:embed").map(&:value)
+    expect(ids).not_to be_empty
+    relations = Nokogiri::XML(zip.read("word/_rels/document.xml.rels"))
+    ids.each do |id|
+      target = relations.at_xpath("//*[@Id='#{id}']/@Target").value
+      expect(zip.read("word/#{target}")).not_to be_empty
+    end
+  end
+
+  def expect_structure(differences)
     message = differences.join("\n")
-    fingerprint = Digest::SHA256.hexdigest(differences.sort.join("\n"))
-    pending(message) if fingerprint == reviewed_differences[kind]
     expect(differences).to be_empty, message
   end
 
@@ -198,12 +213,12 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
 
     def expect_live_failure(message)
       differences = candidate.differences(golden)
-      expect { expect_structure("national", differences) }
+      expect { expect_structure(differences) }
         .to raise_error(RSpec::Expectations::ExpectationNotMetError, message)
     end
 
     it "passes a matching document without marking it pending" do
-      expect_structure("national", candidate.differences(golden))
+      expect_structure(candidate.differences(golden))
     end
 
     it "fails on a lost section in an otherwise matching document" do
@@ -234,18 +249,16 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
   ].each do |kind, scope, prefix, mandate|
     it "compiles a #{kind} sample into a styled DOCX package",
        :aggregate_failures do
-      compile_sample(sample(scope, prefix, mandate)) do |package, document, xml|
-        expect_metadata(xml, scope, mandate)
-        expect_document(package, document, scope, mandate)
-        expect_next_style_chain(scope, mandate)
-      end
+      expect_sample(scope, prefix, mandate)
     end
 
     it "matches the #{kind} SET 2025 template structure" do
       path = template_path(scope, mandate)
-      actual = compile_sample(sample(scope, prefix, mandate))
+      # The shipped templates start with the title and scope after the cover.
+      source = sample(scope, prefix, mandate, front_matter: false)
+      actual = compile_sample(source)
       differences = actual.differences(Set2025::StructureSummary.new(path))
-      expect_structure(kind, differences)
+      expect_structure(differences)
     end
   end
 end
