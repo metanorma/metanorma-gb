@@ -90,6 +90,71 @@ type="presentation" flavor="gb">
     end
   end
 
+  ["untitled", "inline-header"].each do |marker|
+    context "with #{marker} clauses" do
+      let(:clauses) do
+        (1..5).reverse_each.reduce("") do |child, level|
+          number = Array.new(level, "1").join(".")
+          <<~XML
+            <clause id="untitled-#{level}" #{marker}="true">
+              <fmt-title depth="#{level}"><span class="fmt-caption-label">#{number}</span></fmt-title>
+              <p id="body-#{level}">Text at level #{level}.</p>
+              #{child}
+            </clause>
+          XML
+        end
+      end
+
+      let(:xml) do
+        super().sub(/<sections>.*<\/sections>/m, <<~XML)
+          <sections>
+            #{clauses}
+            <clause id="titled">
+              <title>Requirements</title>
+              <fmt-title depth="1">2 Requirements</fmt-title>
+              <p>Titled body.</p>
+            </clause>
+          </sections>
+        XML
+      end
+
+      (1..5).each do |level|
+        context "with level #{level}" do
+          let(:paragraph) { page.at("#body-#{level}") }
+          let(:number) { Array.new(level, "1").join(".") }
+
+          it "renders no heading" do
+            headings = page.at("#untitled-#{level}")
+              .css("h1, h2, h3, h4, h5, h6")
+            expect(headings).to be_empty
+          end
+
+          it "puts the bare number inside the first paragraph" do
+            expect(paragraph.at("span.inline-header b").text).to eq(number)
+          end
+
+          it "continues with the text on the same line" do
+            expect(paragraph.text.strip)
+              .to eq("#{number} Text at level #{level}.")
+          end
+
+          it "omits the clause from the TOC" do
+            expect(page.css("a[href='#untitled-#{level}']")).to be_empty
+          end
+        end
+      end
+
+      it "keeps the titled sibling's heading" do
+        expect(page.at("#titled h1").text).to eq("2 Requirements")
+      end
+
+      it "keeps the titled sibling's TOC entry" do
+        expect(page.css("a[href='#titled']").map(&:text).join)
+          .to include("Requirements")
+      end
+    end
+  end
+
   context "with the print stylesheet" do
     let(:css) { page.css("style").map(&:text).join("\n") }
 

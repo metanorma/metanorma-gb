@@ -17,10 +17,14 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do
     end
   end
 
-  def abstract_numbering(numbering, id)
+  def definition_id(numbering, id)
     num = numbering.at_xpath("//w:num[@w:numId='#{id}']")
     expect(num).not_to be_nil, "Missing numId #{id}"
-    abstract_id = num.at_xpath("w:abstractNumId/@w:val").value
+    num.at_xpath("w:abstractNumId/@w:val").value
+  end
+
+  def abstract_numbering(numbering, id)
+    abstract_id = definition_id(numbering, id)
     abstract = numbering.at_xpath(
       "//w:abstractNum[@w:abstractNumId='#{abstract_id}']",
     )
@@ -63,10 +67,23 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do
     ).value
   end
 
+  def expect_list_instance(output, id, key)
+    template_id = adapter.resolver.numbering_id(key)
+    return expect(id.to_i).to eq(template_id) if key == "dash_list"
+
+    expect_restarted_list(output, id, template_id)
+  end
+
+  def expect_restarted_list(output, id, template_id)
+    expect(id.to_i).not_to eq(template_id)
+    expect(definition_id(output, id))
+      .to eq(definition_id(numbering, template_id))
+  end
+
   def expect_list_numbering(parts, text, key, national_id)
     document, output_numbering = parts
     id = paragraph_num_id(document, text)
-    expect(id.to_i).to eq(adapter.resolver.numbering_id(key))
+    expect_list_instance(output_numbering, id, key)
     expect(level_signatures(output_numbering, id))
       .to eq(level_signatures(golden_numbering, national_id))
   end
@@ -104,7 +121,7 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do
         expect(ids).to eq(clause: adapter.resolver.numbering_id(:body_clause))
       end
 
-      it "writes the template's dash and decimal numIds into the DOCX" do
+      it "uses the template's dash and decimal definitions in the DOCX" do
         parts = generated_parts(adapter)
         list_keys.each do |text, key|
           expect_list_numbering(parts, text, key,

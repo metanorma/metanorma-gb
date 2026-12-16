@@ -39,10 +39,12 @@ paragraph_styles:
   cover_subtitle: "afffff7" # cover/title[@language=en]
   main_title1: "afffffffff8" # body/title
   body_text: "affffb" # p
+  definition: "affffb" # p (both terms and descriptions in general lists)
   biblio_entry: "a" # bibliography/bibitem
   list_paragraph: "affffb" # p
   list_continue1: "af1" # ul/li[dash]
   list_continue2: "afc" # ul/li[dash][level=2]
+  list_continue3: "af3" # ul/li[bullet][level=3]
   quote: "affff" # quote
   heading1: "affc" # clause/title[1]
   annex_heading1: "affffff" # annex/clause/title[1]
@@ -149,7 +151,6 @@ unmapped:
     - biblio_description
     - page_break
     - quote_attributor
-    - definition
     - header_centered
     - footer_centered
     - footer_centered_continued
@@ -158,7 +159,6 @@ unmapped:
     - amend_newcontent
     - amend_heading
     - variant_title_toc
-    - list_continue3
     - list_continue4
     - list_number1 # ISO renders literal markers of several kinds at each depth
     - list_number2

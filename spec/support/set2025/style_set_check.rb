@@ -17,8 +17,16 @@ module Set2025
       missing = used_styles - package.defined_styles
 
       foreign.map { |style| "Foreign style: #{style}" } +
-        missing.map { |style| "Missing style definition: #{style}" }
+        missing.map { |style| "Missing style definition: #{style}" } +
+        unstyled_paragraphs(package)
     end
+
+    def self.unstyled_paragraphs(package)
+      package.paragraph_sequence.each_with_index.filter_map do |style, index|
+        "Missing paragraph style: paragraph #{index + 1}" if style.nil?
+      end
+    end
+    private_class_method :unstyled_paragraphs
 
     def self.foreign_styles(used_styles, names_by_id, allowed_styles)
       names = used_styles.map { |id| names_by_id[id] || id }
