@@ -168,6 +168,39 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do
     ).value
   end
 
+  context "with numbered and unnumbered titled siblings" do
+    let(:source) do
+      <<~XML
+        <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="gb">
+          <bibdata type="standard"><language>en</language></bibdata>
+          <sections><clause id="c1"><title>One</title>
+            <clause id="c11"><title>Numbered</title><p>Text</p></clause>
+            <clause id="u0" unnumbered="true"><title>Unn</title><p>z</p></clause>
+          </clause></sections>
+        </metanorma>
+      XML
+    end
+    let(:document) do
+      Dir.mktmpdir("gb-headings") do |dir|
+        path = File.join(dir, "siblings.docx")
+        described_class.new.convert(source, path)
+        read_package(path).fetch("document")
+      end
+    end
+
+    def heading(id)
+      document.at_xpath("//w:p[w:bookmarkStart/@w:name='#{id}']")
+    end
+
+    it "omits numPr only for the unnumbered heading", :aggregate_failures do
+      plain = heading("u0")
+      expect(numbering_properties(heading("c11"))).to eq(%w[affd 2 2])
+      expect(plain.xpath("w:pPr/w:numPr")).to be_empty
+      expect(plain.xpath("w:pPr/w:pStyle/@w:val | .//w:t").map(&:text))
+        .to eq(%w[affd Unn])
+    end
+  end
+
   IsoDoc::Gb::Set2025::TEMPLATES.each do |template|
     context "with five nested untitled clauses in #{template.key}" do
       let(:numbering_ids) { template_numbering_ids(template.key) }
