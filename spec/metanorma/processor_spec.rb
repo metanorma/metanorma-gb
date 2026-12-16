@@ -106,7 +106,7 @@ RSpec.describe Metanorma::Gb::Processor do
       entry.name.match?(%r{\Aword/header\d+\.xml\z})
     end
     headers = parts.map do |entry|
-      Nokogiri::XML(entry.get_input_stream.read).xpath("//w:t").text
+      Nokogiri::XML(zip.read(entry.name)).xpath("//w:t").text
     end
     [headers, Nokogiri::XML(zip.read("word/styles.xml")),
      Nokogiri::XML(zip.read("word/document.xml"))]
