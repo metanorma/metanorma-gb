@@ -1,6 +1,7 @@
 # ISO DOCX semantic keys for the national SET 2025 golden.
 # Comments identify the GB constructs in data/gb/style_mapping.yml.
-# Numbering values are national-template numIds, not styleIds.
+# Numbering values are national-template defaults. The adapter resolves
+# numbering_styles through the selected template's paragraph numPr.
 
 paragraph_styles:
   title: "afffffffff8" # body/title
@@ -80,6 +81,18 @@ numbering:
   decimal_ordered_list: 20 # ol/li[decimal]
   dash_list: 6 # ul/li[dash]
   decimal_list: 20 # ol/li[decimal]
+
+# Shared paragraph styleIds owning each template-relative numbering key.
+numbering_styles:
+  intro_clause: "a6"
+  body_clause: "affc"
+  annex_clause: "aff3"
+  plain_dash_list: "af1"
+  list_continue_dash: "af1"
+  dash_list_variant: "afff4"
+  decimal_ordered_list: "aff9"
+  dash_list: "af1"
+  decimal_list: "aff9"
 
 # Strip the ISO inline number for clause and annex headings with a direct or
 # inherited numId in the golden.
