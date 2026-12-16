@@ -9,6 +9,35 @@ module IsoDoc
   module Gb
     module Docx
       module Renderers
+        # Keep presentation labels for markers or levels without a matching
+        # SET 2025 numbering definition (for example, uppercase letters).
+        class OrderedListRenderer < IsoDoc::Iso::Docx::Renderers::OrderedListRenderer
+          def initialize(template:, **options)
+            super(**options)
+            @options = options.merge(template: template)
+          end
+
+          def render(list, doc)
+            return super unless template_numbering?(list.type || "arabic")
+
+            @native ||= ListRenderer.new(document: doc, **@options)
+            @native.render(list, doc)
+          end
+
+          private
+
+          def template_numbering?(type)
+            return ListRenderer::FAMILIES.key?(type) if list_level.zero?
+
+            type == "arabic" && list_level <= 2
+          end
+
+          def render_item(item, doc, style, num_id)
+            style ||= @resolver.paragraph_style!(:list_paragraph)
+            super
+          end
+        end
+
         # Use the SET 2025 numbering definitions in the loaded Word template.
         class ListRenderer # rubocop:disable Naming/FileName
           include IsoDoc::Iso::Docx::Renderers::Base

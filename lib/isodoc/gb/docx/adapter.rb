@@ -4,6 +4,8 @@ require "isodoc/iso/docx"
 require "metanorma/gb/document"
 require_relative "templates"
 require_relative "cover_renderer"
+require_relative "renderers/list"
+require_relative "../set2025"
 
 module IsoDoc
   module Gb
@@ -22,6 +24,41 @@ module IsoDoc
         end
 
         private
+
+        def register_block_renderers(registry)
+          super
+          template = Set2025::TEMPLATES.find do |entry|
+            entry.file == File.basename(@template_path)
+          end
+          renderer = new_renderer(
+            Renderers::OrderedListRenderer,
+            template: template&.key || "national",
+          )
+          registry.register(Metanorma::Document::Components::Lists::OrderedList,
+                            renderer)
+        end
+
+        # ISO and Uniword insert standalone section and page breaks without
+        # a paragraph style. Keep their break properties intact.
+        def visit_root(model, doc)
+          super
+          style = @resolver.paragraph_style!(:body_text)
+          doc.model.body.paragraphs.each do |paragraph|
+            next if paragraph.style || !break_paragraph?(paragraph)
+
+            paragraph.properties ||=
+              Uniword::Wordprocessingml::ParagraphProperties.new
+            paragraph.properties.style = style
+          end
+        end
+
+        def break_paragraph?(paragraph)
+          return true if paragraph.properties&.section_properties
+
+          paragraph.runs.any? do |run|
+            Array(run.break).any? { |br| br.type == "page" }
+          end
+        end
 
         def build_top_level_renderers
           super
