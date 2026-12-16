@@ -8,7 +8,8 @@ require "isodoc/gb/docx"
 require "tmpdir"
 require "zip"
 
-# rubocop:disable-next RSpec/SpecFilePathFormat
+# Keep the two numbering paths independent in this untitled clause spec.
+# rubocop:disable-next RSpec/SpecFilePathFormat, RSpec/MultipleDescribes
 RSpec.describe IsoDoc::Gb::Docx::Renderers::ClauseRenderer do
   let(:document) { Uniword::Builder::DocumentBuilder.new }
   let(:context) { IsoDoc::Iso::Docx::Context.new }
@@ -132,10 +133,13 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::ClauseRenderer do
       expect(paragraphs.map { |p| properties(p) }).to eq([%w[a0 15 2]])
     end
   end
+end
 
-  # This integration fixture also inherits the renderer unit-test helpers.
-  # rubocop:disable-next RSpec/MultipleMemoizedHelpers
-  context "with a document converted through the GB DOCX adapter" do
+# The adapter inherits ISO's clause renderer, which writes literal numbers.
+# The standalone GB renderer above uses SET 2025 paragraph numbering.
+# rubocop:disable-next RSpec/SpecFilePathFormat
+RSpec.describe IsoDoc::Gb::Docx::Adapter do
+  context "with five nested untitled clauses" do
     let(:untitled_chain) do
       # GB clause levels 1–5 follow the chapter (XML depths 2–6).
       (1..5).reverse_each.reduce("") do |children, level|
@@ -161,7 +165,7 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::ClauseRenderer do
     let(:docx_xml) do
       Dir.mktmpdir("gb-untitled") do |dir|
         path = File.join(dir, "untitled.docx")
-        IsoDoc::Gb::Docx::Adapter.new.convert(source, path)
+        described_class.new.convert(source, path)
         Zip::File.open(path) do |zip|
           Nokogiri::XML(zip.read("word/document.xml"))
         end
@@ -178,6 +182,11 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::ClauseRenderer do
       texts = untitled_paragraphs.map { |p| p.xpath(".//w:t").text }
       expected = (1..5).map { |level| "1#{'.1' * level}Body #{level}" }
       expect(texts).to eq(expected)
+    end
+
+    it "does not add paragraph numbering on top of the literal numbers" do
+      expect(untitled_paragraphs.xpath("w:pPr/w:numPr/w:numId[@w:val!='0']"))
+        .to be_empty
     end
 
     it "does not insert separate title paragraphs" do
