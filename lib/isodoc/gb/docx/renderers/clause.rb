@@ -144,6 +144,7 @@ module IsoDoc
 
           def render_section_title(section, doc)
             style, numbering = clause_heading
+            numbering = nil if section.unnumbered
             paragraph = heading_paragraph(style&.fetch("id"), numbering)
             numbered = numbering || numbered_style?(style)
             if numbered && @context.suppress_heading_numbers?
