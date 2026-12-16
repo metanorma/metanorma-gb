@@ -4,8 +4,12 @@ require_relative "../../../spec_helper"
 require "uniword"
 require "metanorma/iso/document"
 require "isodoc/gb/docx/renderers/clause"
+require "isodoc/gb/docx"
+require "tmpdir"
+require "zip"
 
-# rubocop:disable-next RSpec/SpecFilePathFormat
+# Keep the two numbering paths independent in this untitled clause spec.
+# rubocop:disable-next RSpec/SpecFilePathFormat, RSpec/MultipleDescribes
 RSpec.describe IsoDoc::Gb::Docx::Renderers::ClauseRenderer do
   let(:document) { Uniword::Builder::DocumentBuilder.new }
   let(:context) { IsoDoc::Iso::Docx::Context.new }
@@ -127,6 +131,76 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::ClauseRenderer do
     it "retains a numbered paragraph for the clause bookmark" do
       paragraphs = render_xml('<clause id="empty" untitled="true"/>')
       expect(paragraphs.map { |p| properties(p) }).to eq([%w[a0 15 2]])
+    end
+  end
+end
+
+# The adapter inherits ISO's clause renderer, which writes literal numbers.
+# The standalone GB renderer above uses SET 2025 paragraph numbering.
+# rubocop:disable-next RSpec/SpecFilePathFormat
+RSpec.describe IsoDoc::Gb::Docx::Adapter do
+  context "with five nested untitled clauses" do
+    let(:untitled_chain) do
+      # GB clause levels 1–5 follow the chapter (XML depths 2–6).
+      (1..5).reverse_each.reduce("") do |children, level|
+        <<~XML
+          <clause id="untitled-#{level}" untitled="true" inline-header="true">
+            <fmt-title depth="#{level + 1}"><span class="fmt-caption-label"><semx element="autonum">1#{'.1' * level}</semx></span><span class="fmt-caption-delim"><tab/></span></fmt-title>
+            <p>Body #{level}</p>
+            #{children}
+          </clause>
+        XML
+      end
+    end
+    let(:source) do
+      <<~XML
+        <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="gb">
+          <bibdata type="standard"><language>en</language></bibdata>
+          <sections><clause id="chapter"><title>Titled chapter</title>
+            #{untitled_chain}
+          </clause></sections>
+        </metanorma>
+      XML
+    end
+    let(:docx_xml) do
+      Dir.mktmpdir("gb-untitled") do |dir|
+        path = File.join(dir, "untitled.docx")
+        described_class.new.convert(source, path)
+        Zip::File.open(path) do |zip|
+          Nokogiri::XML(zip.read("word/document.xml"))
+        end
+      end
+    end
+
+    def untitled_paragraphs
+      docx_xml.xpath(
+        "//w:body/w:p[w:bookmarkStart[starts-with(@w:name, 'untitled-')]]",
+      )
+    end
+
+    it "keeps the number and body text at all five levels without a title" do
+      texts = untitled_paragraphs.map { |p| p.xpath(".//w:t").text }
+      expected = (1..5).map { |level| "1#{'.1' * level}Body #{level}" }
+      expect(texts).to eq(expected)
+    end
+
+    it "does not add paragraph numbering on top of the literal numbers" do
+      expect(untitled_paragraphs.xpath("w:pPr/w:numPr/w:numId[@w:val!='0']"))
+        .to be_empty
+    end
+
+    it "does not insert separate title paragraphs" do
+      body = docx_xml.xpath(
+        "//w:p[w:bookmarkStart/@w:name='chapter']/following-sibling::w:p",
+      )
+      expect(body.reject { |p| p.xpath(".//w:t").text.empty? })
+        .to eq(untitled_paragraphs.to_a)
+    end
+
+    it "includes the titled chapter in the TOC but no untitled clauses" do
+      targets = docx_xml.xpath("//w:hyperlink/@w:anchor")
+        .map(&:value)
+      expect(targets).to eq([IsoDoc::Iso::Docx::Context.toc_bookmark_name("chapter")])
     end
   end
 end
