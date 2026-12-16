@@ -4,11 +4,12 @@ require "isodoc/iso/docx"
 require "metanorma/gb/document"
 require_relative "templates"
 require_relative "cover_renderer"
+require_relative "numbering"
 
 module IsoDoc
   module Gb
     module Docx
-      # Render the GB typed model using the national SET 2025 template.
+      # Render the GB typed model using the routed SET 2025 template.
       class Adapter < IsoDoc::Iso::Docx::Adapter
         STYLE_MAPPING_CONFIG = File.expand_path(
           "../../../../data/gb/docx/style_mapping.yml", __dir__
@@ -19,6 +20,11 @@ module IsoDoc
           # SET 2025 styles must not inherit ISO DIS rendering overrides.
           super(template: :gb, template_path: template_path,
                 style_mapping_config: style_mapping_config)
+          styles = YAML.safe_load_file(style_mapping_config)
+            .fetch("numbering_styles", {})
+          @style_mapping.numbering.merge!(
+            Numbering.template_ids(template_path, styles),
+          )
         end
 
         private
