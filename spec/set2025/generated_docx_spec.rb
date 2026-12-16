@@ -100,8 +100,14 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
       == Terms and definitions
 
       === widget
+      alt:[gizmo]
 
       First definition.
+
+      [.source]
+      <<ref1>>
+
+      NOTE: A note.
 
       === gadget
 
@@ -113,11 +119,11 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
     source = references_and_terms_sample(scope, prefix, mandate)
     compile_sample(source) do |package, document, _xml|
       expect(paragraph_texts(document)).to include(
-        "3.1", "widget", "First definition.",
+        "3.1", "widget", "gizmo", "First definition.",
         "3.2", "gadget", "Second definition."
       )
       expect(document.xpath("//w:body//w:t").text)
-        .to include("First reference", "Second reference")
+        .to include("First reference", "Second reference", "来源：", "A note.")
       expect_document(package, document, scope, mandate)
       expect_next_style_chain(scope, mandate)
     end

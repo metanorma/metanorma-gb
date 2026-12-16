@@ -13,7 +13,9 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::TermRenderer do # rubocop:disable RS
 
   def build_renderer
     context = IsoDoc::Iso::Docx::Context.new
-    mapping = IsoDoc::Iso::DocxStyleMapping.new(template: :dis)
+    mapping = IsoDoc::Iso::DocxStyleMapping.new(
+      config_path: "data/gb/docx/style_mapping.yml",
+    )
     resolver = IsoDoc::Iso::Docx::StyleResolver.new(mapping, context)
     inline = IsoDoc::Iso::Docx::InlineRenderer.new(context, resolver, document)
     described_class.new(resolver: resolver, context: context,
@@ -59,9 +61,9 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::TermRenderer do # rubocop:disable RS
       .to eq(["3.1", "3.2.1", "［来源：GB/T 1］", "3.2.2.1"])
   end
 
-  it "uses the entry paragraph style for each term depth" do
+  it "styles each term depth and uses body text for the source paragraph" do
     expect(style_names("w:pPr/w:pStyle/@w:val"))
-      .to eq(["标准文件_术语条一", "标准文件_术语条二", nil, "标准文件_术语条三"])
+      .to eq(%w[标准文件_术语条一 标准文件_术语条二 标准文件_段 标准文件_术语条三])
   end
 
   it "uses the source character style on the source paragraph's text" do

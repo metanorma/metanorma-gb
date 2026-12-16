@@ -76,6 +76,7 @@ RSpec.describe IsoDoc::Iso::DocxStyleMapping do
       contents_title: "标准文件_目录标题",
       toc_heading: "标准文件_目录标题",
       terms: "标准文件_段",
+      alt_terms: "标准文件_段",
       cover_large: "标准文件_文件编号",
       cover_title: "标准文件_文件名称",
       cover_subtitle: "标准文件_封面标准英文名称",
