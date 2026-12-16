@@ -39,7 +39,25 @@ RSpec.describe Set2025::StyleSetCheck do # rubocop:disable RSpec/SpecFilePathFor
                           "Missing style definition: 发布")
   end
 
-  def fixture(paragraph: "Body", run: "Emphasis", defined: true, names: {})
+  context "with unstyled paragraphs" do
+    let(:package) do
+      fixture(extra_paragraphs: <<~XML)
+        <w:p><w:r><w:t>i)first ordered</w:t></w:r></w:p>
+        <w:p><w:pPr/><w:r><w:t>ii)second ordered</w:t></w:r></w:p>
+        <w:p/>
+      XML
+    end
+
+    it "rejects every unstyled paragraph, including ordered-list items" do
+      expect(described_class.violations(package, %w[Body Emphasis Normal]))
+        .to contain_exactly("Missing paragraph style: paragraph 3",
+                            "Missing paragraph style: paragraph 4",
+                            "Missing paragraph style: paragraph 5")
+    end
+  end
+
+  def fixture(paragraph: "Body", run: "Emphasis", defined: true, names: {},
+              extra_paragraphs: "")
     namespace = Set2025::DocxPackage::WORD_NAMESPACE
     document = <<~XML
       <w:document xmlns:w="#{namespace}">
@@ -53,6 +71,7 @@ RSpec.describe Set2025::StyleSetCheck do # rubocop:disable RSpec/SpecFilePathFor
             <w:pPr><w:pStyle w:val="#{paragraph}"/></w:pPr>
             <w:r><w:rPr><w:rStyle w:val="#{run}"/></w:rPr><w:t>More text</w:t></w:r>
           </w:p>
+          #{extra_paragraphs}
         </w:body>
       </w:document>
     XML
