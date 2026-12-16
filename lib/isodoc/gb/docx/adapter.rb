@@ -6,6 +6,8 @@ require_relative "templates"
 require_relative "cover_renderer"
 require_relative "numbering"
 require_relative "renderers/list"
+require_relative "renderers/term_renderer"
+require_relative "renderers/references_renderer"
 require_relative "../set2025"
 require_relative "publication_template"
 
@@ -33,6 +35,32 @@ module IsoDoc
         end
 
         private
+
+        def register_section_renderers(registry)
+          super
+          registry.register(Metanorma::Iso::Document::Terms::IsoTerm,
+                            new_renderer(Renderers::TermRenderer,
+                                         template: term_template))
+          register_references_renderer(registry)
+        end
+
+        def term_template
+          Set2025::TEMPLATES.find do |entry|
+            entry.file == File.basename(@template_path)
+          end || Set2025.template_for
+        end
+
+        def register_references_renderer(registry)
+          references = new_renderer(Renderers::ReferencesRenderer)
+          registry.register(
+            Metanorma::Standoc::Document::Sections::StandardReferencesSection,
+            references,
+          )
+          registry.register(
+            Metanorma::Document::Components::Sections::ReferencesSection,
+            references,
+          )
+        end
 
         def register_block_renderers(registry)
           super

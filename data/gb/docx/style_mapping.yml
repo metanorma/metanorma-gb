@@ -34,11 +34,13 @@ paragraph_styles:
   # ISO emits the term number separately; the GB term[1] style inherits
   # numbering and would number each preferred designation a second time.
   terms: "affffb" # p (preferred designation only)
+  alt_terms: "affffb" # p (alternate designations)
   cover_large: "affffffffff3" # cover/identifier
   cover_title: "affffffffff5" # cover/title
   cover_subtitle: "afffff7" # cover/title[@language=en]
   main_title1: "afffffffff8" # body/title
   body_text: "affffb" # p
+  normref: "affffb" # normative references use ordinary body paragraphs
   definition: "affffb" # p (both terms and descriptions in general lists)
   biblio_entry: "a" # bibliography/bibitem
   list_paragraph: "affffb" # p
@@ -133,11 +135,9 @@ unmapped:
     - term_num
     - admitted_term
     - deprecated_term
-    - alt_terms
     - source # GB term/termsource uses a character style
     - key_title
     - key_text
-    - normref
     - cover_meta
     - colophon
     - copyright

@@ -44,7 +44,7 @@ module IsoDoc
           def render_term_sources(term, doc)
             style = template_style("term/termsource", "character")
             term_sources(term).each do |source|
-              para = build_paragraph(nil)
+              para = build_paragraph(:body_text)
               @inline_renderer.render(source, para)
               apply_source_style(para, style) if style
               doc << para
