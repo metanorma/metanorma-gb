@@ -1,0 +1,129 @@
+# frozen_string_literal: true
+
+require "zip"
+require_relative "cover_form"
+
+module IsoDoc
+  module Gb
+    module Docx
+      # Uniword rebuilds the body and drops legacy forms and unused images.
+      # Join its rendered content to the original Word cover and section layout.
+      class PublicationTemplate
+        DOCUMENT = "word/document.xml"
+        RELS = "word/_rels/document.xml.rels"
+        TYPES = "[Content_Types].xml"
+        NUMBERING = "word/numbering.xml"
+
+        def initialize(path, fields)
+          @path = path
+          @form = CoverForm.new(fields)
+        end
+
+        def apply(path)
+          Zip::File.open(@path) do |template|
+            Zip::File.open(path) do |output|
+              assemble(template, output)
+              restore_numbering(template, output)
+            end
+          end
+        end
+
+        private
+
+        def read(zip, part)
+          Nokogiri::XML(zip.read(part)) { |config| config.strict.nonet }
+        end
+
+        def write(zip, part, xml)
+          zip.get_output_stream(part) do |stream|
+            stream.write(xml.to_xml(indent: 0))
+          end
+        end
+
+        def assemble(template, output)
+          document = read(template, DOCUMENT)
+          body = document.at_xpath("//w:body")
+          boundary = body.at_xpath("w:p[w:pPr/w:sectPr]")
+          boundary.xpath("following-sibling::*[not(self::w:sectPr)]").remove
+          @form.fill(body)
+          restore_images(template, output, body)
+          insert_content(body, read(output, DOCUMENT))
+          write(output, DOCUMENT, document)
+        end
+
+        def insert_content(body, generated)
+          renumber_bookmarks(body, generated)
+          section = body.at_xpath("w:sectPr")
+          generated.xpath("//w:body/*[not(self::w:sectPr)]").each do |node|
+            section.add_previous_sibling(node)
+          end
+        end
+
+        # Keep Word's paired bookmark IDs distinct across the two documents.
+        def renumber_bookmarks(body, generated)
+          offset = body.xpath(".//w:bookmarkStart/@w:id").map do |id|
+            id.value.to_i
+          end.max.to_i + 1
+          generated.xpath("//w:bookmarkStart | //w:bookmarkEnd").each do |mark|
+            mark["w:id"] = (mark["w:id"].to_i + offset).to_s
+          end
+        end
+
+        def restore_images(template, output, body)
+          rels = read(output, RELS)
+          types = read(output, TYPES)
+          source_types = read(template, TYPES)
+          each_image(template, body) do |rel|
+            copy_image(template, output, rel)
+            add_content_type(types, source_types, rel["Target"])
+            rels.root.add_child(rel)
+          end
+          write(output, RELS, rels)
+          write(output, TYPES, types)
+        end
+
+        def each_image(template, body)
+          references = body.xpath(".//@r:*").group_by(&:value)
+          xpath = "//*[contains(@Type, '/image')]"
+          read(template, RELS).xpath(xpath).each do |rel|
+            attributes = references[rel["Id"]]
+            next unless attributes
+
+            id = "cover#{rel['Id']}"
+            rel["Id"] = id
+            attributes.each { |attr| attr.value = id }
+            yield rel
+          end
+        end
+
+        def copy_image(template, output, rel)
+          target = rel["Target"]
+          rel["Target"] = "media/cover-#{File.basename(target)}"
+          output.get_output_stream("word/#{rel['Target']}") do |stream|
+            stream.write(template.read("word/#{target}"))
+          end
+        end
+
+        def add_content_type(types, source_types, target)
+          extension = File.extname(target).delete_prefix(".")
+          xpath = "./*[local-name()='Default' and @Extension='#{extension}']"
+          return if types.root.at_xpath(xpath)
+
+          types.root.prepend_child(source_types.root.at_xpath(xpath).dup)
+        end
+
+        # Word extensions in abstract definitions do not round-trip through
+        # Uniword. Keep generated list instances, including any new restarts.
+        def restore_numbering(template, output)
+          numbering = read(output, NUMBERING)
+          read(template, NUMBERING).xpath("//w:abstractNum").each do |node|
+            id = node["w:abstractNumId"]
+            path = "//w:abstractNum[@w:abstractNumId='#{id}']"
+            numbering.at_xpath(path).replace(node)
+          end
+          write(output, NUMBERING, numbering)
+        end
+      end
+    end
+  end
+end
