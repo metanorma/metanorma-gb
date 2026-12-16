@@ -5,6 +5,7 @@ require "metanorma/gb/document"
 require_relative "templates"
 require_relative "cover_renderer"
 require_relative "numbering"
+require_relative "renderers/clause"
 require_relative "renderers/list"
 require_relative "renderers/term_renderer"
 require_relative "renderers/references_renderer"
@@ -36,8 +37,18 @@ module IsoDoc
 
         private
 
+        def build_core_state(doc)
+          super
+          @inline_renderer = Renderers::HeadingInlineRenderer.new(
+            @context, @resolver, doc
+          )
+        end
+
         def register_section_renderers(registry)
           super
+          registry.register(Metanorma::Iso::Document::Sections::IsoClauseSection,
+                            new_renderer(Renderers::ClauseRenderer,
+                                         template: term_template))
           registry.register(Metanorma::Iso::Document::Terms::IsoTerm,
                             new_renderer(Renderers::TermRenderer,
                                          template: term_template))
