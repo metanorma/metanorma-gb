@@ -81,6 +81,7 @@ RSpec.describe IsoDoc::Iso::DocxStyleMapping do
       cover_subtitle: "标准文件_封面标准英文名称",
       main_title1: "标准文件_正文标准名称",
       body_text: "标准文件_段",
+      normref: "标准文件_段",
       definition: "标准文件_段",
       biblio_entry: "标准文件_参考文献条目",
       list_paragraph: "标准文件_段",

@@ -87,6 +87,42 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
     ADOC
   end
 
+  def references_and_terms_sample(scope, prefix, mandate)
+    <<~ADOC
+      #{sample(scope, prefix, mandate)}
+
+      [bibliography]
+      == Normative references
+
+      * [[[ref1,GB/T 1234-2025]]], First reference
+      * [[[ref2,GB/T 5678-2025]]], Second reference
+
+      == Terms and definitions
+
+      === widget
+
+      First definition.
+
+      === gadget
+
+      Second definition.
+    ADOC
+  end
+
+  def expect_references_and_terms(scope, prefix, mandate)
+    source = references_and_terms_sample(scope, prefix, mandate)
+    compile_sample(source) do |package, document, _xml|
+      expect(paragraph_texts(document)).to include(
+        "3.1", "widget", "First definition.",
+        "3.2", "gadget", "Second definition."
+      )
+      expect(document.xpath("//w:body//w:t").text)
+        .to include("First reference", "Second reference")
+      expect_document(package, document, scope, mandate)
+      expect_next_style_chain(scope, mandate)
+    end
+  end
+
   def compile_docx(source)
     File.write("sample.adoc", source)
     Metanorma::Compile.new.compile(
@@ -250,6 +286,10 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
     it "compiles a #{kind} sample into a styled DOCX package",
        :aggregate_failures do
       expect_sample(scope, prefix, mandate)
+    end
+
+    it "styles normative references and terms in a #{kind} DOCX" do
+      expect_references_and_terms(scope, prefix, mandate)
     end
 
     it "matches the #{kind} SET 2025 template structure" do

@@ -39,6 +39,7 @@ paragraph_styles:
   cover_subtitle: "afffff7" # cover/title[@language=en]
   main_title1: "afffffffff8" # body/title
   body_text: "affffb" # p
+  normref: "affffb" # normative references use ordinary body paragraphs
   definition: "affffb" # p (both terms and descriptions in general lists)
   biblio_entry: "a" # bibliography/bibitem
   list_paragraph: "affffb" # p
@@ -137,7 +138,6 @@ unmapped:
     - source # GB term/termsource uses a character style
     - key_title
     - key_text
-    - normref
     - cover_meta
     - colophon
     - copyright
