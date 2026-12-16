@@ -44,6 +44,90 @@ RSpec.describe IsoDoc::Iso::DocxStyleMapping do
     end
   end
 
+  # Keep semantic names independent of the shipped ID mapping: another valid
+  # golden ID can still select the wrong style (for example, note => "ac").
+  {
+    paragraph_styles: {
+      title: "标准文件_正文标准名称",
+      annex: "标准文件_附录标识",
+      foreword: "前言标题",
+      foreword_text: "标准文件_段",
+      introduction: "标准文件_引言标题",
+      bibliography: "标准文件_参考文献标题",
+      index: "标准文件_索引标题",
+      note: "标准文件_注：",
+      note_indent: "标准文件_注：",
+      note_continued: "标准文件_注后",
+      note_indent_continued: "标准文件_注后",
+      example: "标准文件_示例：",
+      example_indent: "标准文件_示例：",
+      example_indent_continued: "标准文件_示例后续",
+      formula: "标准文件_正文公式",
+      figure_title: "标准文件_正文图标题",
+      figure_title_annex: "标准文件_附录图标题",
+      figure_note: "标准文件_注：",
+      table_title: "标准文件_正文表标题",
+      table_title_annex: "标准文件_附录表标题",
+      table_header: "标准文件_表格",
+      table_body: "标准文件_表格",
+      table_footer: "标准文件_表格",
+      table_footnote: "标准文件_图表脚注",
+      footnote_text: "标准文件_条文脚注",
+      contents_title: "标准文件_目录标题",
+      toc_heading: "标准文件_目录标题",
+      terms: "标准文件_段",
+      cover_large: "标准文件_文件编号",
+      cover_title: "标准文件_文件名称",
+      cover_subtitle: "标准文件_封面标准英文名称",
+      main_title1: "标准文件_正文标准名称",
+      body_text: "标准文件_段",
+      definition: "标准文件_段",
+      biblio_entry: "标准文件_参考文献条目",
+      list_paragraph: "标准文件_段",
+      list_continue1: "标准文件_破折号列项",
+      list_continue2: "标准文件_破折号列项（二级）",
+      list_continue3: "标准文件_三级项",
+      quote: "Quote",
+      heading1: "标准文件_章标题",
+      annex_heading1: "标准文件_附录章标题",
+      heading2: "标准文件_一级条标题",
+      annex_heading2: "标准文件_附录一级条标题",
+      heading3: "标准文件_二级条标题",
+      annex_heading3: "标准文件_附录二级条标题",
+      heading4: "标准文件_三级条标题",
+      annex_heading4: "标准文件_附录三级条标题",
+      heading5: "标准文件_四级条标题",
+      annex_heading5: "标准文件_附录四级条标题",
+      heading6: "标准文件_五级条标题",
+      annex_heading6: "标准文件_附录五级条标题",
+      toc1: "toc 1",
+      toc2: "toc 2",
+      toc3: "toc 3",
+      toc4: "toc 4",
+      toc5: "toc 5",
+      toc6: "toc 6",
+      toc7: "toc 7",
+      toc8: "目录 91",
+    },
+    character_styles: {
+      hyperlink: "Hyperlink",
+      footnote_reference: "footnote reference",
+    },
+  }.each do |section, names|
+    it "documents the name of every mapped #{section} key" do
+      expect(mapping.public_send(section).keys)
+        .to match_array(names.keys)
+    end
+
+    names.each do |key, name|
+      it "maps #{section}/#{key} to the golden style named #{name}" do
+        id = mapping.public_send(section).fetch(key)
+        expect(golden_styles.fetch(id).at_xpath("w:name/@w:val").value)
+          .to eq(name)
+      end
+    end
+  end
+
   it "resolves the automatic numbering styles to mapped paragraph styles" do
     expect(mapping.paragraph_styles.values)
       .to include(*mapping.auto_numbered_styles)

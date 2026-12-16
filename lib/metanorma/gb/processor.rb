@@ -1,6 +1,6 @@
 require "metanorma/processor"
 require "isodoc/gb/docx"
-require "isodoc/gb/set2025"
+require "isodoc/gb/docx/templates"
 require "tmpdir"
 
 module Metanorma
@@ -98,11 +98,10 @@ module Metanorma
         doc = Nokogiri::XML(xml.to_s)
         doc.remove_namespaces!
         type = doc.at_xpath("/metanorma/bibdata/ext/gbtype")
-        template = IsoDoc::Gb::Set2025.template_for(
+        IsoDoc::Gb::Docx::Templates.template_path(
           type&.at_xpath("gbscope")&.text,
           type&.at_xpath("gbmandate")&.text,
         )
-        File.join(IsoDoc::Gb::Set2025::TEMPLATES_DIR, template.file)
       end
     end
   end
