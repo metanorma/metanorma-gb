@@ -7,6 +7,7 @@ require_relative "cover_renderer"
 require_relative "numbering"
 require_relative "renderers/list"
 require_relative "../set2025"
+require_relative "publication_template"
 
 module IsoDoc
   module Gb
@@ -17,8 +18,10 @@ module IsoDoc
           "../../../../data/gb/docx/style_mapping.yml", __dir__
         ).freeze
 
-        def initialize(template_path: Templates.template_path,
+        def initialize(template_path: nil,
                        style_mapping_config: STYLE_MAPPING_CONFIG, **)
+          @publication_path = publication_path(template_path)
+          template_path ||= Templates.template_path
           # SET 2025 styles must not inherit ISO DIS rendering overrides.
           super(template: :gb, template_path: template_path,
                 style_mapping_config: style_mapping_config)
@@ -44,10 +47,15 @@ module IsoDoc
                             renderer)
         end
 
+        def visit_root(model, doc)
+          @publication = publication_template(model, doc)
+          @publication ? render_publication(model, doc) : super
+          style_breaks(doc)
+        end
+
         # ISO and Uniword insert standalone section and page breaks without
         # a paragraph style. Keep their break properties intact.
-        def visit_root(model, doc)
-          super
+        def style_breaks(doc)
           style = @resolver.paragraph_style!(:body_text)
           doc.model.body.paragraphs.each do |paragraph|
             next if paragraph.style || !break_paragraph?(paragraph)
@@ -66,6 +74,67 @@ module IsoDoc
           end
         end
 
+        def render_publication(model, doc)
+          # SET 2025 has a cover and one body, without ISO's third section.
+          @context.text_width = @section_manager.text_width(:body)
+          if model.annotation_container
+            @comment_renderer.render(model.annotation_container,
+                                     doc)
+          end
+          render_front_matter(model, doc)
+          render_body(model, doc)
+        end
+
+        def render_body(model, doc)
+          @middle_title_renderer.render(model, doc)
+          visit_sections(model.sections, doc) if model.sections
+          model.annex&.each { |annex| dispatch(annex, doc) }
+          visit_bibliography(model.bibliography, doc) if model.bibliography
+          render_end_matter(model, doc)
+        end
+
+        def render_end_matter(model, doc)
+          @colophon_renderer.render(model.colophon, doc) if model.colophon
+          @indexsect_renderer.render(model.indexsect, doc) if model.indexsect
+        end
+
+        # The processor selects the stripped national DOCX for Uniword.
+        # Its editable cover lives in the corresponding SET 2025 DOTX.
+        def publication_path(path)
+          return unless path
+          return path if File.dirname(path) == Set2025::TEMPLATES_DIR
+          return unless path == Templates::NATIONAL
+
+          File.join(Set2025::TEMPLATES_DIR, Set2025.template_for.file)
+        end
+
+        def publication_template(model, doc)
+          return unless @publication_path
+          return if IsoDoc::Iso::Docx::AmendmentDoctype.amendment?(model)
+
+          fields = @cover_renderer.publication_fields_for(model.bibdata, doc)
+          return unless fields
+
+          PublicationTemplate.new(@publication_path, fields,
+                                  @resolver.paragraph_style!(:body_text))
+        end
+
+        def render_front_matter(model, doc)
+          @boilerplate_renderer.render_license(model.boilerplate, doc)
+          @boilerplate_renderer.render_copyright(model.boilerplate, doc)
+          unless @omit_contents
+            @toc_builder.render(model, doc)
+            doc.page_break
+          end
+          @preface_renderer.render(model.preface, doc) if model.preface
+        end
+
+        def save_document(model, output_path)
+          result = super
+          @publication&.apply(output_path) unless mhtml_output?(output_path)
+          result
+        end
+
         def build_top_level_renderers
           super
           @cover_renderer = CoverRenderer.new(
@@ -79,11 +148,18 @@ module IsoDoc
                 else
                   source.to_s
                 end
-          # Reuse the localized multipart title composed by presentation XML.
-          @drafting_explanation_title = Nokogiri::XML(xml)
-            .at_xpath("//*[local-name()='gb-drafting-explanation-title']")&.text
+          read_presentation_options(Nokogiri::XML(xml))
           parse_model_with_ordering(Metanorma::Gb::Document::Root,
                                     flatten_number_stems(xml))
+        end
+
+        def read_presentation_options(document)
+          # Reuse the localized multipart title composed by presentation XML.
+          @drafting_explanation_title = document
+            .at_xpath("//*[local-name()='gb-drafting-explanation-title']")&.text
+          # The ISO parser prunes metanorma-extension before model binding.
+          @omit_contents = document
+            .at_xpath("//*[local-name()='doc-toc-heading-levels']")&.text == "0"
         end
       end
     end

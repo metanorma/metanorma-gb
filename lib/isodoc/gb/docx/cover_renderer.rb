@@ -38,6 +38,17 @@ module IsoDoc
           end
         end
 
+        # Drafts and drafting explanations use the separate, stage-specific
+        # cover above. The shipped forms describe published standards.
+        def publication_fields_for(bibdata, doc)
+          return unless bibdata
+
+          prepare(bibdata, doc)
+          return if drafting_explanation? || draft_category
+
+          fields.merge("prefix" => gbtype[1])
+        end
+
         private
 
         def prepare(bibdata, doc)
