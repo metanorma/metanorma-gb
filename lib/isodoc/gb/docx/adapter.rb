@@ -3,8 +3,9 @@
 require "isodoc/iso/docx"
 require "metanorma/gb/document"
 require_relative "templates"
-require_relative "../set2025"
 require_relative "cover_renderer"
+require_relative "renderers/list"
+require_relative "../set2025"
 require_relative "publication_template"
 
 module IsoDoc
@@ -16,8 +17,10 @@ module IsoDoc
           "../../../../data/gb/docx/style_mapping.yml", __dir__
         ).freeze
 
-        def initialize(template_path: Templates.template_path,
+        def initialize(template_path: nil,
                        style_mapping_config: STYLE_MAPPING_CONFIG, **)
+          @publication_path = publication_path(template_path)
+          template_path ||= Templates.template_path
           # SET 2025 styles must not inherit ISO DIS rendering overrides.
           super(template: :gb, template_path: template_path,
                 style_mapping_config: style_mapping_config)
@@ -25,10 +28,47 @@ module IsoDoc
 
         private
 
+        def register_block_renderers(registry)
+          super
+          template = Set2025::TEMPLATES.find do |entry|
+            entry.file == File.basename(@template_path)
+          end
+          renderer = new_renderer(
+            Renderers::OrderedListRenderer,
+            template: template&.key || "national",
+          )
+          registry.register(Metanorma::Document::Components::Lists::OrderedList,
+                            renderer)
+        end
+
         def visit_root(model, doc)
           @publication = publication_template(model, doc)
-          return super unless @publication
+          @publication ? render_publication(model, doc) : super
+          style_breaks(doc)
+        end
 
+        # ISO and Uniword insert standalone section and page breaks without
+        # a paragraph style. Keep their break properties intact.
+        def style_breaks(doc)
+          style = @resolver.paragraph_style!(:body_text)
+          doc.model.body.paragraphs.each do |paragraph|
+            next if paragraph.style || !break_paragraph?(paragraph)
+
+            paragraph.properties ||=
+              Uniword::Wordprocessingml::ParagraphProperties.new
+            paragraph.properties.style = style
+          end
+        end
+
+        def break_paragraph?(paragraph)
+          return true if paragraph.properties&.section_properties
+
+          paragraph.runs.any? do |run|
+            Array(run.break).any? { |br| br.type == "page" }
+          end
+        end
+
+        def render_publication(model, doc)
           # SET 2025 has a cover and one body, without ISO's third section.
           @context.text_width = @section_manager.text_width(:body)
           if model.annotation_container
@@ -52,12 +92,25 @@ module IsoDoc
           @indexsect_renderer.render(model.indexsect, doc) if model.indexsect
         end
 
+        # The processor selects the stripped national DOCX for Uniword.
+        # Its editable cover lives in the corresponding SET 2025 DOTX.
+        def publication_path(path)
+          return unless path
+          return path if File.dirname(path) == Set2025::TEMPLATES_DIR
+          return unless path == Templates::NATIONAL
+
+          File.join(Set2025::TEMPLATES_DIR, Set2025.template_for.file)
+        end
+
         def publication_template(model, doc)
-          return unless File.dirname(@template_path) == Set2025::TEMPLATES_DIR
+          return unless @publication_path
           return if IsoDoc::Iso::Docx::AmendmentDoctype.amendment?(model)
 
           fields = @cover_renderer.publication_fields_for(model.bibdata, doc)
-          PublicationTemplate.new(@template_path, fields) if fields
+          return unless fields
+
+          PublicationTemplate.new(@publication_path, fields,
+                                  @resolver.paragraph_style!(:body_text))
         end
 
         def render_front_matter(model, doc)

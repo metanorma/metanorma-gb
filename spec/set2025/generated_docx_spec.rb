@@ -152,6 +152,60 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
     expect(differences).to be_empty, message
   end
 
+  {
+    "definition list" => ["term:: def\nterm2:: def2", %w[term def term2 def2]],
+    "three-level unordered list" => ["* a\n** b\n*** c", %w[a b c]],
+  }.each do |kind, (body, texts)|
+    it "styles every paragraph in a #{kind}" do
+      source = sample("national", "GB", "recommended")
+      compile_sample("#{source}\n#{body}\n") do |package, document, _xml|
+        expect_document(package, document, "national", "recommended")
+        expect(paragraph_texts(document)).to include(*texts)
+      end
+    end
+  end
+
+  def paragraph_texts(document)
+    document.xpath("//w:body//w:p").map { |p| p.xpath(".//w:t").text.strip }
+  end
+
+  context "with a Roman ordered list and a nested decimal list" do
+    let(:source) do
+      <<~ADOC
+        #{sample('national', 'GB', 'recommended')}
+
+        [lowerroman]
+        . first ordered
+        .. nested item
+        . second ordered
+
+        [upperalpha]
+        . lettered item
+      ADOC
+    end
+    let(:items) do
+      [["first ordered", "ae"], ["nested item", "af6"],
+       ["second ordered", "ae"], ["A.lettered item", "affffb"]]
+    end
+
+    it "uses the template numbering styles at both levels" do
+      compile_sample(source) do |package, document, _xml|
+        expect_document(package, document, "national", "recommended")
+        expect(ordered_items(document)).to eq(items)
+      end
+    end
+  end
+
+  def ordered_items(document)
+    items = document.xpath(
+      "//w:body/w:p[w:pPr/w:numPr or w:r/w:t='lettered item']",
+    )
+    items.map do |paragraph|
+      [paragraph.xpath(".//w:t").text,
+       paragraph.at_xpath("w:pPr/w:pStyle/@w:val")&.value]
+    end
+  end
+
   context "with the national template as a control" do
     let(:path) { template_path("national", "recommended") }
     let(:golden) { Set2025::StructureSummary.new(path) }

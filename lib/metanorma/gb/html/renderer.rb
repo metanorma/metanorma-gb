@@ -39,6 +39,37 @@ module Metanorma
 
         register_render "Metanorma::Gb::Document::Root", :render_document
 
+        def render_title(section, level)
+          return super unless untitled_clause?(section)
+
+          title = safe_attr(section, :fmt_title)
+          return nil unless title
+
+          render_liquid("_inline_span.html.liquid",
+                        attrs: ' class="inline-header"',
+                        content: "<b>#{render_mixed_inline(title)}</b> ")
+        end
+
+        def render_clause(clause, level: 1, **opts)
+          html = super
+          return html unless untitled_clause?(clause)
+
+          fragment = Nokogiri::HTML.fragment(html)
+          number = fragment.at_xpath("./div/span[@class='inline-header']")
+          paragraph = number&.next_element
+          if paragraph&.name == "p"
+            paragraph.prepend_child(number.unlink)
+          end
+          fragment.to_html
+        end
+
+        def untitled_clause?(section)
+          section.is_a?(Metanorma::Iso::Document::Sections::IsoClauseSection) &&
+            Array(safe_attr(section, :title)).empty? &&
+            (safe_attr(section, :untitled) == true ||
+              safe_attr(section, :inline_header) == true)
+        end
+
         EQUIVALENCE = {
           "identical" => "IDT",
           "equivalent" => "MOD",

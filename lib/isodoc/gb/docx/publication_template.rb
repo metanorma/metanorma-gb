@@ -14,7 +14,8 @@ module IsoDoc
         TYPES = "[Content_Types].xml"
         NUMBERING = "word/numbering.xml"
 
-        def initialize(path, fields)
+        def initialize(path, fields, body_style)
+          @body_style = body_style
           @path = path
           @form = CoverForm.new(fields)
         end
@@ -45,10 +46,19 @@ module IsoDoc
           body = document.at_xpath("//w:body")
           boundary = body.at_xpath("w:p[w:pPr/w:sectPr]")
           boundary.xpath("following-sibling::*[not(self::w:sectPr)]").remove
+          style_cover_spacers(body)
           @form.fill(body)
           restore_images(template, output, body)
           insert_content(body, read(output, DOCUMENT))
           write(output, DOCUMENT, document)
+        end
+
+        # These paragraphs enter after the adapter styles generated breaks.
+        def style_cover_spacers(body)
+          body.xpath(".//w:p/w:pPr[not(w:pStyle)]").each do |properties|
+            style = properties.prepend_child("<w:pStyle/>").first
+            style["w:val"] = @body_style
+          end
         end
 
         def insert_content(body, generated)
