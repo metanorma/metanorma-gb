@@ -137,6 +137,23 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
     expect(differences).to be_empty, message
   end
 
+  {
+    "definition list" => ["term:: def\nterm2:: def2", %w[term def term2 def2]],
+    "three-level unordered list" => ["* a\n** b\n*** c", %w[a b c]],
+  }.each do |kind, (body, texts)|
+    it "styles every paragraph in a #{kind}" do
+      source = sample("national", "GB", "recommended")
+      compile_sample("#{source}\n#{body}\n") do |package, document, _xml|
+        expect_document(package, document, "national", "recommended")
+        expect(paragraph_texts(document)).to include(*texts)
+      end
+    end
+  end
+
+  def paragraph_texts(document)
+    document.xpath("//w:body//w:p").map { |p| p.xpath(".//w:t").text.strip }
+  end
+
   context "with a Roman ordered list and a nested decimal list" do
     let(:source) do
       <<~ADOC
