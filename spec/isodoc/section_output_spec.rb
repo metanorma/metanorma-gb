@@ -160,10 +160,13 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
         XML
       end
 
+      # The annex clause number leads the paragraph as text (A.1), and the
+      # paragraph keeps the body style with no list numbering.
       it "keeps the annex paragraph in its normal style" do
-        paragraph = paragraphs.find { |p| text_of(p) == "Annex text" }
+        paragraph = paragraphs.find { |p| text_of(p).end_with?("Annex text") }
         style = paragraph.at_xpath("w:pPr/w:pStyle/@w:val").value
-        expect(style).to eq("affffb")
+        expect([text_of(paragraph), style, paragraph.at_xpath("w:pPr/w:numPr")])
+          .to eq(["A.1Annex text", "affffb", nil])
       end
     end
 
@@ -182,14 +185,32 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
         XML
       end
 
+      # Word numbers the clause (1.1, 1.2) through the untitled style's list
+      # numbering, so the number paragraph is empty, numbered, and separate.
+      def untitled_numbering
+        IsoDoc::Gb::Docx::Numbering
+          .new(template: IsoDoc::Gb::Set2025.template_for.key)
+          .resolve("untitled-0")
+      end
+
+      def numbered_untitled?(paragraph)
+        numbering = untitled_numbering
+        [text_of(paragraph),
+         paragraph.at_xpath("w:pPr/w:pStyle/@w:val").value,
+         paragraph.at_xpath("w:pPr/w:numPr/w:numId/@w:val").value,
+         paragraph.at_xpath("w:pPr/w:numPr/w:ilvl/@w:val").value] ==
+          ["", numbering.fetch(:style_id), numbering.fetch(:num_id).to_s,
+           numbering.fetch(:ilvl).to_s]
+      end
+
       it "keeps the number separate from a table caption" do
         caption = paragraphs.find { |p| text_of(p) == "Table 1\u00A0— Tab" }
-        expect(text_of(caption.previous_element)).to eq("1.1")
+        expect(numbered_untitled?(caption.previous_element)).to be true
       end
 
       it "keeps the number separate from a source code paragraph" do
         code = paragraphs.find { |p| text_of(p) == "puts 1" }
-        expect(text_of(code.previous_element)).to eq("1.2")
+        expect(numbered_untitled?(code.previous_element)).to be true
       end
     end
   end
