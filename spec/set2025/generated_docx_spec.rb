@@ -226,7 +226,9 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
       ADOC
     end
     let(:items) do
-      [["first ordered", "ae"], ["nested item", "af6"],
+      # The numbered Scope clause heading carries the GB chapter style
+      # and template numbering once the clause renderers are registered.
+      [["范　围", "affc"], ["first ordered", "ae"], ["nested item", "af6"],
        ["second ordered", "ae"], ["A.lettered item", "affffb"]]
     end
 
