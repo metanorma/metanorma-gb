@@ -135,7 +135,7 @@ type="presentation" flavor="gb">
 
           it "continues with the text on the same line" do
             expect(paragraph.text.strip)
-              .to eq("#{number} Text at level #{level}.")
+              .to eq("#{number}\u00a0Text at level #{level}.")
           end
 
           it "omits the clause from the TOC" do
