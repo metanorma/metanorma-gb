@@ -29,13 +29,13 @@ module IsoDoc
       end
 
       def formula_parse1(node, out)
-         out.div **attr_code(class: "formula") do |div|
+        out.div **attr_code(class: "formula") do |div|
           insert_tab(div, 1)
-          parse(node.at(ns("./stem")), div)
-          lbl = node&.at(ns("./name"))&.text
+          parse(node.at(ns("./fmt-stem")), div)
+          lbl = node&.at(ns("./fmt-name"))&.text
           unless lbl.nil?
             insert_tab(div, 1)
-            div << "(#{lbl})"
+            div << lbl
           end
         end
       end
