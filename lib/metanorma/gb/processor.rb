@@ -26,6 +26,16 @@ module Metanorma
         %i[doc docx].include?(ext) || super
       end
 
+      # GB/T 1.1 term entries quote their source on a line of its own, e.g.
+      # "[来源：GM/T 0051—2016，3.2]". Asciidoctor reads a "[...]" line as a
+      # block attribute list: it attaches to the following block (before a
+      # section heading it reports "sections do not support nested
+      # sections") and the text disappears from the output. Prefix with
+      # {empty} so the line is emitted as the paragraph it is.
+      def input_to_isodoc(file, filename, options = {})
+        super(escape_source_attributions(file), filename, options)
+      end
+
       def version
         "Metanorma::Gb #{Metanorma::Gb::VERSION}"
       end
@@ -79,6 +89,10 @@ module Metanorma
       end
 
       private
+
+      def escape_source_attributions(file)
+        file.gsub(/^\[(来源[：:][^\]\n]*)\]$/) { "{empty}[#{$1}]" }
+      end
 
       def output_docx(xml, outname)
         template = docx_template(xml)

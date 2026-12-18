@@ -25,6 +25,20 @@ RSpec.describe Metanorma::Gb::Processor do
     expect(processor.version.to_s).to match(%r{^Metanorma::Gb })
   end
 
+  it "renders standalone GB term-source lines as paragraph text" do
+    source = <<~"INPUT"
+      #{ASCIIDOC_BLANK_HDR}
+
+      == Scope
+
+      [来源：GM/T 0051—2016，3.2]
+
+      Text.
+    INPUT
+    semantic = processor.input_to_isodoc(source, nil)
+    expect(semantic).to include("[来源：GM/T 0051—2016，3.2]")
+  end
+
   def write_presentation(processor)
     source = "#{ASCIIDOC_BLANK_HDR}\n== Scope\n\nProcessor body text.\n"
     semantic = processor.input_to_isodoc(source, nil)
