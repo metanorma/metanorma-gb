@@ -66,7 +66,13 @@ module IsoDoc
         elem.replace(l10n("[#{@i18n.source}:#{esc sources}]"))
       end
 
-      # Unfetched GB references need not have type="standard". Cite their
+      # The relaton-gb "Chinese Standard" identifier type names the
+      # document series, not a publisher prefix to print before it.
+      def omit_docid_prefix(prefix)
+        super || prefix == "Chinese Standard"
+      end
+
+      # Unfetched references need not have type="standard". Cite their
       # identifier in term sources, rather than the short bibliography text.
       def fmt_origin_cite_full?(elem)
         gb_source_identifier(elem) ? false : super
@@ -93,7 +99,9 @@ module IsoDoc
 
         bib = @bibitem_lookup[origin["bibitemid"]] or return
         identifier = bib.xpath(ns("./docidentifier"))
-          .map(&:text).find { |id| /\AGB(?:\/T)?[\s\u00a0]+\d/.match?(id) }
+          .map(&:text).find do |id|
+            /\A#{Metanorma::Gb::Converter::GBCODE}[\s\u00a0]+\d/.match?(id)
+          end
         identifier&.sub(/-(\d{4})\z/, '—\1')
       end
 
