@@ -1,0 +1,11 @@
+= 总则
+:docnumber: 20223
+:doctype: standard
+:mandate: recommended
+:language: zh
+:script: Hans
+:copyright-year: 2026
+
+== 范围
+
+本文件规定了总则。
