@@ -62,11 +62,11 @@ module Metanorma
         when :html
           fonts = { body: options[:bodyfont], header: options[:headerfont],
                     monospace: options[:monospacefont] }.compact
-          lang = options[:language] || "en"
+          lang, script = html_language_script(inname, options)
           Metanorma::Core::Isodoc.create(
             :gb, presxml: false, html_engine: :document,
                  lang: lang,
-                 script: options[:script] || "Latn",
+                 script: script,
                  i18nyaml: Metanorma::Gb::Html.i18n_yaml(lang),
                  fonts: fonts.empty? ? nil : fonts
           ).convert(inname, isodoc_node, nil, outname)
@@ -79,6 +79,19 @@ module Metanorma
         else
           super
         end
+      end
+
+      # The compile path's processor options carry no document language or
+      # script: read them from the presentation XML (the document's declared
+      # :language: / :script:). They pick the i18n table the HTML engine
+      # resolves its reader-chrome labels from.
+      def html_language_script(inname, options)
+        xml = File.file?(inname.to_s) ? File.read(inname) : ""
+        lang = options[:language] ||
+          xml[%r{<language[^>]*>([^<]+)</language>}, 1] || "en"
+        script = options[:script] ||
+          xml[%r{<script[^>]*>([^<]+)</script>}, 1] || "Latn"
+        [lang, script]
       end
 
       private
