@@ -33,3 +33,14 @@ draft_categories:
   draft-for-review: Draft for review
   draft-for-approval: Draft for approval
   standard: Standard
+# Reader-chrome labels of the document HTML shell
+# (metanorma-document CHROME_I18N_KEYS); English defaults.
+table_of_contents: Contents
+figures: Figures
+tables: Tables
+skip_to_content: Skip to content
+close_menu: Close menu
+open_table_of_contents: Open table of contents
+back_to_top: Back to top
+published: Published
+read_time: "{{ minutes }} min read"

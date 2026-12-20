@@ -18,6 +18,15 @@ module Metanorma
       # metanorma-document resolves Theme.load(:gb) to this gem's copy
       # (metanorma-document#219: the engine carries no brand themes).
       Metanorma::Html::Theme.register_themes_dir(THEMES_DIR)
+
+      # The GB label table for the document language: the i18nyaml the
+      # document HTML engine merges over its shared vocabulary so the
+      # reader-chrome labels (CHROME_I18N_KEYS: Contents, min read, skip
+      # link, back to top, ...) come from the GB tables.
+      def self.i18n_yaml(lang)
+        file = lang == "en" ? "i18n-en.yaml" : "i18n-zh-Hans.yaml"
+        File.expand_path("../../isodoc/gb/#{file}", __dir__)
+      end
     end
   end
 end

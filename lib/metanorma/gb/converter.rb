@@ -106,11 +106,13 @@ module Metanorma
       # HTML comes from the document-model engine (metanorma-core); the old
       # IsoDoc HTML converter is removed.
       def html_converter(node)
+        lang = node&.attr("language") || "en"
         Metanorma::Core::Isodoc.create(
           :gb, presxml: false, html_engine: :document,
-                lang: node&.attr("language") || "en",
+                lang: lang,
                 script: (node && html_extract_attributes(node)[:script]) ||
                   "Latn",
+                i18nyaml: Metanorma::Gb::Html.i18n_yaml(lang),
                 fonts: document_fonts(node)
         )
       end
