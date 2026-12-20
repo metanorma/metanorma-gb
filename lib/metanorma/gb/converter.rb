@@ -1,14 +1,14 @@
 require "asciidoctor"
 require "metanorma-iso"
-require "isodoc/gb/common"
-require "metanorma/gb/processor"
-require "isodoc/gb/pdf_convert"
-require "isodoc/gb/presentation_xml_convert"
+require_relative "../../isodoc/gb/common"
+require_relative "processor"
+require_relative "../../isodoc/gb/pdf_convert"
+require_relative "../../isodoc/gb/presentation_xml_convert"
 require "gb_agencies"
-require "metanorma/gb/section_input"
-require "metanorma/gb/front"
-require "metanorma/gb/validate"
-require "metanorma/gb/cleanup"
+require_relative "section_input"
+require_relative "front"
+require_relative "validate"
+require_relative "cleanup"
 require "fileutils"
 
 module Metanorma
@@ -112,7 +112,6 @@ module Metanorma
                 lang: lang,
                 script: (node && html_extract_attributes(node)[:script]) ||
                   "Latn",
-                i18nyaml: Metanorma::Gb::Html.i18n_yaml(lang),
                 fonts: document_fonts(node)
         )
       end

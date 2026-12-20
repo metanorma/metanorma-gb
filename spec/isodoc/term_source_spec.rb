@@ -1,8 +1,8 @@
 require "spec_helper"
 require "tmpdir"
 
-require "metanorma/gb/document"
-require "metanorma/gb/html"
+require_relative "../../lib/metanorma/gb/document"
+require_relative "../../lib/metanorma/gb/html"
 require "metanorma/html/generator"
 
 RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat

@@ -3,8 +3,8 @@
 require_relative "../../../spec_helper"
 require "uniword"
 require "metanorma/iso/document"
-require "isodoc/gb/docx/renderers/clause"
-require "isodoc/gb/docx"
+require_relative "../../../../lib/isodoc/gb/docx/renderers/clause"
+require_relative "../../../../lib/isodoc/gb/docx"
 require "tmpdir"
 require "zip"
 

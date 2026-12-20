@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 require_relative "../../spec_helper"
-require "isodoc/gb/docx/section_manager"
-require "isodoc/gb/set2025"
+require_relative "../../../lib/isodoc/gb/docx/section_manager"
+require_relative "../../../lib/isodoc/gb/set2025"
 require "tmpdir"
 
 # The card specifies this path for the section manager spec.

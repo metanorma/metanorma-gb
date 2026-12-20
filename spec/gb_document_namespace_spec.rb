@@ -3,7 +3,7 @@
 # Self-contained: avoids pulling in the gem's full spec_helper (which
 # may load unrelated code with pre-existing pubid-* dependency issues).
 require "bundler/setup"
-require "metanorma/gb/document"
+require_relative "../lib/metanorma/gb/document"
 
 RSpec.describe "Metanorma::Gb::Document namespace" do
   describe "canonical namespace" do

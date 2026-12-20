@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../../spec_helper"
-require "isodoc/gb/docx/renderers/table_renderer"
+require_relative "../../../../lib/isodoc/gb/docx/renderers/table_renderer"
 
 # The card specifies this path for the GB renderer spec.
 RSpec.describe IsoDoc::Gb::Docx::Renderers::TableRenderer do # rubocop:disable RSpec/SpecFilePathFormat

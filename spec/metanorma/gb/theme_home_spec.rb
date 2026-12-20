@@ -2,9 +2,9 @@
 
 require "bundler/setup"
 require "metanorma/document"
-require "metanorma-gb"
-require "metanorma/gb"
-require "metanorma/gb/html"
+require_relative "../../../lib/metanorma-gb"
+require_relative "../../../lib/metanorma/gb"
+require_relative "../../../lib/metanorma/gb/html"
 
 RSpec.describe Metanorma::Gb::Html::Renderer do
   let(:themes_dir) do

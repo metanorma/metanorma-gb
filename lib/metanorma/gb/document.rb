@@ -16,16 +16,16 @@ return unless iso_document_models
 # directly (without first requiring metanorma/gb.rb).
 module Metanorma
   module Gb
-    autoload :Registers, "metanorma/gb/registers"
-    autoload :Scopes, "metanorma/gb/scopes"
+    autoload :Registers, "#{__dir__}/registers"
+    autoload :Scopes, "#{__dir__}/scopes"
   end
 end
 
 
 module Metanorma
   module Gb::Document
-    autoload :Metadata, "metanorma/gb/document/metadata"
-    autoload :Root, "metanorma/gb/document/root"
+    autoload :Metadata, "#{__dir__}/document/metadata"
+    autoload :Root, "#{__dir__}/document/root"
   end
 end
 
@@ -61,7 +61,7 @@ if defined?(Metanorma::Core::Flavors)
                                       model_root: Metanorma::Gb::Document::Root,
                                       pubid_module: nil,
                                       renderers: { html: lambda do |_document, **_options|
-                                        require "metanorma/gb/html"
+                                        require_relative "html"
                                         Metanorma::Gb::Html::Renderer
                                       end },
                                     ))
