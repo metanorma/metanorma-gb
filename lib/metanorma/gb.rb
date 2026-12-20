@@ -2,10 +2,10 @@ require_relative "./gb/processor"
 
 module Metanorma
   module Gb
-    autoload :Registers, "metanorma/gb/registers"
-    autoload :Scopes, "metanorma/gb/scopes"
-    autoload :CitationStyle, "metanorma/gb/citation_style"
+    autoload :Registers, "#{__dir__}/gb/registers"
+    autoload :Scopes, "#{__dir__}/gb/scopes"
+    autoload :CitationStyle, "#{__dir__}/gb/citation_style"
   end
 end
 
-require "metanorma/gb/document"
+require_relative "gb/document"

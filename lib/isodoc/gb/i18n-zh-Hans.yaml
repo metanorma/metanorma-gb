@@ -78,3 +78,14 @@ draft_categories:
   draft-for-review: 送审稿
   draft-for-approval: 报批稿
   standard: 标准
+# Reader-chrome labels of the document HTML shell
+# (metanorma-document CHROME_I18N_KEYS).
+table_of_contents: 目录
+figures: 图
+tables: 表
+skip_to_content: 跳至正文
+close_menu: 关闭目录
+open_table_of_contents: 打开目录
+back_to_top: 返回顶部
+published: 发布
+read_time: "阅读约 {{ minutes }} 分钟"

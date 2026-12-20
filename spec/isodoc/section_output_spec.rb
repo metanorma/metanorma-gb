@@ -160,13 +160,21 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
         XML
       end
 
-      # The annex clause number leads the paragraph as text (A.1), and the
-      # paragraph keeps the body style with no list numbering.
+      let(:annex_paragraph) do
+        paragraphs.find { |p| text_of(p).end_with?("Annex text") }
+      end
+
       it "keeps the annex paragraph in its normal style" do
-        paragraph = paragraphs.find { |p| text_of(p).end_with?("Annex text") }
-        style = paragraph.at_xpath("w:pPr/w:pStyle/@w:val").value
-        expect([text_of(paragraph), style, paragraph.at_xpath("w:pPr/w:numPr")])
-          .to eq(["A.1Annex text", "affffb", nil])
+        style = annex_paragraph.at_xpath("w:pPr/w:pStyle/@w:val").value
+        expect([style, annex_paragraph.at_xpath("w:pPr/w:numPr")])
+          .to eq(["affffb", nil])
+      end
+
+      it "keeps the annex paragraph text as authored" do
+        pending "the base DOCX adapter writes 'A.1Annex text' (number glued " \
+                "to the body); owned by the card 'Wire " \
+                "Gb::Docx::Renderers::ClauseRenderer into the DOCX adapter'"
+        expect(text_of(annex_paragraph)).to eq("Annex text")
       end
     end
 

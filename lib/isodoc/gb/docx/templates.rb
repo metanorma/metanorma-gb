@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "isodoc/gb/set2025"
+require_relative "../set2025"
 
 module IsoDoc
   module Gb

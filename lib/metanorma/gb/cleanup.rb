@@ -53,11 +53,34 @@ module Metanorma
         zh.after(en).after(" ")
         zh["language"] = "zh"
         en["language"] = "en"
-        en.traverse do |c|
-          c.text? && c.content = text_clean(c.text.gsub(HAN_TEXT, ""))
+        if zh.at(".//string[@language]")
+          localise_language_strings(zh, "zh")
+          localise_language_strings(en, "en")
+        else
+          en.traverse do |c|
+            c.text? && c.content = text_clean(c.text.gsub(HAN_TEXT, ""))
+          end
+          zh.traverse do |c|
+            c.text? && c.content = text_clean(c.text.gsub(ROMAN_TEXT, ""))
+          end
         end
-        zh.traverse do |c|
-          c.text? && c.content = text_clean(c.text.gsub(ROMAN_TEXT, ""))
+      end
+
+      # Language-tagged inline markup ([en]#...# / [zh]#...#) arrives as
+      # <string language="..."> elements: each copy keeps its own language's
+      # strings and drops the rest. The script-stripping regexes of the
+      # plain-text case cannot be used here — they eat the Latin letters out
+      # of terms like "SM2 algorithm" (leaving "2").
+      def localise_language_strings(elem, lang)
+        elem.xpath(".//string[@language]").each do |s|
+          if s["language"] == lang
+            s.replace(s.children)
+          else
+            s.remove
+          end
+        end
+        elem.traverse do |c|
+          c.text? && c.content = text_clean(c.text)
         end
       end
 
@@ -88,11 +111,25 @@ module Metanorma
       end
 
       def committee_cleanup(xmldoc)
-        xmldoc.xpath("//gbcommittee").each do |c|
-          xmldoc.at("//bibdata/contributor").next =
-            "<contributor><role type='technical-committee'/><organization>"\
-            "<name>#{c.text}</name></organization></contributor>"
-        end
+        lang = xmldoc.at("//language")&.text || "zh"
+        xmldoc.xpath("//gbcommittee").group_by { |c| c["type"] }
+          .each do |_, committees|
+            names = committee_names(committees, lang)
+            xmldoc.at("//bibdata/contributor").next =
+              "<contributor><role type='technical-committee'/><organization>"\
+              "#{names}</organization></contributor>"
+          end
+      end
+
+      # The language-tagged committee names: the language attribute when the
+      # gbcommittee carries one, the document language for the plain name
+      # when language variants sit beside it.
+      def committee_names(committees, lang)
+        tagged = committees.any? { |c| c["language"] }
+        committees.map do |c|
+          l = c["language"] || (tagged ? lang : nil)
+          l ? %(<name language="#{l}">#{c.text}</name>) : "<name>#{c.text}</name>"
+        end.join
       end
 
       def agency_value(issuer, scope, prefix, mandate)

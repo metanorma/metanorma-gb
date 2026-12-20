@@ -37,6 +37,13 @@ module Metanorma
           end
         end
 
+        # The reader-chrome labels (CHROME_I18N_KEYS) come from the GB
+        # label table for the document's own language, which the model's
+        # bibdata carries — the compile options carry no language.
+        def build_i18n(i18nyaml, script)
+          super(i18nyaml || Metanorma::Gb::Html.i18n_yaml(language), script)
+        end
+
         register_render "Metanorma::Gb::Document::Root", :render_document
 
         def render_title(section, level)
@@ -86,6 +93,20 @@ module Metanorma
         # and implementation dates, and the issuing body.
         # The front-matter slot renders the theme's cover template with
         # the generic assigns; the GB cover vocabulary rides on top.
+        # The header band prefixes the document number with the standard's
+        # class — 中华人民共和国国家标准 for national standards,
+        # 中华人民共和国密码行业标准 for sector (GM/T) standards — like the
+        # cover, rather than a fixed publisher name.
+        def flavor_publisher_name
+          bibdata = @document&.bibdata or return super
+
+          lang = cover_language(bibdata)
+          scope, prefix, mandate = cover_gbtype(bibdata)
+          GbAgencies::Agencies.new(lang, cover_labels(lang),
+                                   cover_issuer(bibdata))
+            .standard_class(scope, prefix, mandate) || super
+        end
+
         def front_matter_assigns(doc)
           bibdata = doc.bibdata
           super.merge(bibdata ? cover_assigns(bibdata) : {})

@@ -1,5 +1,5 @@
 module Metanorma
   module Gb
-    VERSION = "1.5.30"
+    VERSION = "1.5.32"
   end
 end

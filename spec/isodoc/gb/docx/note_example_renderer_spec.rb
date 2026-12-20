@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../../spec_helper"
-require "isodoc/gb/docx/renderers/blocks"
+require_relative "../../../../lib/isodoc/gb/docx/renderers/blocks"
 require "zip"
 
 RSpec.describe IsoDoc::Gb::Docx::Renderers::BlocksRenderer do # rubocop:disable RSpec/SpecFilePathFormat

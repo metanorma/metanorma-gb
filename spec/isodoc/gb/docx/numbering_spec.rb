@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "isodoc/gb/docx"
+require_relative "../../../../lib/isodoc/gb/docx"
 
 RSpec.describe IsoDoc::Gb::Docx::Numbering do # rubocop:disable RSpec/SpecFilePathFormat
   let(:resolver) { described_class.new }

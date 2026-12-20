@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "isodoc/iso/docx"
-require "metanorma/gb/document"
+require_relative "../../../metanorma/gb/document"
 require_relative "templates"
 require_relative "cover_renderer"
 require_relative "numbering"

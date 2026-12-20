@@ -426,4 +426,31 @@ RSpec.describe Metanorma::Gb do
     OUTPUT
   end
 
+  it "tags the language variants of organisation attributes by language" do
+    out = Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
+      = Document title
+      Author
+      :docfile: test.adoc
+      :nodoc:
+      :novalid:
+      :proposer: 国家密码管理局
+      :proposer-en: State Cryptography Administration
+      :technical-committee: 密码行业标准化技术委员会
+      :technical-committee-en: Cryptography Standardization Technical Committee
+    INPUT
+    doc = Moxml.parse(out)
+    ns = { "m" => "https://www.metanorma.org/ns/standoc" }
+    org = doc.at_xpath(
+      "//m:contributor[m:role/@type = 'proposer']/m:organization", ns
+    )
+    expect(org.at_xpath("m:name[@language = 'zh']", ns).text)
+      .to eq "国家密码管理局"
+    expect(org.at_xpath("m:name[@language = 'en']", ns).text)
+      .to eq "State Cryptography Administration"
+    committee = doc.at_xpath(
+      "//m:contributor[m:role/@type = 'technical-committee']/m:organization", ns
+    )
+    expect(committee.at_xpath("m:name[@language = 'en']", ns).text)
+      .to eq "Cryptography Standardization Technical Committee"
+  end
 end

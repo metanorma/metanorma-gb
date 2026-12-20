@@ -1,14 +1,14 @@
 require "asciidoctor"
 require "metanorma-iso"
-require "isodoc/gb/common"
-require "metanorma/gb/processor"
-require "isodoc/gb/pdf_convert"
-require "isodoc/gb/presentation_xml_convert"
+require_relative "../../isodoc/gb/common"
+require_relative "processor"
+require_relative "../../isodoc/gb/pdf_convert"
+require_relative "../../isodoc/gb/presentation_xml_convert"
 require "gb_agencies"
-require "metanorma/gb/section_input"
-require "metanorma/gb/front"
-require "metanorma/gb/validate"
-require "metanorma/gb/cleanup"
+require_relative "section_input"
+require_relative "front"
+require_relative "validate"
+require_relative "cleanup"
 require "fileutils"
 
 module Metanorma
@@ -106,9 +106,10 @@ module Metanorma
       # HTML comes from the document-model engine (metanorma-core); the old
       # IsoDoc HTML converter is removed.
       def html_converter(node)
+        lang = node&.attr("language") || "en"
         Metanorma::Core::Isodoc.create(
           :gb, presxml: false, html_engine: :document,
-                lang: node&.attr("language") || "en",
+                lang: lang,
                 script: (node && html_extract_attributes(node)[:script]) ||
                   "Latn",
                 fonts: document_fonts(node)

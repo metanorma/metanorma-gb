@@ -2,8 +2,8 @@
 
 # Self-contained: avoids the gem spec_helper's heavier requires.
 require "bundler/setup"
-require "metanorma/gb/document"
-require "metanorma/gb/html"
+require_relative "../lib/metanorma/gb/document"
+require_relative "../lib/metanorma/gb/html"
 require "metanorma/html/generator"
 
 # The renderer registration contract: the GB root must dispatch — an
@@ -176,6 +176,66 @@ type="presentation" flavor="gb">
     it "suppresses the running header on the cover page" do
       expect(css).to match(/@page\s:first\s*\{\s*@top-right\s*\{\s*
         content:\snone;/x)
+    end
+  end
+
+  context "with a sector (GM/T) standard" do
+    let(:xml) do
+      <<~XML
+        <metanorma xmlns="https://www.metanorma.org/ns/standoc" \
+type="presentation" flavor="gb">
+          <bibdata type="standard">
+            <title>GM Test</title>
+            <docidentifier type="gb">GM/T 0002—2012</docidentifier>
+            <ext>
+              <gbtype>
+                <gbscope>sector</gbscope>
+                <gbprefix>GM</gbprefix>
+                <gbmandate>recommended</gbmandate>
+              </gbtype>
+            </ext>
+          </bibdata>
+          <sections><clause id="_c1" obligation="normative">
+            <title>范围</title>
+            <p id="_p1">范围。</p>
+          </clause></sections>
+        </metanorma>
+      XML
+    end
+
+    it "prefixes the header band with the sector standard class" do
+      expect(page.at(".header-doc-num").text)
+        .to include("中华人民共和国密码行业标准")
+    end
+  end
+
+  context "with a national standard" do
+    let(:xml) do
+      <<~XML
+        <metanorma xmlns="https://www.metanorma.org/ns/standoc" \
+type="presentation" flavor="gb">
+          <bibdata type="standard">
+            <title>GB Test</title>
+            <docidentifier type="gb">GB/T 1.1—2020</docidentifier>
+            <ext>
+              <gbtype>
+                <gbscope>national</gbscope>
+                <gbprefix>GB</gbprefix>
+                <gbmandate>recommended</gbmandate>
+              </gbtype>
+            </ext>
+          </bibdata>
+          <sections><clause id="_c1" obligation="normative">
+            <title>范围</title>
+            <p id="_p1">范围。</p>
+          </clause></sections>
+        </metanorma>
+      XML
+    end
+
+    it "keeps the national standard class in the header band" do
+      expect(page.at(".header-doc-num").text)
+        .to include("中华人民共和国国家标准")
     end
   end
 end
