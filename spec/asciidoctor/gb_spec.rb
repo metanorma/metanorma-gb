@@ -706,6 +706,23 @@ RSpec.describe Metanorma::Gb do
     OUTPUT
   end
 
+  it "splits language-tagged term designations by their language strings" do
+    out = Nokogiri::XML(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true))
+      #{ASCIIDOC_BLANK_HDR}
+
+      == Terms and Definitions
+
+      === [en]#SM2 algorithm# [zh]#SM2密码算法#
+
+      Definition.
+    INPUT
+    term = out.remove_namespaces!.at("//term")
+    expect(term.at("preferred[@language = 'zh']/expression/name").text)
+      .to eq "SM2密码算法"
+    expect(term.at("preferred[@language = 'en']/expression/name").text)
+      .to eq "SM2 algorithm"
+  end
+
   it "processes ISO inline_quoted formatting" do
     expect(strip_guid(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)).sub(/\A<\?xml[^>]*\?>\s*/, "")).to be_xml_equivalent_to(<<~"OUTPUT").with_profile(:spec_friendly)
       #{ASCIIDOC_BLANK_HDR}
