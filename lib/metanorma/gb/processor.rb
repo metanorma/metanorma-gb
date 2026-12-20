@@ -88,9 +88,9 @@ module Metanorma
       def html_language_script(inname, options)
         xml = File.file?(inname.to_s) ? File.read(inname) : ""
         lang = options[:language] ||
-          xml[%r{<language[^>]*>([^<]+)</language>}, 1] || "en"
+          xml[%r{<language[^>]*>([^<]+)</language>}i, 1] || "en"
         script = options[:script] ||
-          xml[%r{<script[^>]*>([^<]+)</script>}, 1] || "Latn"
+          xml[%r{<script[^>]*>([^<]+)</script>}i, 1] || "Latn"
         [lang, script]
       end
 
