@@ -706,6 +706,24 @@ RSpec.describe Metanorma::Gb do
     OUTPUT
   end
 
+  it "splits language-tagged term designations by their language strings" do
+    out = Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
+      #{ASCIIDOC_BLANK_HDR}
+
+      == Terms and Definitions
+
+      === [en]#SM2 algorithm# [zh]#SM2密码算法#
+
+      Definition.
+    INPUT
+    doc = Moxml.parse(out)
+    ns = { "m" => "https://www.metanorma.org/ns/standoc" }
+    expect(doc.at_xpath("//m:preferred[@language = 'zh']//m:name", ns).text)
+      .to eq "SM2密码算法"
+    expect(doc.at_xpath("//m:preferred[@language = 'en']//m:name", ns).text)
+      .to eq "SM2 algorithm"
+  end
+
   it "processes ISO inline_quoted formatting" do
     expect(strip_guid(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)).sub(/\A<\?xml[^>]*\?>\s*/, "")).to be_xml_equivalent_to(<<~"OUTPUT").with_profile(:spec_friendly)
       #{ASCIIDOC_BLANK_HDR}
