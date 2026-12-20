@@ -2,7 +2,7 @@
 
 require "bundler/setup"
 require "rspec/matchers"
-require "metanorma/gb/document"
+require_relative "../lib/metanorma/gb/document"
 
 RSpec.describe "GB synthetic round-trip" do
   def round_trip(root_class, xml)

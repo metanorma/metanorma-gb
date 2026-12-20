@@ -2,7 +2,7 @@
 
 require "yaml"
 require "gb_agencies"
-require "isodoc/gb/i18n"
+require_relative "../i18n"
 
 module IsoDoc
   module Gb

@@ -2,8 +2,8 @@
 
 # Self-contained: avoids the gem spec_helper's heavier requires.
 require "bundler/setup"
-require "metanorma/gb/document"
-require "metanorma/gb/html"
+require_relative "../lib/metanorma/gb/document"
+require_relative "../lib/metanorma/gb/html"
 require "metanorma/html/generator"
 
 # The renderer registration contract: the GB root must dispatch — an

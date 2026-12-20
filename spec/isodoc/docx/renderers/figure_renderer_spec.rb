@@ -3,7 +3,7 @@
 require_relative "../../../spec_helper"
 require "uniword"
 require "metanorma/iso/document"
-require "isodoc/gb/docx/renderers/figure_renderer"
+require_relative "../../../../lib/isodoc/gb/docx/renderers/figure_renderer"
 
 RSpec.describe IsoDoc::Gb::Docx::Renderers::FigureRenderer do # rubocop:disable RSpec/SpecFilePathFormat
   let(:document) { Uniword::Builder::DocumentBuilder.new }

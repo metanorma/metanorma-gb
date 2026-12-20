@@ -37,6 +37,13 @@ module Metanorma
           end
         end
 
+        # The reader-chrome labels (CHROME_I18N_KEYS) come from the GB
+        # label table for the document's own language, which the model's
+        # bibdata carries — the compile options carry no language.
+        def build_i18n(i18nyaml, script)
+          super(i18nyaml || Metanorma::Gb::Html.i18n_yaml(language), script)
+        end
+
         register_render "Metanorma::Gb::Document::Root", :render_document
 
         def render_title(section, level)

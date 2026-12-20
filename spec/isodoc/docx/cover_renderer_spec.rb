@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../spec_helper"
-require "isodoc/gb/docx/adapter"
+require_relative "../../../lib/isodoc/gb/docx/adapter"
 require "tmpdir"
 require "base64"
 require "zip"

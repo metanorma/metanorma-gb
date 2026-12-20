@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../../spec_helper"
-require "isodoc/gb/docx/renderers/list"
+require_relative "../../../../lib/isodoc/gb/docx/renderers/list"
 
 # Both the template and the rendered XML parts are needed for these comparisons.
 # rubocop:disable-next RSpec/MultipleMemoizedHelpers

@@ -1,7 +1,7 @@
 require "metanorma/processor"
-require "metanorma/gb/html"
-require "isodoc/gb/docx"
-require "isodoc/gb/docx/templates"
+require_relative "html"
+require_relative "../../isodoc/gb/docx"
+require_relative "../../isodoc/gb/docx/templates"
 require "tmpdir"
 
 module Metanorma
@@ -67,7 +67,6 @@ module Metanorma
             :gb, presxml: false, html_engine: :document,
                  lang: lang,
                  script: options[:script] || "Latn",
-                 i18nyaml: Metanorma::Gb::Html.i18n_yaml(lang),
                  fonts: fonts.empty? ? nil : fonts
           ).convert(inname, isodoc_node, nil, outname)
         when :doc, :docx

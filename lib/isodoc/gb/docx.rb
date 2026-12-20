@@ -5,7 +5,7 @@ require_relative "docx/numbering"
 module IsoDoc
   module Gb
     module Docx
-      autoload :Adapter, "isodoc/gb/docx/adapter"
+      autoload :Adapter, "#{__dir__}/docx/adapter"
     end
   end
 end

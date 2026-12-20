@@ -2,7 +2,7 @@
 
 require "spec_helper"
 require "tmpdir"
-require "metanorma/gb/html"
+require_relative "../../lib/metanorma/gb/html"
 require "metanorma/html/generator"
 
 # The task requires this integration spec at spec/isodoc/pdf_cover_spec.rb.
