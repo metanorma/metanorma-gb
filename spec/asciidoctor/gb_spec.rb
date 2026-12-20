@@ -707,7 +707,7 @@ RSpec.describe Metanorma::Gb do
   end
 
   it "splits language-tagged term designations by their language strings" do
-    out = Nokogiri::XML(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true))
+    out = Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
       #{ASCIIDOC_BLANK_HDR}
 
       == Terms and Definitions
@@ -716,10 +716,11 @@ RSpec.describe Metanorma::Gb do
 
       Definition.
     INPUT
-    term = out.remove_namespaces!.at("//term")
-    expect(term.at("preferred[@language = 'zh']/expression/name").text)
+    doc = Moxml.parse(out)
+    ns = { "m" => "https://www.metanorma.org/ns/standoc" }
+    expect(doc.at_xpath("//m:preferred[@language = 'zh']//m:name", ns).text)
       .to eq "SM2密码算法"
-    expect(term.at("preferred[@language = 'en']/expression/name").text)
+    expect(doc.at_xpath("//m:preferred[@language = 'en']//m:name", ns).text)
       .to eq "SM2 algorithm"
   end
 
