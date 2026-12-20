@@ -315,3 +315,20 @@ html[data-theme="dark"] .gb-cover .gb-cover-title::after { background: #000; }
   display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden;
   vertical-align: middle;
 }
+
+/* WebKit sizes <math> at its intrinsic width (CSS width is ignored), so a wide
+   display formula overflows .formula-main instead of scrolling in its own box.
+   Make the formula block the scroll container and fall back to start alignment
+   when the formula is wider than the column. */
+.formula-main {
+  overflow-x: auto;
+  justify-content: safe center;
+  align-items: safe center;
+}
+@media (max-width: 767px) {
+  .formula-main { justify-content: flex-start; align-items: flex-start; }
+}
+
+/* WebKit lets line-final CJK punctuation hang past the block edge under
+   hanging-punctuation: last, widening the page; hang start-side only. */
+p { hanging-punctuation: first; }
