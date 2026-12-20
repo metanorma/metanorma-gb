@@ -1,4 +1,5 @@
 require "metanorma/processor"
+require "metanorma/gb/html"
 require "isodoc/gb/docx"
 require "isodoc/gb/docx/templates"
 require "tmpdir"
@@ -61,10 +62,12 @@ module Metanorma
         when :html
           fonts = { body: options[:bodyfont], header: options[:headerfont],
                     monospace: options[:monospacefont] }.compact
+          lang = options[:language] || "en"
           Metanorma::Core::Isodoc.create(
             :gb, presxml: false, html_engine: :document,
-                 lang: options[:language] || "en",
+                 lang: lang,
                  script: options[:script] || "Latn",
+                 i18nyaml: Metanorma::Gb::Html.i18n_yaml(lang),
                  fonts: fonts.empty? ? nil : fonts
           ).convert(inname, isodoc_node, nil, outname)
         when :doc, :docx
