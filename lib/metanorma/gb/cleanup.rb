@@ -87,11 +87,25 @@ module Metanorma
       end
 
       def committee_cleanup(xmldoc)
-        xmldoc.xpath("//gbcommittee").each do |c|
-          xmldoc.at("//bibdata/contributor").next =
-            "<contributor><role type='technical-committee'/><organization>"\
-            "<name>#{c.text}</name></organization></contributor>"
-        end
+        lang = xmldoc.at("//language")&.text || "zh"
+        xmldoc.xpath("//gbcommittee").group_by { |c| c["type"] }
+          .each do |_, committees|
+            names = committee_names(committees, lang)
+            xmldoc.at("//bibdata/contributor").next =
+              "<contributor><role type='technical-committee'/><organization>"\
+              "#{names}</organization></contributor>"
+          end
+      end
+
+      # The language-tagged committee names: the language attribute when the
+      # gbcommittee carries one, the document language for the plain name
+      # when language variants sit beside it.
+      def committee_names(committees, lang)
+        tagged = committees.any? { |c| c["language"] }
+        committees.map do |c|
+          l = c["language"] || (tagged ? lang : nil)
+          l ? %(<name language="#{l}">#{c.text}</name>) : "<name>#{c.text}</name>"
+        end.join
       end
 
       def agency_value(issuer, scope, prefix, mandate)

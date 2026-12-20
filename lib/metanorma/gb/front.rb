@@ -30,11 +30,42 @@ module Metanorma
 
       def metadata_contributor1(node, xml, type, role, default: "GB")
         contrib = node.attr(type) || default or return
+        attrs = contributor_name_attrs(node, type)
         contrib.split(/, ?/).each do |c|
           xml.contributor do |x|
             x.role **{ type: role }
             x.organization do |a|
-              a.name { |n| n << c }
+              a.name **attrs do |n|
+                n << c
+              end
+              metadata_contributor_translations(node, type, a)
+            end
+          end
+        end
+      end
+
+      # A suffixless organisation attribute is the document's declared
+      # language. When other-language variants sit beside it, tag the plain
+      # name accordingly, so the language-tagged names are unambiguous.
+      def contributor_name_attrs(node, type)
+        return {} unless contributor_langs(type, node).any?
+
+        attr_code(language: node.attr("language") || "zh")
+      end
+
+      def contributor_langs(type, node)
+        %w(zh en).select { |lang| node.attr("#{type}-#{lang}") }
+      end
+
+      # Language-tagged variants of an organisation attribute:
+      # :proposer: 国家密码管理局 with :proposer-en: State Cryptography
+      # Administration adds <name language="en"> beside the plain name;
+      # drafting_name renders the document-language name.
+      def metadata_contributor_translations(node, type, org)
+        contributor_langs(type, node).each do |lang|
+          node.attr("#{type}-#{lang}").split(/, ?/).each do |value|
+            org.name **attr_code(language: lang) do |n|
+              n << value
             end
           end
         end
@@ -54,17 +85,28 @@ module Metanorma
 
       def metadata_committee(node, xml)
         return unless node.attr("technical-committee")
-        attrs = { type: node.attr("technical-committee-type") }
-        xml.gbcommittee **attr_code(attrs) do |a|
-          a << node.attr("technical-committee")
-        end
+        technical_committee(node, xml, node.attr("technical-committee"),
+                            node.attr("technical-committee-type"), "")
         i = 2
         while node.attr("technical-committee_#{i}") do
-          attrs = { type: node.attr("technical-committee-type_#{i}") }
-          xml.gbcommittee **attr_code(attrs) do |a|
-            a << node.attr("technical-committee_#{i}")
-          end
+          technical_committee(node, xml,
+                              node.attr("technical-committee_#{i}"),
+                              node.attr("technical-committee-type_#{i}"),
+                              "_#{i}")
           i += 1
+        end
+      end
+
+      def technical_committee(node, xml, name, type, suffix)
+        attrs = { type: type }
+        xml.gbcommittee **attr_code(attrs) do |a|
+          a << name
+        end
+        %w(zh en).each do |lang|
+          value = node.attr("technical-committee#{suffix}-#{lang}") or next
+          xml.gbcommittee **attr_code(attrs.merge(language: lang)) do |a|
+            a << value
+          end
         end
       end
 
