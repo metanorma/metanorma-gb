@@ -89,3 +89,57 @@ open_table_of_contents: 打开目录
 back_to_top: 返回顶部
 published: 发布
 read_time: "阅读约 {{ minutes }} 分钟"
+# Reader chrome: header controls, settings menu, JS components
+search_document: 搜索文档
+search_document_title: 搜索 (/)
+reader_settings: 阅读器设置
+settings: 设置
+decrease_font_size: 减小字号
+smaller_text: 字号更小
+smaller: 较小
+increase_font_size: 增大字号
+larger_text: 字号更大
+larger: 较大
+toggle_serif: 切换衬线字体
+serif: 衬线
+cycle_theme: 切换主题
+theme: 主题
+reading_mode: 阅读模式
+reading_mode_title: 阅读模式 (r)
+reading: 阅读
+glossary: 术语表
+glossary_title: 术语表 (g)
+keyboard_shortcuts: 键盘快捷键
+shortcuts_title: 快捷键 (?)
+shortcuts: 快捷键
+"reading_mode_banner": "阅读模式 — 按 <kbd>R</kbd> 或点击"
+exit: 退出
+"generated_by": "由 <strong>Metanorma</strong> 生成 &mdash; {{ generated_at }}"
+search_placeholder: 搜索…
+search_prev_title: 上一个 (Shift+Enter)
+search_prev_label: 上一个匹配
+search_next_title: 下一个 (Enter)
+search_next_label: 下一个匹配
+search_close_title: 关闭 (Escape)
+search_close_label: 关闭搜索
+search_no_matches: 无匹配
+close: 关闭
+filter_terms: 筛选术语...
+copy: 复制
+copy_code: 复制代码到剪贴板
+copied: 已复制！
+source_format: 源格式
+"copy_stem": "复制 {{ key }}"
+toggle_subsections: 展开或收起子节
+shortcut_search: 搜索
+shortcut_next_section: 下一节
+shortcut_prev_section: 上一节
+shortcut_top: 滚动到顶部
+shortcut_bottom: 滚动到底部
+shortcut_toc_toggle: 切换目录（移动端）
+shortcut_theme: 切换主题（浅色/褐色/深色/OLED）
+shortcut_close: 关闭面板
+shortcut_help: 本帮助
+scrollable_table: 可滚动表格
+scrollable_formula: 可滚动公式
+scrollable_code: 可滚动代码
