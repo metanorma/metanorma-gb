@@ -43,7 +43,7 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do
   end
 
   def list_keys
-    { "Dash item." => "dash_list", "Decimal item." => "decimal_list" }
+    { "Dash item." => "level_item_list", "Decimal item." => "decimal_list" }
   end
   let(:golden_numbering) do
     read_numbering(File.expand_path("../../../data/gb/docx/golden.docx",
@@ -69,7 +69,7 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do
 
   def expect_list_instance(output, id, key)
     template_id = adapter.resolver.numbering_id(key)
-    return expect(id.to_i).to eq(template_id) if key == "dash_list"
+    return expect(id.to_i).to eq(template_id) if key == "level_item_list"
 
     expect_restarted_list(output, id, template_id)
   end
