@@ -198,17 +198,6 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::ListRenderer do # rubocop:disable RS
     end
   end
 
-  { "dash" => "30", "bullet" => "29" }.each do |family, template_id|
-    it "keeps template numId #{template_id} for an unordered #{family} list" do
-      2.times do
-        renderer.render(list("ul"), document, type: family)
-      end
-      ids = paragraphs.map { |p| properties(p).last }.uniq - ["0"]
-
-      expect(ids).to eq([template_id])
-    end
-  end
-
   it "shares a fresh numbering instance across the items of each list" do
     2.times { renderer.render(list("ol", "arabic"), document) }
     ids = paragraphs.to_a.values_at(0, 2, 3, 5).map { |p| properties(p).last }

@@ -69,8 +69,6 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do
 
   def expect_list_instance(output, id, key)
     template_id = adapter.resolver.numbering_id(key)
-    return expect(id.to_i).to eq(template_id) if key == "level_item_list"
-
     expect_restarted_list(output, id, template_id)
   end
 

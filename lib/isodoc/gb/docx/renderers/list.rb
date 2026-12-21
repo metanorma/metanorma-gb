@@ -65,7 +65,6 @@ module IsoDoc
             "roman" => "roman-lower", "roman_upper" => "roman-upper",
             "boxed" => "boxed"
           }.freeze
-          RESTARTED = FAMILIES.values.freeze
 
           def initialize(document:, template: "national", **)
             super(**)
@@ -101,16 +100,8 @@ module IsoDoc
             source = source_instance(resolved.fetch(:num_id))
             level = numbering_level(source, ilvl)
             indent = text_indent(level, resolved.fetch(:style_id))
-            resolved.merge(num_id: item_num_id(family, source, list, level),
-                           ilvl: ilvl, indent: indent)
-          end
-
-          # Markers that do not count need no restart: keep the template's
-          # own numId.
-          def item_num_id(family, source, list, level)
-            return source.num_id unless RESTARTED.include?(family)
-
-            new_instance(source, list, level).num_id
+            instance = new_instance(source, list, level)
+            resolved.merge(num_id: instance.num_id, ilvl: ilvl, indent: indent)
           end
 
           def list_family(list, type)
