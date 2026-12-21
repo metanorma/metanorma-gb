@@ -38,6 +38,22 @@ module IsoDoc
           end
         end
 
+        # Unordered lists use the SET 2025 一级项/二级项/三级项 numberings by
+        # nesting depth; deeper levels fall back to the ISO rendering.
+        class UnorderedListRenderer < IsoDoc::Iso::Docx::Renderers::UnorderedListRenderer
+          def initialize(template:, **options)
+            super(**options)
+            @options = options.merge(template: template)
+          end
+
+          def render(list, doc)
+            return super if list_level >= 3
+
+            @native ||= ListRenderer.new(document: doc, **@options)
+            @native.render(list, doc)
+          end
+        end
+
         # Use the SET 2025 numbering definitions in the loaded Word template.
         class ListRenderer # rubocop:disable Naming/FileName
           include IsoDoc::Iso::Docx::Renderers::Base
@@ -46,7 +62,8 @@ module IsoDoc
 
           FAMILIES = {
             "arabic" => "decimal", "alphabet" => "alpha",
-            "roman" => "roman-lower", "roman_upper" => "roman-upper"
+            "roman" => "roman-lower", "roman_upper" => "roman-upper",
+            "boxed" => "boxed"
           }.freeze
 
           def initialize(document:, template: "national", **)

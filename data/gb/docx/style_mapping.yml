@@ -82,6 +82,7 @@ numbering:
   dash_list_variant: 14 # ul/li[dash]
   decimal_ordered_list: 20 # ol/li[decimal]
   dash_list: 6 # ul/li[dash]
+  level_item_list: 30 # ul/li[dash]
   decimal_list: 20 # ol/li[decimal]
 
 # Shared paragraph styleIds owning each template-relative numbering key.
@@ -94,6 +95,7 @@ numbering_styles:
   dash_list_variant: "afff4"
   decimal_ordered_list: "aff9"
   dash_list: "af1"
+  level_item_list: "af2"
   decimal_list: "aff9"
 
 # Strip the ISO inline number for clause and annex headings with a direct or
