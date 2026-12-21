@@ -24,6 +24,25 @@ module IsoDoc
         write_cover_metadata(docxml)
       end
 
+      def counter_init
+        @counter = IsoDoc::Gb::Counter.new(0, {})
+      end
+
+      # GB/T 1.1—2020: unordered levels are ——, no marker, ●
+      def ul_label_list(_elem)
+        ["&#x2014;&#x2014;", "", "&#x25cf;"]
+      end
+
+      # GB/T 1.1—2020: third-level ordered items are (1), not 1)
+      def ol_label_template(elem)
+        ret = super
+        if list_nesting_depth(elem) == 3
+          ret[:arabic] = '<span class="fmt-label-delim">(</span>%' \
+                         '<span class="fmt-label-delim">)</span>'
+        end
+        ret
+      end
+
       def example1(f)
         n = @xrefs.get[f["id"]]
         lbl = (n.nil? || n[:label].nil? || n[:label].empty?) ? @i18n.example :
