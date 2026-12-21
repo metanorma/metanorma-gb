@@ -78,12 +78,19 @@ module IsoDoc
           template = Set2025::TEMPLATES.find do |entry|
             entry.file == File.basename(@template_path)
           end
-          renderer = new_renderer(
-            Renderers::OrderedListRenderer,
-            template: template&.key || "national",
+          register_list_renderers(registry, template&.key || "national")
+        end
+
+        def register_list_renderers(registry, template)
+          lists = Metanorma::Document::Components::Lists
+          registry.register(
+            lists::OrderedList,
+            new_renderer(Renderers::OrderedListRenderer, template: template),
           )
-          registry.register(Metanorma::Document::Components::Lists::OrderedList,
-                            renderer)
+          registry.register(
+            lists::UnorderedList,
+            new_renderer(Renderers::UnorderedListRenderer, template: template),
+          )
         end
 
         def visit_root(model, doc)

@@ -160,6 +160,44 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::ListRenderer do # rubocop:disable RS
      paragraph.xpath(".//w:t", namespaces).text]
   end
 
+  context "with the registered GB list renderers" do
+    def render_wrapped(klass, node, depth: 0)
+      iso = IsoDoc::Iso::Docx
+      resolver = iso::StyleResolver.new(
+        IsoDoc::Iso::DocxStyleMapping.new(template: :dis), context
+      )
+      wrapper = klass.new(
+        template: "national", context: context, resolver: resolver,
+        inline_renderer: iso::InlineRenderer.new(context, resolver, document),
+        walker: self
+      )
+      at_depth(depth) { wrapper.render(node, document) }
+    end
+
+    def style_name(id)
+      Nokogiri::XML(template_parts.fetch("styles")).at_xpath(
+        "//w:style[@w:styleId='#{id}']/w:name/@w:val", namespaces
+      ).value
+    end
+
+    it "styles a boxed list item as 标准文件_方框数字列项" do
+      render_wrapped(IsoDoc::Gb::Docx::Renderers::OrderedListRenderer,
+                     list("ol", "boxed"))
+
+      expect(style_name(properties(paragraphs.first).first))
+        .to eq("标准文件_方框数字列项")
+    end
+
+    it "styles nested unordered items as 一级项, 二级项 and 三级项" do
+      klass = IsoDoc::Gb::Docx::Renderers::UnorderedListRenderer
+      3.times { |depth| render_wrapped(klass, list("ul"), depth: depth) }
+      names = paragraphs.each_slice(3)
+        .map { |group| style_name(properties(group[0]).first) }
+
+      expect(names).to eq(%w[标准文件_一级项 标准文件_二级项2 标准文件_三级项])
+    end
+  end
+
   it "shares a fresh numbering instance across the items of each list" do
     2.times { renderer.render(list("ol", "arabic"), document) }
     ids = paragraphs.to_a.values_at(0, 2, 3, 5).map { |p| properties(p).last }
