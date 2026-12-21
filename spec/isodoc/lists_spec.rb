@@ -1,0 +1,64 @@
+require "spec_helper"
+
+RSpec.describe IsoDoc::Gb::PresentationXMLConvert do # rubocop:disable RSpec/SpecFilePathFormat
+  def presentation(list)
+    xml = <<~XML
+      <gb-standard xmlns="https://www.metanorma.org/ns/standoc" type="semantic">
+        <bibdata><language>zh</language><script>Hans</script></bibdata>
+        <sections><clause id="A" obligation="normative"><title>范围</title>
+          #{list}
+        </clause></sections>
+      </gb-standard>
+    XML
+    out = Nokogiri::XML(described_class.new({}).convert("test", xml, true))
+    out.remove_namespaces!
+    out
+  end
+
+  def ol(type = nil)
+    t = type ? %( type="#{type}") : ""
+    <<~XML
+      <ol id="o1"#{t}><li id="l1"><p>one</p>
+        <ol id="o2"><li id="l2"><p>two</p>
+          <ol id="o3"><li id="l3"><p>three</p></li></ol>
+        </li></ol>
+      </li></ol>
+    XML
+  end
+
+  def ul
+    <<~XML
+      <ul id="u1"><li id="m1"><p>one</p>
+        <ul id="u2"><li id="m2"><p>two</p>
+          <ul id="u3"><li id="m3"><p>three</p></li></ul>
+        </li></ul>
+      </li></ul>
+    XML
+  end
+
+  def label_of(out, id)
+    out.at("//li[@id='#{id}']/fmt-name").text
+  end
+
+  it "labels nested ordered lists a), 1), (1)" do
+    out = presentation(ol)
+    expect(%w(l1 l2 l3).map { |i| label_of(out, i) }).to eq ["a)", "1)", "(1)"]
+  end
+
+  it "types nested ordered lists alphabet, arabic, arabic" do
+    out = presentation(ol)
+    expect(%w(o1 o2 o3).map { |i| out.at("//ol[@id='#{i}']")["type"] })
+      .to eq %w(alphabet arabic arabic)
+  end
+
+  it "lets an explicit ol type win" do
+    out = presentation(ol("roman"))
+    expect(out.at("//ol[@id='o1']")["type"]).to eq "roman"
+  end
+
+  it "labels nested unordered lists ——, no marker, ●" do
+    out = presentation(ul)
+    expect(%w(m1 m2 m3).map { |i| label_of(out, i) })
+      .to eq ["——", "", "●"]
+  end
+end
