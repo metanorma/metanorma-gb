@@ -45,6 +45,21 @@ RSpec.describe IsoDoc::Gb::PresentationXMLConvert do # rubocop:disable RSpec/Spe
     expect(%w(l1 l2 l3).map { |i| label_of(out, i) }).to eq ["a)", "1)", "(1)"]
   end
 
+  it "cross-references a third-level ordered item as (1), like its label" do
+    xml = ol.sub("<p>one</p>", '<p>one <xref target="l3"/></p>')
+    out = presentation(xml)
+    expect(out.at("//fmt-xref[@target='l3']").text.gsub(/\s+/, ""))
+      .to eq "a)1)(1)"
+  end
+
+  it "keeps first- and second-level ordered xrefs as n)" do
+    xml = ol.sub("<p>one</p>",
+                 '<p>one <xref target="l1"/> <xref target="l2"/></p>')
+    out = presentation(xml)
+    expect(%w(l1 l2).map { |i| out.at("//fmt-xref[@target='#{i}']").text })
+      .to eq ["a)", "a) 1)"]
+  end
+
   it "types nested ordered lists alphabet, arabic, arabic" do
     out = presentation(ol)
     expect(%w(o1 o2 o3).map { |i| out.at("//ol[@id='#{i}']")["type"] })
