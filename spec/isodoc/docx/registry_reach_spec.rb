@@ -7,7 +7,9 @@ require "zip"
 
 RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePathFormat
   let(:adapter) { described_class.new }
-  let(:document) { Uniword::Builder::DocumentBuilder.new }
+  # The SET 2025 list renderer copies numbering instances from the loaded
+  # template, so the document must come from the adapter's template.
+  let(:document) { adapter.send(:create_document) }
   let(:registry) do
     adapter.send(:reset_state, document)
     adapter.instance_variable_get(:@registry)
@@ -174,10 +176,6 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
 
   it "writes the ReferencesSection sample into the saved body",
      :aggregate_failures do
-    pending "metanorma-iso ReferencesRenderer#render_heading passes the " \
-            "BasicSection title collection whole and drops its text; fixed " \
-            "upstream on metanorma/metanorma-iso card \"ReferencesRenderer" \
-            "#render_heading: render each title element in order\""
     expect_text_samples(upstream_drops)
   end
 
