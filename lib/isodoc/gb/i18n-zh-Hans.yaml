@@ -140,3 +140,6 @@ shortcut_toc_toggle: 切换目录（移动端）
 shortcut_theme: 切换主题（浅色/褐色/深色/OLED）
 shortcut_close: 关闭面板
 shortcut_help: 本帮助
+scrollable_table: 可滚动表格
+scrollable_formula: 可滚动公式
+scrollable_code: 可滚动代码
