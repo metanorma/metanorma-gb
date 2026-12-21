@@ -11,6 +11,8 @@ module IsoDoc
     end
 
     class Xref < IsoDoc::Iso::Xref
+      LIST_NAMES = %w(ul ol).freeze
+
       def list_counter(num = 0, opts = {})
         IsoDoc::Gb::Counter.new(num, opts)
       end
@@ -20,10 +22,19 @@ module IsoDoc
       # does the same for the item's own label).
       def list_item_value(entry, counter, depth, opts)
         bare, label = super
-        (depth == 3 && (entry.parent["type"] || "arabic") == "arabic") or
+        # count ul and ol ancestors, as the presentation converter's
+        # ol_label_template does, so xref and label agree
+        (list_nesting_depth(entry) == 3 &&
+          (entry.parent["type"] || "arabic") == "arabic") or
           return [bare, label]
         s = semx(entry, bare)
         [bare, label.sub(s, "#{delim_wrap('(')}#{s}")]
+      end
+
+      private
+
+      def list_nesting_depth(elem)
+        elem.ancestors.count { |a| LIST_NAMES.include?(a.name) }
       end
     end
   end

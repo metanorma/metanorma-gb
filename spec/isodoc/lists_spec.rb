@@ -52,6 +52,23 @@ RSpec.describe IsoDoc::Gb::PresentationXMLConvert do # rubocop:disable RSpec/Spe
       .to eq "a)1)(1)"
   end
 
+  def ol_under_ul
+    presentation(<<~XML)
+      <ul id="u1"><li id="m1"><ol id="o2"><li id="l2"><ol id="o3">
+        <li id="l3"><p>x <xref target="l3"/></p></li>
+      </ol></li></ol></li></ul>
+    XML
+  end
+
+  it "labels an ordered item two levels under a ul as (1)" do
+    expect(label_of(ol_under_ul, "l3")).to eq "(1)"
+  end
+
+  it "formats the xref like the label for an ordered item under a ul" do
+    expect(ol_under_ul.at("//fmt-xref[@target='l3']").text.strip)
+      .to end_with "(1)"
+  end
+
   it "keeps first- and second-level ordered xrefs as n)" do
     xml = ol.sub("<p>one</p>",
                  '<p>one <xref target="l1"/> <xref target="l2"/></p>')
