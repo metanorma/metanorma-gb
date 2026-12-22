@@ -220,6 +220,30 @@ RSpec.describe Metanorma::Gb do
     expect(File.read(stylesheet)).to eq css_before
   end
 
+  it "uses specified fonts" do
+    FileUtils.rm_f "test.html"
+    Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
+      = Document title
+      Author
+      :docfile: test.adoc
+      :novalid:
+      :script: Hans
+      :body-font: Zapf Chancery
+      :header-font: Comic Sans
+      :monospace-font: Andale Mono
+      :title-font: Symbol
+      :no-pdf:
+
+    INPUT
+    html = File.read("test.html", encoding: "utf-8")
+    expect(html).to match(%r[--font-mono: "Andale Mono";])
+    expect(html).to match(%r[--font-body: "Zapf Chancery";])
+    expect(html).to match(%r[--font-sans: "Comic Sans";])
+    expect(html).to match(%r[\bcode\s*\{[^{}]*font-family: var\(--font-mono\);]m)
+    expect(html).to match(%r[\bbody\s*\{[^{}]*font-family: var\(--font-body\);]m)
+    expect(html).to match(%r[\.annex-title\s*\{[^{}]*font-family: var\(--font-sans\);]m)
+  end
+
   it "states the security classification" do
     xml = Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
       = Document title
