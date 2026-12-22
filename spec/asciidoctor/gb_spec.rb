@@ -236,12 +236,18 @@ RSpec.describe Metanorma::Gb do
 
     INPUT
     html = File.read("test.html", encoding: "utf-8")
-    expect(html).to match(%r[--font-mono: "Andale Mono";])
-    expect(html).to match(%r[--font-body: "Zapf Chancery";])
-    expect(html).to match(%r[--font-sans: "Comic Sans";])
-    expect(html).to match(%r[\bcode\s*\{[^{}]*font-family: var\(--font-mono\);]m)
-    expect(html).to match(%r[\bbody\s*\{[^{}]*font-family: var\(--font-body\);]m)
-    expect(html).to match(%r[\.annex-title\s*\{[^{}]*font-family: var\(--font-sans\);]m)
+    expect(html).to include('--font-mono: "Andale Mono";')
+    expect(html).to include('--font-body: "Zapf Chancery";')
+    expect(html).to include('--font-sans: "Comic Sans";')
+    expect(html).to match(
+      %r[\bcode\s*\{[^{}]*font-family: var\(--font-mono\);]m,
+    )
+    expect(html).to match(
+      %r[\bbody\s*\{[^{}]*font-family: var\(--font-body\);]m,
+    )
+    expect(html).to match(
+      %r[\.annex-title\s*\{[^{}]*font-family: var\(--font-sans\);]m,
+    )
   end
 
   it "states the security classification" do
