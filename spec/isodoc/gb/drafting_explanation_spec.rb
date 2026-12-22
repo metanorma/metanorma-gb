@@ -93,7 +93,7 @@ RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeC
   end
 
   it "omits classification and publication dates from the DOCX cover" do
-    expect(docx_texts.join("\n")).not_to match(/ICS|W 11|发布|实施/)
+    expect(docx_texts.join("\n")).not_to match(/ICS|CCS|W ?11|发布|实施/)
   end
 
   context "with a multipart title" do
@@ -159,10 +159,8 @@ RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeC
         .to include("ICS 59.060.10", "2026-12-20 发布", "2027-07-01 实施")
     end
 
-    it "keeps the classification code W 11 on the DOCX cover" do
-      pending "DOCX cover: drafting-explanation branch (the DOCX and HTML " \
-              "covers print \"CCS W11\", not the legacy \"W 11\")"
-      expect(docx_texts.first(12)).to include("W 11")
+    it "keeps the CCS code on the DOCX cover" do
+      expect(docx_texts.first(12)).to include("CCS W11")
     end
   end
 end
