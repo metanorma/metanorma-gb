@@ -129,15 +129,16 @@ RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeC
                   '<stage abbreviation="IS">60</stage>')
     end
 
-    # The DOCX cover renders no draft category once published, so the label
-    # is asserted on the presentation XML.
+    # The DOCX cover has no stage label once published (card "DOCX cover:
+    # drafting-explanation branch"), so it is checked on presentation XML
+    # and on the HTML cover.
     it "localizes the published stage label in presentation XML" do
       expect(xml.at("//bibdata/status/stage[@language='zh']").text)
         .to eq("标准")
     end
 
-    it "leaves the draft category off the DOCX cover" do
-      expect(docx_texts.join("\n")).not_to include("（")
+    it "shows the published stage label on the HTML cover" do
+      expect(html_cover.at(".gb-cover-draft").text).to eq("（标准）")
     end
   end
 
@@ -154,8 +155,14 @@ RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeC
     end
 
     it "keeps the classification and dates on the DOCX cover" do
-      expect(docx_texts.first(12).join("\n"))
-        .to include("59.060.10", "2026-12-20", "2027-07-01")
+      expect(docx_texts.first(12))
+        .to include("ICS 59.060.10", "2026-12-20 发布", "2027-07-01 实施")
+    end
+
+    it "keeps the classification code W 11 on the DOCX cover" do
+      pending "DOCX cover: drafting-explanation branch (the DOCX and HTML " \
+              "covers print \"CCS W11\", not the legacy \"W 11\")"
+      expect(docx_texts.first(12)).to include("W 11")
     end
   end
 end
