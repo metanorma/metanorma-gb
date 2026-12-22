@@ -187,8 +187,10 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
         expect(xml.at_xpath("//annex/clause/fmt-title").text).to eq("A.1")
       end
 
-      it "leads the annex paragraph with its number in DOCX" do
-        expect(text(paragraph("ac1"))).to eq("A.1Annex text")
+      it "keeps the annex paragraph text free of the number in DOCX" do
+        pending "DOCX adapter puts A.1 inline in the annex paragraph; " \
+                "annex titleless styles are not wired (ClauseRenderer card)"
+        expect(text(paragraph("ac1"))).to eq("Annex text")
       end
     end
 
