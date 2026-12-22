@@ -17,6 +17,7 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
     <<~XML
       <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="gb">
         <bibdata type="standard"><language>zh</language></bibdata>
+        #{preface}
         <sections>
           <clause id="c1"><fmt-title depth="1">1<tab/>范围</fmt-title>
             <table id="t1">#{label('表', 1)}#{thead}<tbody><tr><td>单元格</td></tr></tbody></table>
@@ -50,6 +51,10 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
     YAML.safe_load_file(
       File.expand_path("../../../../data/gb/style_mapping.yml", __dir__),
     ).fetch("constructs")
+  end
+
+  def preface
+    ""
   end
 
   def label(name, number = nil)
@@ -128,5 +133,34 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
       bookmarked(id).at_xpath("w:pPr/w:numPr/w:numId/@w:val").value
     end
     expect(num_ids.uniq.size).to eq(1)
+  end
+
+  context "with numbered notes in the foreword and the introduction" do
+    def preface
+      <<~XML
+        <preface>
+          <foreword id="fw"><fmt-title depth="1">前言</fmt-title>
+            <note id="fwn1">#{label('注', 1)}<p>前言注一。</p></note>
+            <note id="fwn2">#{label('注', 2)}<p>前言注二。</p></note>
+          </foreword>
+          <introduction id="in"><fmt-title depth="1">引言</fmt-title>
+            <note id="inn1">#{label('注', 1)}<p>引言注一。</p></note>
+            <note id="inn2">#{label('注', 2)}<p>引言注二。</p></note>
+          </introduction>
+        </preface>
+      XML
+    end
+
+    def num_id(id)
+      bookmarked(id).at_xpath("w:pPr/w:numPr/w:numId/@w:val").value
+    end
+
+    it "restarts the introduction's notes rather than continuing the " \
+       "foreword's", :aggregate_failures do
+      expect(num_id("fwn2")).to eq(num_id("fwn1"))
+      expect(num_id("inn2")).to eq(num_id("inn1"))
+      expect(num_id("inn1")).not_to eq(num_id("fwn1"))
+      expect([num_id("fwn1"), num_id("inn1")]).not_to include(num_id("n2"))
+    end
   end
 end

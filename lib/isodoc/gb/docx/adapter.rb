@@ -44,6 +44,15 @@ module IsoDoc
           end
         end
 
+        # The preface renderer walks the foreword, the introduction and each
+        # preface clause without dispatching the section itself, so this
+        # walker opens a block scope for each of them.
+        PrefaceWalker = Struct.new(:walker, :scope) do
+          def walk(section, doc)
+            scope.call(section) { walker.walk(section, doc) }
+          end
+        end
+
         def initialize(template_path: nil,
                        style_mapping_config: STYLE_MAPPING_CONFIG, **)
           @publication_path = publication_path(template_path)
@@ -142,12 +151,23 @@ module IsoDoc
         def dispatch(node, doc)
           return super unless BLOCK_SCOPES.any? { |klass| node.is_a?(klass) }
 
+          block_scope(node) { super }
+        end
+
+        def block_scope(node)
           @block_scopes.push(node)
-          begin
-            super
-          ensure
-            @block_scopes.pop
-          end
+          yield
+        ensure
+          @block_scopes.pop
+        end
+
+        def build_zone_renderers
+          super
+          @preface_renderer = IsoDoc::Iso::Docx::PrefaceRenderer.new(
+            resolver: @resolver, context: @context,
+            inline_renderer: @inline_renderer,
+            walker: PrefaceWalker.new(@walker, method(:block_scope))
+          )
         end
 
         def register_list_renderers(registry, template)
