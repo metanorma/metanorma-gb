@@ -1,7 +1,15 @@
+require "yaml"
 require_relative "docx_package"
 
 module Set2025
   class StructureSummary < DocxPackage
+    STYLE_MAPPING = File.expand_path("../../../data/gb/style_mapping.yml",
+                                     __dir__).freeze
+    COVER_FIELDS = YAML.safe_load_file(STYLE_MAPPING).fetch("constructs")
+      .transform_values do |constructs|
+        Array(constructs).grep(%r{\Acover/}) - ["cover/p"]
+      end.freeze
+
     attr_reader :sections, :numbering, :cover_fields, :style_usage
 
     def initialize(path)
@@ -88,7 +96,18 @@ module Set2025
           "self::w:sectPr/parent::w:pPr/parent::w:p", NAMESPACES
         )
       end
-      cover_nodes.filter_map { |node| field_name(node) }
+      fields_in_order(cover_nodes)
+    end
+
+    def fields_in_order(cover_nodes)
+      styles = paragraph_sequence.each
+      cover_nodes.flat_map do |node|
+        if node.namespace&.href == WORD_NAMESPACE && node.name == "p"
+          COVER_FIELDS.fetch(style_names_by_id[styles.next], [])
+        else
+          Array(field_name(node))
+        end
+      end
     end
 
     def field_name(node)

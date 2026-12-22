@@ -256,6 +256,9 @@
           <value>drafting</value>
         </choice>
       </attribute>
+      <optional>
+        <attribute name="language"/>
+      </optional>
       <text/>
     </element>
   </define>

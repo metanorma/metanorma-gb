@@ -1,6 +1,7 @@
 # ISO DOCX semantic keys for the national SET 2025 golden.
 # Comments identify the GB constructs in data/gb/style_mapping.yml.
-# Numbering values are national-template numIds, not styleIds.
+# Numbering values are national-template defaults. The adapter resolves
+# numbering_styles through the selected template's paragraph numPr.
 
 paragraph_styles:
   title: "afffffffff8" # body/title
@@ -33,15 +34,19 @@ paragraph_styles:
   # ISO emits the term number separately; the GB term[1] style inherits
   # numbering and would number each preferred designation a second time.
   terms: "affffb" # p (preferred designation only)
+  alt_terms: "affffb" # p (alternate designations)
   cover_large: "affffffffff3" # cover/identifier
   cover_title: "affffffffff5" # cover/title
   cover_subtitle: "afffff7" # cover/title[@language=en]
   main_title1: "afffffffff8" # body/title
   body_text: "affffb" # p
+  normref: "affffb" # normative references use ordinary body paragraphs
+  definition: "affffb" # p (both terms and descriptions in general lists)
   biblio_entry: "a" # bibliography/bibitem
   list_paragraph: "affffb" # p
   list_continue1: "af1" # ul/li[dash]
   list_continue2: "afc" # ul/li[dash][level=2]
+  list_continue3: "af3" # ul/li[bullet][level=3]
   quote: "affff" # quote
   heading1: "affc" # clause/title[1]
   annex_heading1: "affffff" # annex/clause/title[1]
@@ -77,7 +82,21 @@ numbering:
   dash_list_variant: 14 # ul/li[dash]
   decimal_ordered_list: 20 # ol/li[decimal]
   dash_list: 6 # ul/li[dash]
+  level_item_list: 30 # ul/li[dash]
   decimal_list: 20 # ol/li[decimal]
+
+# Shared paragraph styleIds owning each template-relative numbering key.
+numbering_styles:
+  intro_clause: "a6"
+  body_clause: "affc"
+  annex_clause: "aff3"
+  plain_dash_list: "af1"
+  list_continue_dash: "af1"
+  dash_list_variant: "afff4"
+  decimal_ordered_list: "aff9"
+  dash_list: "af1"
+  level_item_list: "af2"
+  decimal_list: "aff9"
 
 # Strip the ISO inline number for clause and annex headings with a direct or
 # inherited numId in the golden.
@@ -118,11 +137,9 @@ unmapped:
     - term_num
     - admitted_term
     - deprecated_term
-    - alt_terms
     - source # GB term/termsource uses a character style
     - key_title
     - key_text
-    - normref
     - cover_meta
     - colophon
     - copyright
@@ -136,7 +153,6 @@ unmapped:
     - biblio_description
     - page_break
     - quote_attributor
-    - definition
     - header_centered
     - footer_centered
     - footer_centered_continued
@@ -145,7 +161,6 @@ unmapped:
     - amend_newcontent
     - amend_heading
     - variant_title_toc
-    - list_continue3
     - list_continue4
     - list_number1 # ISO renders literal markers of several kinds at each depth
     - list_number2

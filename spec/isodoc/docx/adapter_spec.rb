@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../spec_helper"
-require "isodoc/gb/docx"
+require_relative "../../../lib/isodoc/gb/docx"
 require "tmpdir"
 require "base64"
 require "zip"
@@ -62,8 +62,8 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do
       ["Scope sample paragraph with bold and italic text.", "affffb"],
       ["Requirements", "affc"],
       ["Requirements sample paragraph.", "affffb"],
-      ["First sample list item.", "af1"],
-      ["Second sample list item.", "af1"],
+      ["First sample list item.", "af2"],
+      ["Second sample list item.", "af2"],
       ["Measurement", "affd"],
       ["Measurement sample paragraph.", "affffb"],
       ["Table 1\u00a0— Sample measurements", "aff2"],

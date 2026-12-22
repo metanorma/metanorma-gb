@@ -24,6 +24,25 @@ module IsoDoc
         write_cover_metadata(docxml)
       end
 
+      def counter_init
+        @counter = IsoDoc::Gb::Counter.new(0, {})
+      end
+
+      # GB/T 1.1—2020: unordered levels are ——, no marker, ●
+      def ul_label_list(_elem)
+        ["&#x2014;&#x2014;", "", "&#x25cf;"]
+      end
+
+      # GB/T 1.1—2020: third-level ordered items are (1), not 1)
+      def ol_label_template(elem)
+        ret = super
+        if list_nesting_depth(elem) == 3
+          ret[:arabic] = '<span class="fmt-label-delim">(</span>%' \
+                         '<span class="fmt-label-delim">)</span>'
+        end
+        ret
+      end
+
       def example1(f)
         n = @xrefs.get[f["id"]]
         lbl = (n.nil? || n[:label].nil? || n[:label].empty?) ? @i18n.example :
@@ -66,7 +85,13 @@ module IsoDoc
         elem.replace(l10n("[#{@i18n.source}:#{esc sources}]"))
       end
 
-      # Unfetched GB references need not have type="standard". Cite their
+      # The relaton-gb "Chinese Standard" identifier type names the
+      # document series, not a publisher prefix to print before it.
+      def omit_docid_prefix(prefix)
+        super || prefix == "Chinese Standard"
+      end
+
+      # Unfetched references need not have type="standard". Cite their
       # identifier in term sources, rather than the short bibliography text.
       def fmt_origin_cite_full?(elem)
         gb_source_identifier(elem) ? false : super
@@ -93,7 +118,9 @@ module IsoDoc
 
         bib = @bibitem_lookup[origin["bibitemid"]] or return
         identifier = bib.xpath(ns("./docidentifier"))
-          .map(&:text).find { |id| /\AGB(?:\/T)?[\s\u00a0]+\d/.match?(id) }
+          .map(&:text).find do |id|
+            /\A#{Metanorma::Gb::Converter::GBCODE}[\s\u00a0]+\d/.match?(id)
+          end
         identifier&.sub(/-(\d{4})\z/, '—\1')
       end
 

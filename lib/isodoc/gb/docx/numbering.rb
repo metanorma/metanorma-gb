@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require "yaml"
+require "nokogiri"
+require "zip"
 
 module IsoDoc
   module Gb
@@ -32,6 +34,35 @@ module IsoDoc
           "bullet" => "标准文件_三级项2",
         }.freeze
         STYLE_NAMES = DEPTH_STYLES.merge(LIST_STYLES).freeze
+
+        # Semantic adapter keys use shared styleIds, never shared numIds.
+        def self.template_ids(path, style_ids)
+          return {} if style_ids.empty?
+
+          styles = Zip::File.open(path) do |zip|
+            Nokogiri::XML(zip.read("word/styles.xml")).xpath("//w:style")
+              .to_h { |style| [style.at_xpath("@w:styleId").value, style] }
+          end
+          style_ids.to_h do |key, id|
+            [key.to_sym, style_num_id(styles, id)]
+          end
+        end
+
+        def self.style_num_id(styles, id, visited = [])
+          if visited.include?(id)
+            raise ArgumentError, "Circular numbering style inheritance: #{id}"
+          end
+
+          style = styles.fetch(id)
+          num_id = style.at_xpath("w:pPr/w:numPr/w:numId/@w:val")
+          return Integer(num_id.value) if num_id
+
+          parent = style.at_xpath("w:basedOn/@w:val") ||
+            raise(ArgumentError, "No numbering for SET 2025 style #{id}")
+
+          style_num_id(styles, parent.value, visited + [id])
+        end
+        private_class_method :style_num_id
 
         def initialize(template: "national")
           @styles = inventory("style_inventory", template).fetch("styles")

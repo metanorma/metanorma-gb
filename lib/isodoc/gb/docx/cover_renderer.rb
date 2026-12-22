@@ -2,7 +2,7 @@
 
 require "yaml"
 require "gb_agencies"
-require "isodoc/gb/i18n"
+require_relative "../i18n"
 
 module IsoDoc
   module Gb
@@ -16,7 +16,8 @@ module IsoDoc
           "identical" => "IDT", "equivalent" => "MOD", "nonequivalent" => "NEQ"
         }.freeze
 
-        def initialize
+        def initialize(drafting_explanation_title: nil)
+          @drafting_explanation_title = drafting_explanation_title
           @constructs = YAML.safe_load_file(File.join(DATA_DIR,
                                                       "style_mapping.yml"))
             .fetch("constructs")
@@ -35,6 +36,17 @@ module IsoDoc
           fields.each do |construct, text|
             render_field(doc, construct, text) unless text.to_s.strip.empty?
           end
+        end
+
+        # Drafts and drafting explanations use the separate, stage-specific
+        # cover above. The shipped forms describe published standards.
+        def publication_fields_for(bibdata, doc)
+          return unless bibdata
+
+          prepare(bibdata, doc)
+          return if drafting_explanation? || draft_category
+
+          fields.merge("prefix" => gbtype[1])
         end
 
         private
@@ -79,7 +91,24 @@ module IsoDoc
         end
 
         def fields
+          return drafting_explanation_fields if drafting_explanation?
+
           classification_fields.merge(identity_fields).merge(publication_fields)
+        end
+
+        def drafting_explanation?
+          Array(@bib.ext&.doctype_element)
+            .any? { |doctype| doctype.value == "drafting-explanation" }
+        end
+
+        def drafting_explanation_fields
+          {
+            "identifier" => @bib.doc_identifier.find do |id|
+              id.type == "gb"
+            end&.value,
+            "title" => @drafting_explanation_title,
+            "draft-category" => draft_category,
+          }
         end
 
         def classification_fields
@@ -120,7 +149,12 @@ module IsoDoc
         def gbtype
           type = @bib.ext&.gbtype
           [type&.gbscope || "national", type&.gbprefix || "GB",
-           type&.gbmandate || "mandatory"]
+           agency_mandate(type&.gbmandate)]
+        end
+
+        def agency_mandate(mandate)
+          # gb-agencies calls the GB schema's "guidelines" mandate "guide".
+          mandate == "guidelines" ? "guide" : (mandate || "mandatory")
         end
 
         def agencies

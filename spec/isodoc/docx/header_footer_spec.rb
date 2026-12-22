@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../spec_helper"
-require "isodoc/gb/docx/header_footer"
+require_relative "../../../lib/isodoc/gb/docx/header_footer"
 require "tmpdir"
 
 # The card specifies this path for the DOCX fixture spec.

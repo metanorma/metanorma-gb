@@ -37,7 +37,45 @@ module Metanorma
           end
         end
 
+        # The reader-chrome labels (CHROME_I18N_KEYS) come from the GB
+        # label table for the document's own language, which the model's
+        # bibdata carries — the compile options carry no language.
+        def build_i18n(i18nyaml, script)
+          super(i18nyaml || Metanorma::Gb::Html.i18n_yaml(language), script)
+        end
+
         register_render "Metanorma::Gb::Document::Root", :render_document
+
+        def render_title(section, level)
+          return super unless untitled_clause?(section)
+
+          title = safe_attr(section, :fmt_title)
+          return nil unless title
+
+          render_liquid("_inline_span.html.liquid",
+                        attrs: ' class="inline-header"',
+                        content: "<b>#{render_mixed_inline(title)}</b> ")
+        end
+
+        def render_clause(clause, level: 1, **opts)
+          html = super
+          return html unless untitled_clause?(clause)
+
+          fragment = Nokogiri::HTML.fragment(html)
+          number = fragment.at_xpath("./div/span[@class='inline-header']")
+          paragraph = number&.next_element
+          if paragraph&.name == "p"
+            paragraph.prepend_child(number.unlink)
+          end
+          fragment.to_html
+        end
+
+        def untitled_clause?(section)
+          section.is_a?(Metanorma::Iso::Document::Sections::IsoClauseSection) &&
+            Array(safe_attr(section, :title)).empty? &&
+            (safe_attr(section, :untitled) == true ||
+              safe_attr(section, :inline_header) == true)
+        end
 
         EQUIVALENCE = {
           "identical" => "IDT",
@@ -55,16 +93,33 @@ module Metanorma
         # and implementation dates, and the issuing body.
         # The front-matter slot renders the theme's cover template with
         # the generic assigns; the GB cover vocabulary rides on top.
+        # The header band prefixes the document number with the standard's
+        # class — 中华人民共和国国家标准 for national standards,
+        # 中华人民共和国密码行业标准 for sector (GM/T) standards — like the
+        # cover, rather than a fixed publisher name.
+        def flavor_publisher_name
+          bibdata = @document&.bibdata or return super
+
+          lang = cover_language(bibdata)
+          scope, prefix, mandate = cover_gbtype(bibdata)
+          GbAgencies::Agencies.new(lang, cover_labels(lang),
+                                   cover_issuer(bibdata))
+            .standard_class(scope, prefix, mandate) || super
+        end
+
         def front_matter_assigns(doc)
           bibdata = doc.bibdata
           super.merge(bibdata ? cover_assigns(bibdata) : {})
+            .merge("print_header_id" => print_header_id(bibdata))
         end
 
         def render_coverpage(doc)
           bibdata = doc.bibdata
           return "" unless bibdata
 
-          render_liquid("cover.html.liquid", cover_assigns(bibdata))
+          assigns = cover_assigns(bibdata)
+            .merge("print_header_id" => print_header_id(bibdata))
+          render_liquid("cover.html.liquid", assigns)
         end
 
         def cover_assigns(bibdata)
@@ -218,6 +273,16 @@ module Metanorma
           ids = Array(safe_attr(bibdata, :doc_identifier))
           id = ids.find { |d| safe_attr(d, :type) == "gb" } || ids.first
           cover_date_text(safe_attr(id, :value))
+        end
+
+        def print_header_id(bibdata)
+          identifier = cover_doc_id(bibdata)
+          return identifier if identifier.to_s.empty?
+          return identifier if /—[0-9]{4}\z/.match?(identifier.strip)
+
+          copyright = Array(safe_attr(bibdata, :copyright)).first
+          year = cover_date_text(safe_attr(copyright, :from))
+          year.to_s.empty? ? identifier : "#{identifier}—#{year}"
         end
 
         def cover_supersedes(bibdata)

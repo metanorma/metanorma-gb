@@ -20,7 +20,7 @@ module Metanorma
 
       class GbBibDataExtensionType < Metanorma::IsoDocument::Metadata::IsoBibDataExtensionType
         attribute :gbtype, GbType
-        attribute :gbcommittee, :string
+        attribute :gbcommittee, GbCommittee, collection: true
         attribute :ccs, :string, collection: true
         attribute :plannumber, :string
         attribute :security_classification, :string

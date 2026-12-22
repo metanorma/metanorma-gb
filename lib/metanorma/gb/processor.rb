@@ -1,5 +1,7 @@
 require "metanorma/processor"
-require "isodoc/gb/docx"
+require_relative "html"
+require_relative "../../isodoc/gb/docx"
+require_relative "../../isodoc/gb/docx/templates"
 require "tmpdir"
 
 module Metanorma
@@ -60,9 +62,10 @@ module Metanorma
         when :html
           fonts = { body: options[:bodyfont], header: options[:headerfont],
                     monospace: options[:monospacefont] }.compact
+          lang = options[:language] || "en"
           Metanorma::Core::Isodoc.create(
             :gb, presxml: false, html_engine: :document,
-                 lang: options[:language] || "en",
+                 lang: lang,
                  script: options[:script] || "Latn",
                  fonts: fonts.empty? ? nil : fonts
           ).convert(inname, isodoc_node, nil, outname)
@@ -80,7 +83,8 @@ module Metanorma
       private
 
       def output_docx(xml, outname)
-        adapter = IsoDoc::Gb::Docx::Adapter.new
+        template = docx_template(xml)
+        adapter = IsoDoc::Gb::Docx::Adapter.new(template_path: template)
         return adapter.convert(xml, outname) if File.extname(outname) == ".docx"
 
         # The adapter selects MHTML for .doc paths, so stage a DOCX package.
@@ -90,6 +94,16 @@ module Metanorma
           File.rename(path, outname)
           outname
         end
+      end
+
+      def docx_template(xml)
+        doc = Nokogiri::XML(xml.to_s)
+        doc.remove_namespaces!
+        type = doc.at_xpath("/metanorma/bibdata/ext/gbtype")
+        IsoDoc::Gb::Docx::Templates.template_path(
+          type&.at_xpath("gbscope")&.text,
+          type&.at_xpath("gbmandate")&.text,
+        )
       end
     end
   end

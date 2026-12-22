@@ -35,7 +35,7 @@ RSpec.describe "SET 2025 index paragraph styles" do # rubocop:disable RSpec/Mult
   end
 end
 
-require "isodoc/gb/docx/renderers/indexsect_renderer"
+require_relative "../../../../lib/isodoc/gb/docx/renderers/indexsect_renderer"
 
 RSpec.describe IsoDoc::Gb::Docx::Renderers::IndexsectRenderer do # rubocop:disable RSpec/SpecFilePathFormat
   let(:document) { Uniword::Builder::DocumentBuilder.new }

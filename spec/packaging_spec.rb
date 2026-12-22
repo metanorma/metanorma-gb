@@ -26,6 +26,6 @@ RSpec.describe "Gem packaging and dependencies", type: :feature do
   it "declares the consolidated metanorma gem at the supported floor" do
     gemspec = File.expand_path("../metanorma-gb.gemspec", __dir__)
     dependencies = Gem::Specification.load(gemspec).runtime_dependencies
-    expect(dependencies).to include(Gem::Dependency.new("metanorma", "~> 3.0.5"))
+    expect(dependencies).to include(Gem::Dependency.new("metanorma", "~> 3.6.0"))
   end
 end

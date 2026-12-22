@@ -1,31 +1,191 @@
 # frozen_string_literal: true
 
 require "isodoc/iso/docx"
-require "metanorma/gb/document"
+require_relative "../../../metanorma/gb/document"
 require_relative "templates"
 require_relative "cover_renderer"
+require_relative "numbering"
+require_relative "renderers/clause"
+require_relative "renderers/list"
+require_relative "renderers/term_renderer"
+require_relative "renderers/references_renderer"
+require_relative "../set2025"
+require_relative "publication_template"
 
 module IsoDoc
   module Gb
     module Docx
-      # Render the GB typed model using the national SET 2025 template.
+      # Render the GB typed model using the routed SET 2025 template.
       class Adapter < IsoDoc::Iso::Docx::Adapter
         STYLE_MAPPING_CONFIG = File.expand_path(
           "../../../../data/gb/docx/style_mapping.yml", __dir__
         ).freeze
 
-        def initialize(template_path: Templates.template_path,
+        def initialize(template_path: nil,
                        style_mapping_config: STYLE_MAPPING_CONFIG, **)
+          @publication_path = publication_path(template_path)
+          template_path ||= Templates.template_path
           # SET 2025 styles must not inherit ISO DIS rendering overrides.
           super(template: :gb, template_path: template_path,
                 style_mapping_config: style_mapping_config)
+          styles = YAML.safe_load_file(style_mapping_config)
+            .fetch("numbering_styles", {})
+          @style_mapping.numbering.merge!(
+            Numbering.template_ids(template_path, styles),
+          )
         end
 
         private
 
+        def build_core_state(doc)
+          super
+          @inline_renderer = Renderers::HeadingInlineRenderer.new(
+            @context, @resolver, doc
+          )
+        end
+
+        def register_section_renderers(registry)
+          super
+          registry.register(Metanorma::Iso::Document::Sections::IsoClauseSection,
+                            new_renderer(Renderers::ClauseRenderer,
+                                         template: term_template))
+          registry.register(Metanorma::Iso::Document::Terms::IsoTerm,
+                            new_renderer(Renderers::TermRenderer,
+                                         template: term_template))
+          register_references_renderer(registry)
+        end
+
+        def term_template
+          Set2025::TEMPLATES.find do |entry|
+            entry.file == File.basename(@template_path)
+          end || Set2025.template_for
+        end
+
+        def register_references_renderer(registry)
+          references = new_renderer(Renderers::ReferencesRenderer)
+          registry.register(
+            Metanorma::Standoc::Document::Sections::StandardReferencesSection,
+            references,
+          )
+          registry.register(
+            Metanorma::Document::Components::Sections::ReferencesSection,
+            references,
+          )
+        end
+
+        def register_block_renderers(registry)
+          super
+          template = Set2025::TEMPLATES.find do |entry|
+            entry.file == File.basename(@template_path)
+          end
+          register_list_renderers(registry, template&.key || "national")
+        end
+
+        def register_list_renderers(registry, template)
+          lists = Metanorma::Document::Components::Lists
+          registry.register(
+            lists::OrderedList,
+            new_renderer(Renderers::OrderedListRenderer, template: template),
+          )
+          registry.register(
+            lists::UnorderedList,
+            new_renderer(Renderers::UnorderedListRenderer, template: template),
+          )
+        end
+
+        def visit_root(model, doc)
+          @publication = publication_template(model, doc)
+          @publication ? render_publication(model, doc) : super
+          style_breaks(doc)
+        end
+
+        # ISO and Uniword insert standalone section and page breaks without
+        # a paragraph style. Keep their break properties intact.
+        def style_breaks(doc)
+          style = @resolver.paragraph_style!(:body_text)
+          doc.model.body.paragraphs.each do |paragraph|
+            next if paragraph.style || !break_paragraph?(paragraph)
+
+            paragraph.properties ||=
+              Uniword::Wordprocessingml::ParagraphProperties.new
+            paragraph.properties.style = style
+          end
+        end
+
+        def break_paragraph?(paragraph)
+          return true if paragraph.properties&.section_properties
+
+          paragraph.runs.any? do |run|
+            Array(run.break).any? { |br| br.type == "page" }
+          end
+        end
+
+        def render_publication(model, doc)
+          # SET 2025 has a cover and one body, without ISO's third section.
+          @context.text_width = @section_manager.text_width(:body)
+          if model.annotation_container
+            @comment_renderer.render(model.annotation_container,
+                                     doc)
+          end
+          render_front_matter(model, doc)
+          render_body(model, doc)
+        end
+
+        def render_body(model, doc)
+          @middle_title_renderer.render(model, doc)
+          visit_sections(model.sections, doc) if model.sections
+          model.annex&.each { |annex| dispatch(annex, doc) }
+          visit_bibliography(model.bibliography, doc) if model.bibliography
+          render_end_matter(model, doc)
+        end
+
+        def render_end_matter(model, doc)
+          @colophon_renderer.render(model.colophon, doc) if model.colophon
+          @indexsect_renderer.render(model.indexsect, doc) if model.indexsect
+        end
+
+        # The processor selects the stripped national DOCX for Uniword.
+        # Its editable cover lives in the corresponding SET 2025 DOTX.
+        def publication_path(path)
+          return unless path
+          return path if File.dirname(path) == Set2025::TEMPLATES_DIR
+          return unless path == Templates::NATIONAL
+
+          File.join(Set2025::TEMPLATES_DIR, Set2025.template_for.file)
+        end
+
+        def publication_template(model, doc)
+          return unless @publication_path
+          return if IsoDoc::Iso::Docx::AmendmentDoctype.amendment?(model)
+
+          fields = @cover_renderer.publication_fields_for(model.bibdata, doc)
+          return unless fields
+
+          PublicationTemplate.new(@publication_path, fields,
+                                  @resolver.paragraph_style!(:body_text))
+        end
+
+        def render_front_matter(model, doc)
+          @boilerplate_renderer.render_license(model.boilerplate, doc)
+          @boilerplate_renderer.render_copyright(model.boilerplate, doc)
+          unless @omit_contents
+            @toc_builder.render(model, doc)
+            doc.page_break
+          end
+          @preface_renderer.render(model.preface, doc) if model.preface
+        end
+
+        def save_document(model, output_path)
+          result = super
+          @publication&.apply(output_path) unless mhtml_output?(output_path)
+          result
+        end
+
         def build_top_level_renderers
           super
-          @cover_renderer = CoverRenderer.new
+          @cover_renderer = CoverRenderer.new(
+            drafting_explanation_title: @drafting_explanation_title,
+          )
         end
 
         def parse_xml(source)
@@ -34,8 +194,18 @@ module IsoDoc
                 else
                   source.to_s
                 end
+          read_presentation_options(Nokogiri::XML(xml))
           parse_model_with_ordering(Metanorma::Gb::Document::Root,
                                     flatten_number_stems(xml))
+        end
+
+        def read_presentation_options(document)
+          # Reuse the localized multipart title composed by presentation XML.
+          @drafting_explanation_title = document
+            .at_xpath("//*[local-name()='gb-drafting-explanation-title']")&.text
+          # The ISO parser prunes metanorma-extension before model binding.
+          @omit_contents = document
+            .at_xpath("//*[local-name()='doc-toc-heading-levels']")&.text == "0"
         end
       end
     end

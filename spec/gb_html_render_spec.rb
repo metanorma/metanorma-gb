@@ -2,8 +2,8 @@
 
 # Self-contained: avoids the gem spec_helper's heavier requires.
 require "bundler/setup"
-require "metanorma/gb/document"
-require "metanorma/gb/html"
+require_relative "../lib/metanorma/gb/document"
+require_relative "../lib/metanorma/gb/html"
 require "metanorma/html/generator"
 
 # The renderer registration contract: the GB root must dispatch — an
@@ -63,6 +63,98 @@ type="presentation" flavor="gb">
     expect(page.at(".gb-print-header")).to be_nil
   end
 
+  context "with a copyright year" do
+    let(:identifier) { "GB/T 20223" }
+    let(:xml) do
+      super().sub("</bibdata>", <<~XML)
+        <docidentifier type="gb">#{identifier}</docidentifier>
+        <copyright><from>2026</from></copyright>
+        </bibdata>
+      XML
+    end
+
+    it "appends the year to the draft print header" do
+      expect(page.at(".gb-print-header").text).to eq("GB/T 20223—2026")
+    end
+
+    it "preserves the draft identifier on the cover" do
+      expect(page.at(".gb-cover-docid").text).to eq("GB/T 20223")
+    end
+
+    context "with a year already in the identifier" do
+      let(:identifier) { "GB/T 20223—2025" }
+
+      it "prints the identifier without appending another year" do
+        expect(page.at(".gb-print-header").text).to eq(identifier)
+      end
+    end
+  end
+
+  ["untitled", "inline-header"].each do |marker|
+    context "with #{marker} clauses" do
+      let(:clauses) do
+        (1..5).reverse_each.reduce("") do |child, level|
+          number = Array.new(level, "1").join(".")
+          <<~XML
+            <clause id="untitled-#{level}" #{marker}="true">
+              <fmt-title depth="#{level}"><span class="fmt-caption-label">#{number}</span></fmt-title>
+              <p id="body-#{level}">Text at level #{level}.</p>
+              #{child}
+            </clause>
+          XML
+        end
+      end
+
+      let(:xml) do
+        super().sub(/<sections>.*<\/sections>/m, <<~XML)
+          <sections>
+            #{clauses}
+            <clause id="titled">
+              <title>Requirements</title>
+              <fmt-title depth="1">2 Requirements</fmt-title>
+              <p>Titled body.</p>
+            </clause>
+          </sections>
+        XML
+      end
+
+      (1..5).each do |level|
+        context "with level #{level}" do
+          let(:paragraph) { page.at("#body-#{level}") }
+          let(:number) { Array.new(level, "1").join(".") }
+
+          it "renders no heading" do
+            headings = page.at("#untitled-#{level}")
+              .css("h1, h2, h3, h4, h5, h6")
+            expect(headings).to be_empty
+          end
+
+          it "puts the bare number inside the first paragraph" do
+            expect(paragraph.at("span.inline-header b").text).to eq(number)
+          end
+
+          it "continues with the text on the same line" do
+            expect(paragraph.text.strip)
+              .to eq("#{number}#{marker == 'inline-header' ? "\u00a0" : " "}Text at level #{level}.")
+          end
+
+          it "omits the clause from the TOC" do
+            expect(page.css("a[href='#untitled-#{level}']")).to be_empty
+          end
+        end
+      end
+
+      it "keeps the titled sibling's heading" do
+        expect(page.at("#titled h1").text).to eq("2 Requirements")
+      end
+
+      it "keeps the titled sibling's TOC entry" do
+        expect(page.css("a[href='#titled']").map(&:text).join)
+          .to include("Requirements")
+      end
+    end
+  end
+
   context "with the print stylesheet" do
     let(:css) { page.css("style").map(&:text).join("\n") }
 
@@ -84,6 +176,66 @@ type="presentation" flavor="gb">
     it "suppresses the running header on the cover page" do
       expect(css).to match(/@page\s:first\s*\{\s*@top-right\s*\{\s*
         content:\snone;/x)
+    end
+  end
+
+  context "with a sector (GM/T) standard" do
+    let(:xml) do
+      <<~XML
+        <metanorma xmlns="https://www.metanorma.org/ns/standoc" \
+type="presentation" flavor="gb">
+          <bibdata type="standard">
+            <title>GM Test</title>
+            <docidentifier type="gb">GM/T 0002—2012</docidentifier>
+            <ext>
+              <gbtype>
+                <gbscope>sector</gbscope>
+                <gbprefix>GM</gbprefix>
+                <gbmandate>recommended</gbmandate>
+              </gbtype>
+            </ext>
+          </bibdata>
+          <sections><clause id="_c1" obligation="normative">
+            <title>范围</title>
+            <p id="_p1">范围。</p>
+          </clause></sections>
+        </metanorma>
+      XML
+    end
+
+    it "prefixes the header band with the sector standard class" do
+      expect(page.at(".header-doc-num").text)
+        .to include("中华人民共和国密码行业标准")
+    end
+  end
+
+  context "with a national standard" do
+    let(:xml) do
+      <<~XML
+        <metanorma xmlns="https://www.metanorma.org/ns/standoc" \
+type="presentation" flavor="gb">
+          <bibdata type="standard">
+            <title>GB Test</title>
+            <docidentifier type="gb">GB/T 1.1—2020</docidentifier>
+            <ext>
+              <gbtype>
+                <gbscope>national</gbscope>
+                <gbprefix>GB</gbprefix>
+                <gbmandate>recommended</gbmandate>
+              </gbtype>
+            </ext>
+          </bibdata>
+          <sections><clause id="_c1" obligation="normative">
+            <title>范围</title>
+            <p id="_p1">范围。</p>
+          </clause></sections>
+        </metanorma>
+      XML
+    end
+
+    it "keeps the national standard class in the header band" do
+      expect(page.at(".header-doc-num").text)
+        .to include("中华人民共和国国家标准")
     end
   end
 end
