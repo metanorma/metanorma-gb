@@ -12,6 +12,7 @@ require_relative "renderers/references_renderer"
 require_relative "renderers/table_renderer"
 require_relative "renderers/figure_renderer"
 require_relative "renderers/blocks"
+require_relative "renderers/indexsect_renderer"
 require_relative "../set2025"
 require_relative "publication_template"
 
@@ -50,6 +51,28 @@ module IsoDoc
         PrefaceWalker = Struct.new(:walker, :scope) do
           def walk(section, doc)
             scope.call(section) { walker.walk(section, doc) }
+          end
+        end
+
+        # The GB index renderer reads the presentation <indexsect>, which
+        # isodoc already collected and sorted, rather than the typed model.
+        # An index without that shape keeps the ISO rendering.
+        IndexEntry = Struct.new(:renderer, :fallback, :source) do
+          def render(indexsect, doc)
+            section = source.call
+            if presentation?(section, indexsect)
+              renderer.render(section, doc)
+            else
+              fallback.render(indexsect, doc)
+            end
+          end
+
+          private
+
+          def presentation?(section, indexsect)
+            section && Array(indexsect).map(&:id).include?(section["id"]) &&
+              section.at_xpath("./*[local-name()='fmt-title' or " \
+                               "local-name()='ul']")
           end
         end
 
@@ -167,6 +190,14 @@ module IsoDoc
             resolver: @resolver, context: @context,
             inline_renderer: @inline_renderer,
             walker: PrefaceWalker.new(@walker, method(:block_scope))
+          )
+          @indexsect_renderer = IndexEntry.new(
+            Renderers::IndexsectRenderer.new(
+              inline_renderer: @inline_renderer, context: @context,
+              template: term_template
+            ),
+            @indexsect_renderer,
+            -> { @indexsect },
           )
         end
 
@@ -295,6 +326,8 @@ module IsoDoc
           # The ISO parser prunes metanorma-extension before model binding.
           @omit_contents = document
             .at_xpath("//*[local-name()='doc-toc-heading-levels']")&.text == "0"
+          @indexsect = document.root
+            &.at_xpath("./*[local-name()='indexsect']")
         end
       end
     end
