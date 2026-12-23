@@ -173,3 +173,8 @@ unmapped:
     - clause_number
   numbering:
     - decimal_ordered_list_alt
+
+# Mapped GB keys with no ISO DIS counterpart.
+gb_only:
+  numbering:
+    - level_item_list # ul/li 一级项
