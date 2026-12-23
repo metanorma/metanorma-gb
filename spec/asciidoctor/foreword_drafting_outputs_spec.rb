@@ -1,5 +1,8 @@
 require "spec_helper"
 require "tmpdir"
+require "zip"
+require "uniword"
+require_relative "../../lib/isodoc/gb/docx"
 require_relative "../../lib/metanorma/gb/document"
 require_relative "../../lib/metanorma/gb/html"
 require "metanorma/html/generator"
@@ -54,14 +57,22 @@ RSpec.describe Metanorma::Gb::Converter do
       .select { |text| text.start_with?("本文件") }
   end
 
-  def word_page(presentation_xml)
+  # The foreword's heading and the body paragraphs that follow it.
+  def docx_body(presentation_xml)
     Dir.mktmpdir do |dir|
-      path = File.join(dir, "test")
-      intro = File.join(dir, "intro.html")
-      File.write(intro, "<div>WORDTOC</div>")
-      IsoDoc::Gb::WordConvert.new(wordintropage: intro)
-        .convert(path, presentation_xml)
-      Nokogiri::HTML(File.read("#{path}.doc", encoding: "UTF-8"))
+      path = File.join(dir, "test.docx")
+      IsoDoc::Gb::Docx::Adapter.new.convert(presentation_xml, path)
+      docx = Zip::File.open(path) { |zip| zip.read("word/document.xml") }
+      Nokogiri::XML(docx).remove_namespaces!
+    end
+  end
+
+  def docx_foreword_paragraphs(presentation_xml)
+    heading = docx_body(presentation_xml)
+      .at_xpath("//body/p[bookmarkStart/@name='#{foreword_id}']")
+    style = heading.at_xpath("following-sibling::p/pPr/pStyle/@val").value
+    heading.xpath("following-sibling::p").take_while do |p|
+      p.at_xpath("pPr/pStyle/@val")&.value == style
     end
   end
 
@@ -95,9 +106,9 @@ RSpec.describe Metanorma::Gb::Converter do
     expect(credit_lines(xml.xpath("//preface/foreword//p"))).to eq(sentences)
   end
 
-  it "prints the lines in the Word output" do
-    foreword = word_page(presentation).at_css("a[name='#{foreword_id}']").parent
-    expect(credit_lines(foreword.css("p"))).to eq(sentences)
+  it "prints the lines in the DOCX output" do
+    expect(credit_lines(docx_foreword_paragraphs(presentation)))
+      .to eq(sentences)
   end
 
   it "prints the lines in the PDF output" do
