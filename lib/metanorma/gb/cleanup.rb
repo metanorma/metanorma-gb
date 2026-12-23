@@ -153,7 +153,10 @@ module Metanorma
       end
 
       def omit_docid_prefix(prefix)
-        IsoDoc::Gb::WordConvert.new({}).omit_docid_prefix(prefix)
+        prefix.nil? || prefix.empty? and return true
+        %w(ISO IEC IEV ITU W3C BIPM NIST BSI CEN EASC csd metanorma
+           repository metanorma-ordinal author-date title
+           Chinese\ Standard).include? prefix
       end
 
       # gb ships boilerplate.xml (standoc's XML boilerplate), not iso's

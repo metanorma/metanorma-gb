@@ -19,7 +19,8 @@ module IsoDoc
 
       def xref_init(lang, script, _klass, labels, options)
         @xrefs = Xref.new(lang, script,
-                          WordConvert.new(language: lang, script: script),
+                          IsoDoc::Gb::HtmlConvert.new(language: lang,
+                                                      script: script),
                           labels, options)
       end
 
