@@ -1,0 +1,166 @@
+# frozen_string_literal: true
+
+require_relative "../../../spec_helper"
+require "isodoc/gb/docx"
+require "tmpdir"
+require "zip"
+
+# The GB table, figure and note/example renderers, reached through #convert.
+RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePathFormat
+  let(:image) do
+    "data:image/png;base64," \
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMC" \
+      "AO+aL1sAAAAASUVORK5CYII="
+  end
+  let(:thead) { "" }
+  let(:source) do
+    <<~XML
+      <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="gb">
+        <bibdata type="standard"><language>zh</language></bibdata>
+        #{preface}
+        <sections>
+          <clause id="c1"><fmt-title depth="1">1<tab/>范围</fmt-title>
+            <table id="t1">#{label('表', 1)}#{thead}<tbody><tr><td>单元格</td></tr></tbody></table>
+            <figure id="f1">#{label('图', 1)}<fmt-name>Figure 1</fmt-name>
+              <image src="#{image}"/></figure>
+            <note id="n1">#{label('注')}<p id="n1p">单独的注。</p></note>
+            <example id="e1">#{label('示例')}<p id="e1p">单独的示例。</p></example>
+          </clause>
+          <clause id="c2"><fmt-title depth="1">2<tab/>要求</fmt-title>
+            <note id="n2">#{label('注', 1)}<p>第一个注。</p></note>
+            <note id="n3">#{label('注', 2)}<p>第二个注。</p></note>
+            <example id="e2">#{label('示例', 1)}<p>第一个示例。</p></example>
+            <example id="e3">#{label('示例', 2)}<p>第二个示例。</p></example>
+          </clause>
+        </sections>
+      </metanorma>
+    XML
+  end
+  let(:package) do
+    Dir.mktmpdir("gb-blocks") do |dir|
+      path = File.join(dir, "blocks.docx")
+      described_class.new.convert(source, path)
+      Zip::File.open(path) do |zip|
+        %w[document styles].to_h do |part|
+          [part, Nokogiri::XML(zip.read("word/#{part}.xml"))]
+        end
+      end
+    end
+  end
+  let(:constructs) do
+    YAML.safe_load_file(
+      File.expand_path("../../../../data/gb/style_mapping.yml", __dir__),
+    ).fetch("constructs")
+  end
+
+  def preface
+    ""
+  end
+
+  def label(name, number = nil)
+    autonum = %( <semx element="autonum">#{number}</semx>) if number
+    "<fmt-name><span class=\"fmt-caption-label\">" \
+      "<span class=\"fmt-element-name\">#{name}</span>#{autonum}" \
+      "</span></fmt-name>"
+  end
+
+  # The one style the canonical map names for a construct key, as the
+  # style id the saved package carries.
+  def style_for(key)
+    names = constructs.select { |_, keys| Array(keys).include?(key) }.keys
+    expect(names.size).to eq(1), "#{key} maps to #{names.inspect}"
+    style_id(names.first)
+  end
+
+  def style_id(name)
+    package.fetch("styles")
+      .at_xpath("//w:style[w:name/@w:val='#{name}']/@w:styleId").value
+  end
+
+  def body
+    package.fetch("document")
+  end
+
+  def bookmarked(id)
+    body.at_xpath("//w:body/w:p[w:bookmarkStart/@w:name='#{id}']")
+  end
+
+  def p_style(paragraph)
+    paragraph.at_xpath("w:pPr/w:pStyle/@w:val")&.value
+  end
+
+  it "styles the table caption and cell paragraphs", :aggregate_failures do
+    expect(p_style(bookmarked("t1"))).to eq(style_for("table/name"))
+    cell = body.at_xpath("//w:tbl//w:p[.//w:t = '单元格']")
+    expect(p_style(cell)).to eq(style_for("table//p"))
+  end
+
+  context "with a table header row" do
+    let(:thead) { "<thead><tr><th>表头</th></tr></thead>" }
+
+    it "repeats it through the GB table renderer" do
+      expect(body.xpath("//w:tbl/w:tr[w:trPr/w:tblHeader]//w:t").map(&:text))
+        .to eq(["表头"])
+    end
+  end
+
+  it "styles the Chinese and English figure captions", :aggregate_failures do
+    caption = bookmarked("f1")
+    english = caption.at_xpath("following-sibling::w:p[1]")
+    expect(p_style(caption)).to eq(style_for("figure/name"))
+    expect([p_style(english), english.xpath(".//w:t").text])
+      .to eq([style_for("figure/name[@language=en]"), "Figure 1"])
+  end
+
+  it "styles a lone note and example as unnumbered", :aggregate_failures do
+    expect(p_style(bookmarked("n1"))).to eq(style_for("note"))
+    expect(p_style(bookmarked("e1"))).to eq(style_for("example"))
+  end
+
+  it "styles numbered notes and examples" do
+    expect(%w[n2 n3 e2 e3].map { |id| p_style(bookmarked(id)) })
+      .to eq([*[style_for("note[numbered]")] * 2,
+              *[style_for("example[numbered]")] * 2])
+  end
+
+  it "leaves the label to Word numbering instead of the body text" do
+    expect(%w[n1 n2 e1 e2].map { |id| bookmarked(id).xpath(".//w:t").text })
+      .to eq(%w[单独的注。 第一个注。 单独的示例。 第一个示例。])
+  end
+
+  it "numbers the notes of one clause in one sequence" do
+    num_ids = %w[n2 n3].map do |id|
+      bookmarked(id).at_xpath("w:pPr/w:numPr/w:numId/@w:val").value
+    end
+    expect(num_ids.uniq.size).to eq(1)
+  end
+
+  context "with numbered notes in the foreword and the introduction" do
+    def preface
+      <<~XML
+        <preface>
+          <foreword id="fw"><fmt-title depth="1">前言</fmt-title>
+            <note id="fwn1">#{label('注', 1)}<p>前言注一。</p></note>
+            <note id="fwn2">#{label('注', 2)}<p>前言注二。</p></note>
+          </foreword>
+          <introduction id="in"><fmt-title depth="1">引言</fmt-title>
+            <note id="inn1">#{label('注', 1)}<p>引言注一。</p></note>
+            <note id="inn2">#{label('注', 2)}<p>引言注二。</p></note>
+          </introduction>
+        </preface>
+      XML
+    end
+
+    def num_id(id)
+      bookmarked(id).at_xpath("w:pPr/w:numPr/w:numId/@w:val").value
+    end
+
+    it "restarts the introduction's notes rather than continuing the " \
+       "foreword's", :aggregate_failures do
+      expect(num_id("fwn2")).to eq(num_id("fwn1"))
+      expect(num_id("inn2")).to eq(num_id("inn1"))
+      expect(num_id("inn1")).not_to eq(num_id("fwn1"))
+      expect([num_id("fwn1"), num_id("inn1")]).not_to include(num_id("n2"))
+    end
+  end
+end

@@ -1,6 +1,9 @@
 require "spec_helper"
 require "metanorma/html/generator"
 require "tmpdir"
+require "zip"
+require "uniword"
+require_relative "../../lib/isodoc/gb/docx"
 
 foreword_cases = {
   "zh" => ["Hans", "前言",
@@ -46,11 +49,16 @@ RSpec.describe "Foreword drafting lines" do # rubocop:disable RSpec/DescribeClas
       end
       let(:word_texts) do
         Dir.mktmpdir("gb-foreword-drafting") do |dir|
-          filename = File.join(dir, "test")
-          IsoDoc::Gb::WordConvert.new({}).convert(filename, presentation, false)
-          doc = Nokogiri::HTML(File.read("#{filename}.doc"))
-          doc.xpath("//a[@id='fwd']/parent::div//p")
-            .map { |p| p.text.gsub(/\s+/, " ").strip }
+          path = File.join(dir, "test.docx")
+          IsoDoc::Gb::Docx::Adapter.new.convert(presentation, path)
+          docx = Zip::File.open(path) { |zip| zip.read("word/document.xml") }
+          body = Nokogiri::XML(docx).remove_namespaces!
+          heading = body.at_xpath("//body/p[bookmarkStart/@name='fwd']")
+          # The foreword runs from its heading to the next non-body paragraph.
+          style = heading.at_xpath("following-sibling::p/pPr/pStyle/@val").value
+          heading.xpath("following-sibling::p").take_while do |p|
+            p.at_xpath("pPr/pStyle/@val")&.value == style
+          end.map { |p| p.text.gsub(/\s+/, " ").strip }.reject(&:empty?)
         end
       end
 
@@ -73,11 +81,11 @@ RSpec.describe "Foreword drafting lines" do # rubocop:disable RSpec/DescribeClas
         expect_in_order(paras, lines)
       end
 
-      it "limits the Word paragraphs checked to the foreword" do
+      it "limits the DOCX paragraphs checked to the foreword" do
         expect(word_texts).to eq lines
       end
 
-      it "renders the lines in order in the Word foreword" do
+      it "renders the lines in order in the DOCX foreword" do
         expect_in_order(word_texts, lines)
       end
     end
