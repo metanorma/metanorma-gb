@@ -133,6 +133,7 @@ unmapped:
     - dimension_75
     - dimension_100
     - table_description
+    - table_header_row # ISO DIS importer only; GB has one table style
     - toc9
     - term_num
     - admitted_term
@@ -173,3 +174,8 @@ unmapped:
     - clause_number
   numbering:
     - decimal_ordered_list_alt
+
+# GB keys with no ISO DIS counterpart: SET 2025 constructs ISO does not render.
+gb_only:
+  numbering:
+    - level_item_list # SET 2025 一级项 list numbering
