@@ -1,0 +1,72 @@
+= Nested lists
+:docnumber: 12345
+:copyright-year: 2025
+:language: en
+:script: Latn
+:title-main-en: Nested lists
+:title-main-zh: 嵌套列表
+:novalid:
+:no-isobib:
+
+== Scope
+
+[loweralpha]
+. Ordered outer A
+[arabic]
+.. Ordered middle A
+[arabic]
+... Ordered deep A
++
+Ordered continuation
++
+NOTE: Ordered note interruption.
+... Ordered deep B
++
+[example]
+====
+Ordered example interruption.
+====
+.. Ordered middle B
+[arabic]
+... Ordered deep C
+. Ordered outer B
+[arabic]
+.. Ordered middle C
+
+=== Ordered heading interruption
+
+[loweralpha,start=3]
+. Ordered after heading
+
+=== {blank}
+
+[loweralpha,start=4]
+. Ordered after untitled
+
+== Unordered lists
+
+* Unordered outer A
+** Unordered middle A
+*** Unordered deep A
++
+Unordered continuation
++
+NOTE: Unordered note interruption.
+*** Unordered deep B
++
+[example]
+====
+Unordered example interruption.
+====
+** Unordered middle B
+*** Unordered deep C
+* Unordered outer B
+** Unordered middle C
+
+=== Unordered heading interruption
+
+* Unordered after heading
+
+=== {blank}
+
+* Unordered after untitled
