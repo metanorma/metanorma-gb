@@ -1,6 +1,9 @@
 require "spec_helper"
 require "metanorma/html/generator"
 require "tmpdir"
+require "zip"
+require "uniword"
+require_relative "../../../lib/isodoc/gb/docx"
 
 RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeClass
   let(:input) do
@@ -38,11 +41,14 @@ RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeC
     Nokogiri::HTML(html).at("section.title-section")
   end
 
-  let(:cover) do
+  # Texts of every body paragraph in the generated DOCX, in order.
+  let(:docx_texts) do
     Dir.mktmpdir("gb-drafting-explanation") do |dir|
-      filename = File.join(dir, "test")
-      IsoDoc::Gb::WordConvert.new({}).convert(filename, presentation, false)
-      Nokogiri::HTML(File.read("#{filename}.doc")).at(".coverpage")
+      path = File.join(dir, "test.docx")
+      IsoDoc::Gb::Docx::Adapter.new.convert(presentation, path)
+      docx = Zip::File.open(path) { |zip| zip.read("word/document.xml") }
+      Nokogiri::XML(docx).remove_namespaces!.xpath("//body//p")
+        .map { |p| p.text.strip }.reject(&:empty?)
     end
   end
 
@@ -74,22 +80,20 @@ RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeC
     expect(xml.at("//bibdata/status/stage[@language='zh']").text).to eq("征求意见稿")
   end
 
-  it "renders the composed title on the Word cover" do
-    expect(cover.at(".standard_name").text).to eq("《棉短绒》编制说明")
+  it "renders the composed title on the DOCX cover" do
+    expect(docx_texts.first(3)).to include("《棉短绒》编制说明")
   end
 
-  it "retains the draft number on the Word cover" do
-    expect(cover.at(".standard_number").text).to eq("GB/T 20223")
+  it "retains the draft number on the DOCX cover" do
+    expect(docx_texts.first(3)).to include("GB/T 20223")
   end
 
-  it "renders the draft category on the Word cover" do
-    expect(cover.at(".draft_type").text).to eq("（征求意见稿）")
+  it "renders the draft category on the DOCX cover" do
+    expect(docx_texts.first(3)).to include("（征求意见稿）")
   end
 
-  it "omits classification and publication dates from the Word cover" do
-    expect(cover.css(".ccs_container, .standard_class, .standard_logo, " \
-                     ".publish_date, .activated_date, .standard_agency_table"))
-      .to be_empty
+  it "omits classification and publication dates from the DOCX cover" do
+    expect(docx_texts.join("\n")).not_to match(/ICS|CCS|W ?11|发布|实施/)
   end
 
   context "with a multipart title" do
@@ -114,8 +118,8 @@ RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeC
                   "<ext><draftcategory>review-discussion</draftcategory>")
     end
 
-    it "uses the named category on the Word cover" do
-      expect(cover.at(".draft_type").text).to eq("（送审讨论稿）")
+    it "uses the named category on the DOCX cover" do
+      expect(docx_texts.first(3)).to include("（送审讨论稿）")
     end
   end
 
@@ -125,8 +129,16 @@ RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeC
                   '<stage abbreviation="IS">60</stage>')
     end
 
-    it "shows the published stage label on the Word cover" do
-      expect(cover.at(".draft_type").text).to eq("（标准）")
+    # The DOCX cover has no stage label once published (card "DOCX cover:
+    # drafting-explanation branch"), so it is checked on presentation XML
+    # and on the HTML cover.
+    it "localizes the published stage label in presentation XML" do
+      expect(xml.at("//bibdata/status/stage[@language='zh']").text)
+        .to eq("标准")
+    end
+
+    it "shows the published stage label on the HTML cover" do
+      expect(html_cover.at(".gb-cover-draft").text).to eq("（标准）")
     end
   end
 
@@ -138,14 +150,17 @@ RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeC
         .to be_nil
     end
 
-    it "keeps the standard title on the Word cover" do
-      expect(cover.at(".standard_name").text).to eq("棉短绒")
+    it "keeps the standard title on the DOCX cover" do
+      expect(docx_texts.first(12)).to include("棉短绒")
     end
 
-    it "keeps the classification and dates on the Word cover" do
-      expect(cover.css(".ccs_container, .publish_date, .activated_date")
-        .map(&:text)).to eq(["ICS 59.060.10", "W 11", "2026-12-20 发布",
-                             "2027-07-01 实施"])
+    it "keeps the classification and dates on the DOCX cover" do
+      expect(docx_texts.first(12))
+        .to include("ICS 59.060.10", "2026-12-20 发布", "2027-07-01 实施")
+    end
+
+    it "keeps the CCS code on the DOCX cover" do
+      expect(docx_texts.first(12)).to include("CCS W11")
     end
   end
 end

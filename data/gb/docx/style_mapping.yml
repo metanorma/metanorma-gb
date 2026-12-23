@@ -133,7 +133,7 @@ unmapped:
     - dimension_75
     - dimension_100
     - table_description
-    - table_header_row # ISO DIS importer only; GB has one table style
+    - table_header_row # read only by the ISO DOCX importer (metanorma-iso 3.5.74)
     - toc9
     - term_num
     - admitted_term
@@ -175,7 +175,8 @@ unmapped:
   numbering:
     - decimal_ordered_list_alt
 
-# GB keys with no ISO DIS counterpart: SET 2025 constructs ISO does not render.
+# GB keys with no ISO DIS counterpart: SET 2025 numberings the GB DOCX
+# renderers select directly (the 一级项 list numbering).
 gb_only:
   numbering:
-    - level_item_list # SET 2025 一级项 list numbering
+    - level_item_list
