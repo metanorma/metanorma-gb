@@ -9,6 +9,9 @@ require_relative "renderers/clause"
 require_relative "renderers/list"
 require_relative "renderers/term_renderer"
 require_relative "renderers/references_renderer"
+require_relative "renderers/table_renderer"
+require_relative "renderers/figure_renderer"
+require_relative "renderers/blocks"
 require_relative "../set2025"
 require_relative "publication_template"
 
@@ -20,6 +23,35 @@ module IsoDoc
         STYLE_MAPPING_CONFIG = File.expand_path(
           "../../../../data/gb/docx/style_mapping.yml", __dir__
         ).freeze
+
+        # Notes and examples number within the nearest of these owners.
+        BLOCK_SCOPES = [
+          Metanorma::Iso::Document::Sections::IsoClauseSection,
+          Metanorma::Iso::Document::Sections::IsoAnnexSection,
+          Metanorma::Iso::Document::Sections::IsoTermsSection,
+          Metanorma::Iso::Document::Terms::IsoTerm,
+          Metanorma::Document::Components::Tables::TableBlock,
+          Metanorma::Document::Components::AncillaryBlocks::FigureBlock,
+        ].freeze
+
+        # Registry entry for BlocksRenderer, which takes the owning scope
+        # and the numbered flag on top of the registry's render(node, doc).
+        BlockEntry = Struct.new(:blocks, :family, :scope, :numbered) do
+          def render(block, doc)
+            blocks.public_send("render_#{family}", block, doc,
+                               clause: scope.call,
+                               numbered: numbered.call(block))
+          end
+        end
+
+        # The preface renderer walks the foreword, the introduction and each
+        # preface clause without dispatching the section itself, so this
+        # walker opens a block scope for each of them.
+        PrefaceWalker = Struct.new(:walker, :scope) do
+          def walk(section, doc)
+            scope.call(section) { walker.walk(section, doc) }
+          end
+        end
 
         def initialize(template_path: nil,
                        style_mapping_config: STYLE_MAPPING_CONFIG, **)
@@ -39,6 +71,8 @@ module IsoDoc
 
         def build_core_state(doc)
           super
+          @document = doc
+          @block_scopes = []
           @inline_renderer = Renderers::HeadingInlineRenderer.new(
             @context, @resolver, doc
           )
@@ -79,6 +113,61 @@ module IsoDoc
             entry.file == File.basename(@template_path)
           end
           register_list_renderers(registry, template&.key || "national")
+          register_table_figure(registry)
+          register_notes_examples(registry, template&.key || "national")
+        end
+
+        def register_table_figure(registry)
+          components = Metanorma::Document::Components
+          registry.register(components::Tables::TableBlock,
+                            new_renderer(Renderers::TableRenderer,
+                                         template: term_template))
+          registry.register(
+            components::AncillaryBlocks::FigureBlock,
+            new_renderer(Renderers::FigureRenderer,
+                         template: term_template,
+                         image_renderer: @image_renderer.method(:call)),
+          )
+        end
+
+        def register_notes_examples(registry, template)
+          components = Metanorma::Document::Components
+          blocks = new_renderer(Renderers::BlocksRenderer,
+                                document: @document, template: template)
+          scope = -> { @block_scopes.last&.object_id }
+          numbered = method(:numbered_block?)
+          registry.register(components::Blocks::NoteBlock,
+                            BlockEntry.new(blocks, "note", scope, numbered))
+          registry.register(components::AncillaryBlocks::ExampleBlock,
+                            BlockEntry.new(blocks, "example", scope, numbered))
+        end
+
+        # The presentation label carries a number only when isodoc numbered
+        # the block (注 1 / 示例 1); a lone note or example is unnumbered.
+        def numbered_block?(block)
+          collect_all_text(attribute_value(block, :fmt_name)).match?(/\d/)
+        end
+
+        def dispatch(node, doc)
+          return super unless BLOCK_SCOPES.any? { |klass| node.is_a?(klass) }
+
+          block_scope(node) { super }
+        end
+
+        def block_scope(node)
+          @block_scopes.push(node)
+          yield
+        ensure
+          @block_scopes.pop
+        end
+
+        def build_zone_renderers
+          super
+          @preface_renderer = IsoDoc::Iso::Docx::PrefaceRenderer.new(
+            resolver: @resolver, context: @context,
+            inline_renderer: @inline_renderer,
+            walker: PrefaceWalker.new(@walker, method(:block_scope))
+          )
         end
 
         def register_list_renderers(registry, template)
