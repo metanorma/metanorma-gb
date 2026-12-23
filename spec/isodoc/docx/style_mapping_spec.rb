@@ -16,7 +16,6 @@ RSpec.describe IsoDoc::Iso::DocxStyleMapping do
   end
   let(:mapping) { described_class.new(config_path: config_path) }
   let(:unmapped) { YAML.safe_load_file(config_path).fetch("unmapped") }
-  let(:gb_only) { YAML.safe_load_file(config_path).fetch("gb_only", {}) }
   let(:iso_mapping) { described_class.load_default(template: :dis) }
 
   def read_golden_part(part)
@@ -27,22 +26,10 @@ RSpec.describe IsoDoc::Iso::DocxStyleMapping do
   %i[paragraph_styles character_styles numbering].each do |section|
     it "accounts for exactly the ISO DIS #{section} keys" do
       mapped = mapping.public_send(section).keys.map(&:to_s)
-      extra = gb_only.fetch(section.to_s, [])
-      accounted = mapped - extra + unmapped.fetch(section.to_s)
+      accounted = mapped + unmapped.fetch(section.to_s)
 
       iso_keys = iso_mapping.public_send(section).keys.map(&:to_s)
       expect(accounted).to match_array(iso_keys)
-    end
-
-    it "maps every GB-only #{section} key" do
-      extra = gb_only.fetch(section.to_s, [])
-      expect(extra - mapping.public_send(section).keys.map(&:to_s)).to be_empty
-    end
-
-    it "lists no ISO DIS #{section} key as GB-only" do
-      extra = gb_only.fetch(section.to_s, [])
-      expect(iso_mapping.public_send(section).keys.map(&:to_s) & extra)
-        .to be_empty
     end
   end
 
