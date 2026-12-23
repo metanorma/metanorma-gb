@@ -12,9 +12,6 @@ test.xml
 /test.pdf.fo.xml
 /test.presentation.xml
 /test_compliant.html
-/test.diagnostics.json
-/spec/assets/xref_error.*
-!/spec/assets/xref_error.adoc
 
 /.asciidoc.log.txt
 /test.err.html
