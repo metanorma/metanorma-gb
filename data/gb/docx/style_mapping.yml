@@ -173,8 +173,3 @@ unmapped:
     - clause_number
   numbering:
     - decimal_ordered_list_alt
-
-# GB keys with no ISO counterpart, read by the GB renderers only.
-gb_only:
-  numbering:
-    - level_item_list # SET 2025 一级项, used by the GB unordered list renderer

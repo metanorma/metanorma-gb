@@ -4,7 +4,7 @@ require "spec_helper"
 require "nokogiri"
 require "htmlentities"
 
-RSpec.describe IsoDoc::Gb do
+RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
   describe "drafting-explanation metadata" do
     {
       "zh" => ["Hans", "编制说明", "《棉短绒》编制说明", "征求意见稿"],
@@ -397,8 +397,7 @@ RSpec.describe IsoDoc::Gb do
     OUTPUT
   end
 
-  it "processes equivalent ISO doc; no part number; draft > 1; " \
-     "no iteration; published status; local scope" do
+  it "processes equivalent ISO doc; no part number; draft > 1; no iteration; published status; local scope" do
     gbc = IsoDoc::Gb::PresentationXMLConvert.new({})
     docxml, = gbc.convert_init(<<~INPUT, "test", true)
           <gb-standard xmlns="http://riboseinc.com/gbstandard">
@@ -498,8 +497,7 @@ RSpec.describe IsoDoc::Gb do
     OUTPUT
   end
 
-  it "processes non-equivalent ISO doc; no part number; draft > 1; " \
-     "no iteration; published status; enterprise scope" do
+  it "processes non-equivalent ISO doc; no part number; draft > 1; no iteration; published status; enterprise scope" do
     gbc = IsoDoc::Gb::PresentationXMLConvert.new({})
     docxml, = gbc.convert_init(<<~INPUT, "test", true)
           <gb-standard xmlns="http://riboseinc.com/gbstandard">
@@ -599,8 +597,7 @@ RSpec.describe IsoDoc::Gb do
     OUTPUT
   end
 
-  it "processes non-equivalent ISO doc; no part number; draft > 1; " \
-     "no iteration; published status; national scope" do
+  it "processes non-equivalent ISO doc; no part number; draft > 1; no iteration; published status; national scope" do
     gbc = IsoDoc::Gb::PresentationXMLConvert.new({})
     docxml, = gbc.convert_init(<<~INPUT, "test", true)
           <gb-standard xmlns="http://riboseinc.com/gbstandard">
@@ -700,8 +697,7 @@ RSpec.describe IsoDoc::Gb do
     OUTPUT
   end
 
-  it "processes non-equivalent ISO doc; no part number; draft > 1; " \
-     "no iteration; published status; group scope" do
+  it "processes non-equivalent ISO doc; no part number; draft > 1; no iteration; published status; group scope" do
     gbc = IsoDoc::Gb::PresentationXMLConvert.new({})
     docxml, = gbc.convert_init(<<~INPUT, "test", true)
           <gb-standard xmlns="http://riboseinc.com/gbstandard">

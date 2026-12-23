@@ -16,7 +16,6 @@ RSpec.describe IsoDoc::Iso::DocxStyleMapping do
   end
   let(:mapping) { described_class.new(config_path: config_path) }
   let(:unmapped) { YAML.safe_load_file(config_path).fetch("unmapped") }
-  let(:gb_only) { YAML.safe_load_file(config_path).fetch("gb_only") }
   let(:iso_mapping) { described_class.load_default(template: :dis) }
 
   def read_golden_part(part)
@@ -26,8 +25,7 @@ RSpec.describe IsoDoc::Iso::DocxStyleMapping do
 
   %i[paragraph_styles character_styles numbering].each do |section|
     it "accounts for exactly the ISO DIS #{section} keys" do
-      mapped = mapping.public_send(section).keys.map(&:to_s) -
-        gb_only.fetch(section.to_s, [])
+      mapped = mapping.public_send(section).keys.map(&:to_s)
       accounted = mapped + unmapped.fetch(section.to_s)
 
       iso_keys = iso_mapping.public_send(section).keys.map(&:to_s)

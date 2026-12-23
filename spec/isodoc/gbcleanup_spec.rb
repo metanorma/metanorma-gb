@@ -1,6 +1,6 @@
 require "spec_helper"
 
-RSpec.describe IsoDoc::Gb do
+RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
   it "cleans up titles" do
     gbc = IsoDoc::Gb::Cleanup.new("Hans", "DEPRECATED")
     output = gbc.cleanup(Nokogiri::XML(<<~INPUT)).to_s
