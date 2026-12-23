@@ -48,11 +48,13 @@ module IsoDoc
           def render_name(figure, doc)
             primary, english = Array(figure.name)
             formatted, formatted_english = Array(figure.fmt_name)
+            # A subfigure has no unnumbered attribute.
+            unnumbered = attribute_value(figure, :unnumbered)
             render_primary_name(formatted || primary, figure, doc,
-                                unnumbered: formatted || figure.unnumbered)
+                                unnumbered: formatted || unnumbered)
             render_english_name(
               formatted_english || english, doc,
-              unnumbered: formatted_english || figure.unnumbered
+              unnumbered: formatted_english || unnumbered
             )
           end
 

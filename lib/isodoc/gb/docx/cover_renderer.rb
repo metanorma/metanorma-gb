@@ -134,6 +134,7 @@ module IsoDoc
           {
             "conformity" => conformity,
             "draft-category" => draft_category,
+            "draft-metadata" => completion_line,
             "date-issued" => date_line(%w[published issued],
                                        "publicationdate_lbl"),
             "date-implemented" => date_line(%w[implemented implementation],
@@ -186,11 +187,16 @@ module IsoDoc
           "#{@labels['security_lbl']}#{@language == 'zh' ? '：' : ': '}#{value}"
         end
 
+        # A replaced document cited with a locality (some of its clauses)
+        # is only partly replaced: 部分代替.
         def replaces
-          identifiers = @bib.relation.filter_map do |relation|
-            relation_identifier(relation) if relation.type == "obsoletes"
+          relations = @bib.relation.select { |r| r.type == "obsoletes" }
+          identifiers = relations.filter_map { |r| relation_identifier(r) }
+          partly = relations.any? do |relation|
+            Array(attribute_value(relation, :bib_locality)).any?
           end
-          labelled(@labels["supercedes_lbl"], identifiers.join(", "))
+          label = partly ? "partly_supercedes_lbl" : "supercedes_lbl"
+          labelled(@labels[label], identifiers.join(", "))
         end
 
         def relation_identifier(relation)
@@ -238,13 +244,26 @@ module IsoDoc
           @language == "zh" ? "（#{label}）" : "(#{label})"
         end
 
+        # The draft manuscript line （本稿完成日期：2018-08-08） under the
+        # draft category, as on the HTML cover.
+        def completion_line
+          return unless draft_category
+
+          date = date_text(%w[created updated])
+          parenthesize("#{@labels['completion_date']}#{date}") if date
+        end
+
         def date_line(types, label)
+          text = date_text(types)
+          "#{text} #{@labels[label]}" if text
+        end
+
+        def date_text(types)
           @bib.date.each do |date|
             next unless types.include?(date.type)
 
-            value = date.on || date.from
-            text = value&.content
-            return "#{text} #{@labels[label]}" unless text.to_s.empty?
+            text = (date.on || date.from)&.content
+            return text unless text.to_s.empty?
           end
           nil
         end
