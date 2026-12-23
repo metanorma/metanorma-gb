@@ -37,5 +37,5 @@ Gem::Specification.new do |spec|
   spec.add_dependency "metanorma-plugin-plantuml", "~> 1.0.0"
   spec.add_dependency "metanorma-iso", "~> 3.5.50"
   spec.add_runtime_dependency "relaton", ">= 3.1.35"
-  spec.add_dependency "rhoella", "~> 0.3.0"
+  spec.add_dependency "rhoella", "~> 0.3.0", ">= 0.3.72"
 end

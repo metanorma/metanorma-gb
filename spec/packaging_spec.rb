@@ -28,4 +28,14 @@ RSpec.describe "Gem packaging and dependencies", type: :feature do
     dependencies = Gem::Specification.load(gemspec).runtime_dependencies
     expect(dependencies).to include(Gem::Dependency.new("metanorma", "~> 3.6.0"))
   end
+
+  # rhoella 0.3.70 and 0.3.71 raise Ractor::Error on require under Ruby 3.4,
+  # so no spec that loads metanorma/isodoc can run with them.
+  it "keeps rhoella above the releases that fail to load on Ruby 3.4" do
+    path = File.expand_path("../metanorma-gb.gemspec", __dir__)
+    rhoella = Gem::Specification.load(path).dependencies
+      .find { |dep| dep.name == "rhoella" }
+    expect(%w[0.3.69 0.3.70 0.3.71 0.3.72 0.3.80]
+      .select { |v| rhoella.match?("rhoella", v) }).to eq(%w[0.3.72 0.3.80])
+  end
 end
