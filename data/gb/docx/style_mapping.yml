@@ -173,9 +173,3 @@ unmapped:
     - clause_number
   numbering:
     - decimal_ordered_list_alt
-
-# GB keys with no ISO DIS counterpart: SET 2025 numberings the GB DOCX
-# renderers select directly (the 一级项 list numbering).
-gb_only:
-  numbering:
-    - level_item_list
