@@ -18,9 +18,7 @@ module IsoDoc
       end
 
       def xref_init(lang, script, _klass, labels, options)
-        @xrefs = Xref.new(lang, script,
-                          WordConvert.new(language: lang, script: script),
-                          labels, options)
+        @xrefs = Xref.new(lang, script, self, labels, options)
       end
 
       def i18n_init(lang, script, locale, i18nyaml = nil)
