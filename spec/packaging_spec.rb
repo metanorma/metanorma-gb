@@ -3,7 +3,9 @@ require "open3"
 RSpec.describe "Gem packaging and dependencies", type: :feature do
   it "ignores generated root spec output without tracking it" do
     artifacts = %w[test.doc test.pdf test.pdf.err test.pdf.fo.xml
-                   test.presentation.xml test_compliant.html]
+                   test.presentation.xml test_compliant.html
+                   test.diagnostics.json spec/assets/xref_error.html
+                   spec/assets/xref_error.diagnostics.json]
     ignored, status = Open3.capture2("git", "check-ignore", "--", *artifacts)
     expect([status.exitstatus, ignored.lines.map(&:chomp).sort])
       .to eq([0, artifacts.sort])
@@ -13,6 +15,16 @@ RSpec.describe "Gem packaging and dependencies", type: :feature do
     gemspec = File.expand_path("../metanorma-gb.gemspec", __dir__)
     files = Gem::Specification.load(gemspec).files
     expect(files.grep(%r{\A(?:test[._]|reference-docs/)})).to be_empty
+  end
+
+  # validate_spec.rb deletes every spec/assets/xref_error* output but the
+  # .adoc source after it runs, so tracked outputs leave the tree dirty.
+  it "tracks only the source of the xref_error validation sample" do
+    root = File.expand_path("..", __dir__)
+    tracked, status = Open3.capture2("git", "-C", root, "ls-files", "--",
+                                     "spec/assets/xref_error*")
+    expect([status.exitstatus, tracked.lines.map(&:chomp)])
+      .to eq([0, ["spec/assets/xref_error.adoc"]])
   end
 
   it "leaves the lockfile out of the source changes shipped to CI" do
