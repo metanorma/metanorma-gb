@@ -23,27 +23,13 @@ RSpec.describe IsoDoc::Iso::DocxStyleMapping do
     Zip::File.open(path) { |zip| Nokogiri::XML(zip.read(part)) }
   end
 
-  # Keys GB adds on top of the ISO DIS set: level_item_list numbers the
-  # GB level-item (一级项/二级项/三级项) lists, which ISO has no style for.
-  gb_only_keys = {
-    paragraph_styles: [],
-    character_styles: [],
-    numbering: %w[level_item_list],
-  }
-
-  gb_only_keys.each do |section, gb_only|
+  %i[paragraph_styles character_styles numbering].each do |section|
     it "accounts for exactly the ISO DIS #{section} keys" do
       mapped = mapping.public_send(section).keys.map(&:to_s)
-      accounted = mapped + unmapped.fetch(section.to_s) - gb_only
+      accounted = mapped + unmapped.fetch(section.to_s)
 
       iso_keys = iso_mapping.public_send(section).keys.map(&:to_s)
       expect(accounted).to match_array(iso_keys)
-    end
-
-    it "adds only the listed GB #{section} keys to the ISO DIS set" do
-      iso_keys = iso_mapping.public_send(section).keys.map(&:to_s)
-      extra = mapping.public_send(section).keys.map(&:to_s) - iso_keys
-      expect(extra).to match_array(gb_only)
     end
   end
 
