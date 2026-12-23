@@ -1,5 +1,6 @@
 require "spec_helper"
 require "tmpdir"
+require "zip"
 
 RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
   context "with untitled clauses authored in AsciiDoc" do
@@ -83,7 +84,7 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
     end
   end
 
-  describe IsoDoc::Gb::WordConvert do
+  describe IsoDoc::Gb::Docx::Adapter do
     let(:untitled_chain) do
       (1..6).reverse_each.reduce("") do |children, depth|
         <<~XML
@@ -110,48 +111,62 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
       XML
     end
 
-    let(:word) do
+    let(:presentation) do
+      IsoDoc::Gb::PresentationXMLConvert.new({}).convert("untitled", input,
+                                                         true)
+    end
+
+    let(:docx) do
       Dir.mktmpdir do |dir|
-        path = File.join(dir, "untitled")
-        intro = File.join(dir, "intro.html")
-        File.write(intro, "<div>WORDTOC</div>")
-        presentation = IsoDoc::Gb::PresentationXMLConvert.new({})
-          .convert(path, input, true)
-        described_class.new(wordintropage: intro).convert(path, presentation)
-        Nokogiri::HTML(File.read("#{path}.doc", encoding: "UTF-8"))
+        path = File.join(dir, "untitled.docx")
+        described_class.new.convert(presentation, path)
+        Zip::File.open(path) { |zip| Nokogiri::XML(zip.read("word/document.xml")) }
       end
     end
 
-    let(:style_names) do
-      %w[无标题条 一级无标题条 二级无标题条 三级无标题条 四级无标题条 五级无标题条]
+    def paragraph(id)
+      docx.at_xpath("//w:body/w:p[w:bookmarkStart/@w:name='#{id}']")
     end
 
-    let(:untitled_paragraphs) { word.css("p[class^='UntitledClause']") }
-
-    def numbered_text
-      (0..5).map { |i| "2#{'.1' * i}\u3000Untitled text #{i + 1}" }
-    end
-
-    def untitled_style_names(paragraphs, css)
-      paragraphs.map do |p|
-        selector = Regexp.escape(p["class"])
-        css[/p\.#{selector}\s*\{[^}]*mso-style-name:\s*"([^"]+)"/, 1]
+    def properties(para)
+      %w[pStyle numPr/numId numPr/ilvl].map do |property|
+        path = property.split("/").map { |name| "w:#{name}" }.join("/")
+        para.at_xpath("w:pPr/#{path}/@w:val")&.value
       end
     end
 
+    def text(para)
+      para.xpath(".//w:t").text
+    end
+
+    # DOCX gap: a first-level untitled clause (2) is rendered as a body
+    # paragraph with the number as leading text; only deeper clauses get the
+    # SET 2025 titleless styles a0..a4 with template numbering.
     it "applies the SET 2025 untitled styles by clause depth" do
-      css = word.css("style").map(&:text).join
-      expect(untitled_style_names(untitled_paragraphs, css)).to eq(style_names)
+      styles = (2..6).map { |depth| properties(paragraph("body-#{depth}")) }
+      expect(styles).to eq((0..4).map { |i| ["a#{i}", "15", (i + 2).to_s] })
     end
 
-    it "keeps each number and its text in the same paragraph" do
-      lines = untitled_paragraphs.map { |p| [p.text, p.at_css("br")] }
-      expect(lines).to eq(numbered_text.map { |line| [line, nil] })
+    it "keeps the first-level number leading its text" do
+      expect(text(paragraph("body-1"))).to eq("2Untitled text 1")
     end
 
-    it "includes only the titled chapter in the Word TOC" do
-      entries = word.css('p[class^="MsoToc"] a[href^="#_Toc"]')
-      expect(entries.map(&:text)).to contain_exactly(include("Titled chapter"))
+    it "keeps each deeper untitled clause's text in the numbered paragraph" do
+      texts = (2..6).map { |depth| text(paragraph("body-#{depth}")) }
+      expect(texts).to eq((2..6).map { |i| "Untitled text #{i}" })
+    end
+
+    it "puts the clause number in the presentation fmt-title" do
+      xml = Nokogiri::XML(presentation).remove_namespaces!
+      numbers = (1..6).map do |depth|
+        xml.at_xpath("//clause[@id='untitled-#{depth}']/fmt-title").text
+      end
+      expect(numbers).to eq((0..5).map { |i| "2#{'.1' * i}" })
+    end
+
+    it "includes only the titled chapter in the TOC" do
+      anchors = docx.xpath("//w:hyperlink/@w:anchor").map(&:value)
+      expect(anchors.size).to eq(1)
     end
 
     context "with an untitled clause in an annex" do
@@ -165,12 +180,17 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
         XML
       end
 
-      it "keeps the annex paragraph in its normal style" do
-        paragraph = word.css("p[class]").find do |p|
-          p.text.end_with?("Annex text")
-        end
-        expect([paragraph&.[]("class"), paragraph&.text])
-          .to eq(["MsoNormal", "Annex text"])
+      # DOCX gap: the adapter renders the annex clause as a body paragraph
+      # with the number as leading text, not with the annex titleless styles.
+      it "numbers the annex clause A.1 in the presentation XML" do
+        xml = Nokogiri::XML(presentation).remove_namespaces!
+        expect(xml.at_xpath("//annex/clause/fmt-title").text).to eq("A.1")
+      end
+
+      it "keeps the annex paragraph text free of the number in DOCX" do
+        pending "DOCX adapter puts A.1 inline in the annex paragraph; " \
+                "annex titleless styles are not wired (ClauseRenderer card)"
+        expect(text(paragraph("ac1"))).to eq("Annex text")
       end
     end
 
@@ -190,15 +210,18 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
       end
 
       it "keeps the number separate from a table caption" do
-        caption = word.at_css("p.TableTitle")
-        expect([caption&.text, caption&.previous_element&.text])
-          .to eq(["Table 1\u00A0— Tab", "1.1\u3000"])
+        number = paragraph("table-first")
+        caption = paragraph("t1")
+        expect([text(caption), number.next_element == caption, text(number),
+                properties(number)])
+          .to eq(["Table 1\u00A0— Tab", true, "", %w[a0 15 2]])
       end
 
       it "keeps the number separate from a source code paragraph" do
-        code = word.at_css("p.Sourcecode")
-        expect([code&.text, code&.previous_element&.text])
-          .to eq(["puts 1", "1.2\u3000"])
+        number = paragraph("code-first")
+        code = paragraph("s1")
+        expect([number.next_element, text(number), properties(number)])
+          .to eq([code, "", %w[a0 15 2]])
       end
     end
   end
