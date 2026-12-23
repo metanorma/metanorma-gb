@@ -2,14 +2,15 @@ require "spec_helper"
 
 RSpec.describe Metanorma::Gb::Converter do
 
-# The log HTML inserts zero-width spaces after punctuation for line
-# breaking; compare on the visible text.
+# Metanorma writes the validation log as <basename>.diagnostics.json;
+# compare on the message text of every diagnostic.
 def err_html
-  File.read("test.err.html").delete("\u200B")
+  JSON.parse(File.read("test.diagnostics.json"))
+    .fetch("diagnostics").map { |d| d["message"] }.join("\n")
 end
   context "when xref_error.adoc compilation" do
     around do |example|
-      FileUtils.rm_f "spec/assets/xref_error.err.html"
+      FileUtils.rm_f "spec/assets/xref_error.diagnostics.json"
       example.run
       Dir["spec/assets/xref_error*"].each do |file|
         next if file.match?(/adoc$/)
@@ -24,13 +25,13 @@ end
           .new
           .compile("spec/assets/xref_error.adoc", type: "gb",
                    install_fonts: false)
-      end.to(change { File.exist?("spec/assets/xref_error.err.html") }
+      end.to(change { File.exist?("spec/assets/xref_error.diagnostics.json") }
               .from(false).to(true))
     end
   end
 
 it  "Warns of illegal doctype" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
     Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -61,14 +62,14 @@ context "with a drafting explanation" do
   end
 
   it "does not warn about the document type" do
-    FileUtils.rm_f "test.err.html"
+    FileUtils.rm_f "test.diagnostics.json"
     Asciidoctor.convert(input, backend: :gb, header_footer: true)
     expect(err_html).not_to include "is not a recognised document type"
   end
 end
 
 it  "Warns of illegal script" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
     Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -83,7 +84,7 @@ it  "Warns of illegal script" do
 end
 
 it "does not warn when missing scope but scope inferred from prefix" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
     = Document title
     Author
@@ -93,13 +94,11 @@ it "does not warn when missing scope but scope inferred from prefix" do
     :nodoc:
 
     INPUT
-  if(File.exist?("test.err.html"))
   expect(err_html).not_to include "GB: no scope supplied, defaulting to National"
-  end
 end
 
 it "warns when missing scope and scope not inferred from prefix" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
     = Document title
     Author
@@ -113,7 +112,7 @@ it "warns when missing scope and scope not inferred from prefix" do
 end
 
 it "warns when missing prefix" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
     = Document title
     Author
@@ -126,7 +125,7 @@ it "warns when missing prefix" do
 end
 
 it "warns when missing mandate" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
     = Document title
     Author
@@ -138,7 +137,7 @@ it "warns when missing mandate" do
 end
 
 it "warns when missing topic" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
     = Document title
     Author
@@ -151,7 +150,7 @@ it "warns when missing topic" do
 end
 
 it "GB references is not a Non-ISO reference in Normative References" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   #{VALIDATING_BLANK_HDR}
 
@@ -163,7 +162,7 @@ it "GB references is not a Non-ISO reference in Normative References" do
 end
 
 it "warns about an unrecognised scope" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -177,7 +176,7 @@ it "warns about an unrecognised scope" do
 end
 
 it "warns about improper group standard prefix" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -191,7 +190,7 @@ it "warns about improper group standard prefix" do
 end
 
 it "warns about improper enterprise standard prefix" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -205,7 +204,7 @@ it "warns about improper enterprise standard prefix" do
 end
 
 it "warns about improper sector standard prefix" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -219,7 +218,7 @@ it "warns about improper sector standard prefix" do
 end
 
 it "warns about improper local standard prefix" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -233,7 +232,7 @@ it "warns about improper local standard prefix" do
 end
 
 it "warns about improper national standard prefix" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -247,7 +246,7 @@ it "warns about improper national standard prefix" do
 end
 
 it "warns about no issuer for enterprise standard" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -261,7 +260,7 @@ it "warns about no issuer for enterprise standard" do
 end
 
 it "warns about English-only preferred" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -279,7 +278,7 @@ it "warns about English-only preferred" do
 end
 
 it "warns about English-only admitted" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -297,7 +296,7 @@ it "warns about English-only admitted" do
 end
 
 it "warns about English-only deprecates" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -316,7 +315,7 @@ end
 
 
 it "warns about Chinese-only preferred" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -334,7 +333,7 @@ it "warns about Chinese-only preferred" do
 end
 
 it "warns about Chinese-only admitted" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -352,7 +351,7 @@ it "warns about Chinese-only admitted" do
 end
 
 it "warns about Chinese-only deprecates" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -370,7 +369,7 @@ it "warns about Chinese-only deprecates" do
 end
 
 it "warns about no English title intro" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -383,7 +382,7 @@ it "warns about no English title intro" do
 end
 
 it "warns about no Chinese title intro" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -396,7 +395,7 @@ it "warns about no Chinese title intro" do
 end
 
 it "warns about no English main title" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -409,7 +408,7 @@ it "warns about no English main title" do
 end
 
 it "warns about no Chinese main title" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -422,7 +421,7 @@ it "warns about no Chinese main title" do
 end
 
 it "warns about no English title part" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -435,7 +434,7 @@ it "warns about no English title part" do
 end
 
 it "warns about no Chinese title part" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   = Document title
   Author
@@ -448,7 +447,7 @@ it "warns about no Chinese title part" do
 end
 
 it "warns about normative reference that is neither ISO nor GB" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   #{VALIDATING_BLANK_HDR}
 
@@ -461,7 +460,7 @@ it "warns about normative reference that is neither ISO nor GB" do
 end
 
 it "does not warn about normative reference that is GB" do
-    FileUtils.rm_f "test.err.html"
+  FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
   #{VALIDATING_BLANK_HDR}
 
