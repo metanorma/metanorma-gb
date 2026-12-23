@@ -21,26 +21,24 @@ RSpec.describe Metanorma::Gb do
       INPUT
     end
 
+    # The converter writes its log to <docfile>.diagnostics.json.
     let(:errors) do
-      if File.exist?("test.err.html")
-        File.read("test.err.html").delete("\u200B")
-      else
-        ""
-      end
+      JSON.parse(File.read("test.diagnostics.json"))
+        .fetch("diagnostics").map { |d| d["message"] }.join("\n")
     end
 
     let(:section_warnings) do
       Regexp.union("section sequencing", "Scope clause missing",
                    "Normative references missing",
-                   "Terms &amp; definitions missing",
+                   "Terms & definitions missing",
                    "Document must contain clause after Terms")
     end
 
     around do |example|
-      FileUtils.rm_f "test.err.html"
+      FileUtils.rm_f "test.diagnostics.json"
       example.run
     ensure
-      FileUtils.rm_f "test.err.html"
+      FileUtils.rm_f "test.diagnostics.json"
     end
 
     context "with explanation clauses" do
