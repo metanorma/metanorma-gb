@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "gb_agencies"
+require "moxml"
 require "yaml"
 
 module Metanorma
@@ -61,11 +62,13 @@ module Metanorma
           html = super
           return html unless untitled_clause?(clause)
 
-          fragment = Nokogiri::HTML.fragment(html)
-          number = fragment.at_xpath("./div/span[@class='inline-header']")
+          fragment = Moxml.new(:leptris).parse_html_fragment(html)
+          div = fragment.children.first
+          number = div&.at("./span[@class='inline-header']")
           paragraph = number&.next_element
           if paragraph&.name == "p"
-            paragraph.prepend_child(number.unlink)
+            number.remove
+            paragraph.children = [number, *paragraph.children]
           end
           fragment.to_html
         end
