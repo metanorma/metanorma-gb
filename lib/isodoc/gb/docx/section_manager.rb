@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "nokogiri"
 require "yaml"
 
 module IsoDoc
@@ -63,7 +62,8 @@ module IsoDoc
         end
 
         def add_property(parent, name, attributes)
-          node = parent.add_child(word_node(parent, name))
+          node = word_node(parent, name)
+          parent.add_child(node)
           prefix = node.namespace.prefix
           unless prefix
             prefix = "w"
@@ -73,7 +73,7 @@ module IsoDoc
         end
 
         def word_node(parent, name)
-          Nokogiri::XML::Node.new(name, parent.document).tap do |node|
+          parent.document.create_element(name).tap do |node|
             node.namespace = parent.namespace
           end
         end

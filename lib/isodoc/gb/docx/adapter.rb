@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "isodoc/iso/docx"
+require "moxml"
 require_relative "../../../metanorma/gb/document"
 require_relative "templates"
 require_relative "cover_renderer"
@@ -314,7 +315,7 @@ module IsoDoc
                 else
                   source.to_s
                 end
-          read_presentation_options(Nokogiri::XML(xml))
+          read_presentation_options(Moxml.new.parse(xml, strict: false))
           parse_model_with_ordering(Metanorma::Gb::Document::Root,
                                     flatten_number_stems(xml))
         end
