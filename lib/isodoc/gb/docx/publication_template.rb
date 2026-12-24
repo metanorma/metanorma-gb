@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "zip"
+require "moxml"
 require_relative "cover_form"
 
 module IsoDoc
@@ -32,7 +33,7 @@ module IsoDoc
         private
 
         def read(zip, part)
-          Nokogiri::XML(zip.read(part)) { |config| config.strict.nonet }
+          Moxml.new.parse(zip.read(part), strict: true)
         end
 
         def write(zip, part, xml)
@@ -56,8 +57,8 @@ module IsoDoc
         # These paragraphs enter after the adapter styles generated breaks.
         def style_cover_spacers(body)
           body.xpath(".//w:p/w:pPr[not(w:pStyle)]").each do |properties|
-            style = properties.prepend_child("<w:pStyle/>").first
-            style["w:val"] = @body_style
+            properties.add_first_child("<w:pStyle/>")
+            properties.at_xpath("./w:pStyle")["w:val"] = @body_style
           end
         end
 
@@ -92,8 +93,19 @@ module IsoDoc
           write(output, TYPES, types)
         end
 
+        # The relationship attributes that reference a package part, keyed by
+        # the id they point at. Read through the element attribute API: Moxml
+        # answers a wildcard attribute XPath (".//@r:*") as unwrapped engine
+        # attributes, which cannot be rewritten in place.
+        def image_references(body)
+          [body, *body.xpath(".//*")]
+            .flat_map(&:attribute_nodes)
+            .select { |attribute| attribute.namespace&.prefix == "r" }
+            .group_by(&:value)
+        end
+
         def each_image(template, body)
-          references = body.xpath(".//@r:*").group_by(&:value)
+          references = image_references(body)
           xpath = "//*[contains(@Type, '/image')]"
           read(template, RELS).xpath(xpath).each do |rel|
             attributes = references[rel["Id"]]
@@ -119,7 +131,7 @@ module IsoDoc
           xpath = "./*[local-name()='Default' and @Extension='#{extension}']"
           return if types.root.at_xpath(xpath)
 
-          types.root.prepend_child(source_types.root.at_xpath(xpath).dup)
+          types.root.add_first_child(source_types.root.at_xpath(xpath).dup)
         end
 
         # Word extensions in abstract definitions do not round-trip through

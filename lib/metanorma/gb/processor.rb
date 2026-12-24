@@ -1,4 +1,5 @@
 require "metanorma/processor"
+require "moxml"
 require_relative "html"
 require_relative "../../isodoc/gb/docx"
 require_relative "../../isodoc/gb/docx/templates"
@@ -97,7 +98,7 @@ module Metanorma
       end
 
       def docx_template(xml)
-        doc = Nokogiri::XML(xml.to_s)
+        doc = Moxml.new.parse(xml.to_s, strict: false)
         doc.remove_namespaces!
         type = doc.at_xpath("/metanorma/bibdata/ext/gbtype")
         IsoDoc::Gb::Docx::Templates.template_path(

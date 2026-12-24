@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "nokogiri"
+require "moxml"
 require "yaml"
 require_relative "section_manager"
 
@@ -75,7 +75,8 @@ module IsoDoc
         def part_xml(kind, style, instructions)
           root = kind == "header" ? :hdr : :ftr
           ns = { "xmlns:w" => SectionManager::WORD_NAMESPACE }
-          Nokogiri::XML::Builder.new do |xml|
+          Moxml.new.build do |xml|
+            xml.declaration
             xml["w"].public_send(root, ns) do
               xml["w"].p { write_paragraph(xml, style, instructions) }
             end

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "yaml"
-require "nokogiri"
+require "moxml"
 require "zip"
 
 module IsoDoc
@@ -40,7 +40,7 @@ module IsoDoc
           return {} if style_ids.empty?
 
           styles = Zip::File.open(path) do |zip|
-            Nokogiri::XML(zip.read("word/styles.xml")).xpath("//w:style")
+            Moxml.new.parse(zip.read("word/styles.xml"), strict: false).xpath("//w:style")
               .to_h { |style| [style.at_xpath("@w:styleId").value, style] }
           end
           style_ids.to_h do |key, id|
