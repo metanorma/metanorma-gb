@@ -163,7 +163,7 @@ module IsoDoc
           container.xpath(ns("./#{name}")).remove
           next if value.nil? || value.empty?
 
-          node = Nokogiri::XML::Node.new(name, docxml)
+          node = docxml.create_element(name)
           node.content = value
           container.add_child(node)
         end
