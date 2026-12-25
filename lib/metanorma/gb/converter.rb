@@ -75,6 +75,7 @@ module Metanorma
         GB_21: { category: "Document Attributes",
                  error: "%s is not a recognised scope", severity: 2 },
       }.freeze
+      Ractor.make_shareable(GB_LOG_MESSAGES)
 
       def log_messages
         super.merge(GB_LOG_MESSAGES)
