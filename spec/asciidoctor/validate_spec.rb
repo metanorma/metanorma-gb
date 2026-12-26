@@ -368,6 +368,25 @@ it "warns about Chinese-only deprecates" do
   expect(err_html).to include "deprecates term XYZ paddy has no English counterpart"
 end
 
+it "does not warn about a bilingual designation" do
+  FileUtils.rm_f "test.diagnostics.json"
+  Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
+  = Document title
+  Author
+  :docfile: test.adoc
+  :nodoc:
+
+  == Terms and Definitions
+
+  === 测量值 Measurement value
+  [alt]#测量值 Measurement value#
+  [deprecated]#测量值 Measurement value#
+
+  INPUT
+  expect(err_html).not_to include "has no Chinese counterpart"
+  expect(err_html).not_to include "has no English counterpart"
+end
+
 it "warns about no English title intro" do
   FileUtils.rm_f "test.diagnostics.json"
   Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
