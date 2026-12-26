@@ -127,12 +127,11 @@ module Metanorma
       def bilingual_designation_text(t, element, lang)
         t.xpath(".//#{element}").each do |d|
           strings = d.xpath(".//string[@language]")
-          if strings.empty?
-            d["language"] == lang && !d.text.strip.empty? and return d.text
-          else
-            matched = strings.select { |s| s["language"] == lang }
-            return matched.map(&:text).join unless matched.empty?
-          end
+          matched = strings.select { |s| s["language"] == lang }
+          return matched.map(&:text).join unless matched.empty?
+
+          next unless strings.empty?
+          d["language"] == lang && !d.text.strip.empty? and return d.text
         end
         ""
       end
