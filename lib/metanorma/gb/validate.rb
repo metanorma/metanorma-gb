@@ -31,11 +31,16 @@ module Metanorma
         super
         root.xpath("//references[@normative = 'true']/bibitem").each do |b|
           id = b.at("./docidentifier")&.text.to_s
-          next if /^(ISO|IEC)\b/.match?(id) ||
-            /^#{Converter::GBCODE}(?![A-Za-z])/.match?(id)
+          next if /^(ISO|IEC)\b/.match?(id) || gbcode_regexp.match?(id)
 
           @log.add(:ISO_42, b, params: [id])
         end
+      end
+
+      # The GB code alternation is long; compile it once per validator
+      # instead of once per normative bibitem.
+      def gbcode_regexp
+        @gbcode_regexp ||= /^#{Converter::GBCODE}(?![A-Za-z])/
       end
 
       # ISO Layer-3 model rules target the ISO root and have no GB
@@ -115,13 +120,19 @@ module Metanorma
       # `preferred_validate` from it. Shadowing that method with a
       # three-argument helper made the inherited check raise
       # ArgumentError (mn-samples-gb#55).
+      #
+      # One string query serves both questions — whether this designation
+      # carries the wanted language, and whether it carries any language at
+      # all — where the previous shape asked them separately.
       def bilingual_designation_text(t, element, lang)
         t.xpath(".//#{element}").each do |d|
-          s = d.xpath(".//string[@language = '#{lang}']")
-          return s.map(&:text).join unless s.empty?
-          next unless d.xpath(".//string[@language]").empty?
-
-          d["language"] == lang && !d.text.strip.empty? and return d.text
+          strings = d.xpath(".//string[@language]")
+          if strings.empty?
+            d["language"] == lang && !d.text.strip.empty? and return d.text
+          else
+            matched = strings.select { |s| s["language"] == lang }
+            return matched.map(&:text).join unless matched.empty?
+          end
         end
         ""
       end
