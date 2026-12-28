@@ -89,6 +89,20 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::BlocksRenderer do # rubocop:disable 
     context "with the #{key} template" do
       let(:template) { key }
 
+      it "uses the English styles and labels for single and numbered notes" do
+        single = block("note", "<fmt-name>NOTE:</fmt-name><p>First</p>")
+        numbered = block("note", "<fmt-name>NOTE 2:</fmt-name><p>Next</p>")
+        renderer.render_note(single, document, clause: "one", numbered: false)
+        renderer.render_note(numbered, document, clause: "two")
+
+        expect(paragraphs.map do |para|
+          [property(para, "pStyle"), property(para, "numPr/numId"), text(para)]
+        end).to eq([
+                     [style_id("标准文件_英文注："), "0", "NOTE: First"],
+                     [style_id("标准文件_英文注×："), "0", "NOTE 2: Next"],
+                   ])
+      end
+
       it "uses the template's unnumbered 注： label for a single note" do
         renderer.render_note(block("note"), document, clause: "one",
                                                       numbered: false)

@@ -42,13 +42,35 @@ module IsoDoc
           end
 
           def render_table_name(table, doc)
-            name = table.fmt_name || table.name
+            primary, english = Array(table.name)
+            formatted, formatted_english = Array(table.fmt_name)
+            render_primary_name(formatted || primary, table, doc,
+                                unnumbered: formatted || table.unnumbered)
+            render_english_name(
+              formatted_english || english, doc,
+              unnumbered: formatted_english || table.unnumbered
+            )
+          end
+
+          def render_primary_name(name, table, doc, unnumbered:)
             return unless name
 
             key = @context.in_annex ? "annex/table/name" : "table/name"
             para = build_paragraph(construct_style(key))
-            para.numbering(0) if table.fmt_name || table.unnumbered
+            para.numbering(0) if unnumbered
             with_bookmark(table, para) { @inline_renderer.render(name, para) }
+            doc << para
+          end
+
+          def render_english_name(name, doc, unnumbered:)
+            return unless name
+
+            style = construct_style("table/name[@language=en]")
+            return unless style
+
+            para = build_paragraph(style)
+            para.numbering(0) if unnumbered
+            @inline_renderer.render(name, para)
             doc << para
           end
 

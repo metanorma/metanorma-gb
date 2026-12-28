@@ -4,6 +4,7 @@ require "metanorma/iso/document"
 require "uniword"
 require "isodoc/iso/docx"
 require_relative "../numbering"
+require_relative "../../i18n"
 
 module IsoDoc
   module Gb
@@ -19,19 +20,28 @@ module IsoDoc
             super(**)
             @numbering = document.model.numbering_configuration
             @numbering_resolver = Numbering.new(template: template)
+            load_styles(template)
+            @instances = {}
+          end
+
+          def load_styles(template)
             inventory = YAML.safe_load_file(
               File.join(Numbering::DATA_DIR, "style_inventory.yml"),
             ).fetch("templates").find { |entry| entry.fetch("key") == template }
             @styles = inventory.fetch("styles").to_h do |style|
               [style.fetch("name"), style]
             end
-            @instances = {}
+            @constructs = YAML.safe_load_file(
+              File.join(Numbering::DATA_DIR, "style_mapping.yml"),
+            ).fetch("constructs")
           end
+          private :load_styles
 
           def render_note(note, doc, clause:, numbered: true)
             @context.with_note do
-              render_block(note, doc,
-                           block_properties("note", clause, numbered))
+              properties = english_note_properties(note, numbered) ||
+                block_properties("note", clause, numbered)
+              render_block(note, doc, properties)
             end
           end
 
@@ -49,6 +59,24 @@ module IsoDoc
           end
 
           private
+
+          def english_note_properties(note, numbered)
+            label = collect_all_text(note.fmt_name).strip
+            return unless label.match?(/\A(?:英文注|NOTE\b)/i)
+
+            key = numbered ? "note[numbered]" : "note"
+            name = @constructs.key("#{key}[@language=en]")
+            style = @styles.fetch(name)
+            { style_id: style.fetch("id"), num_id: 0, ilvl: 0,
+              label: english_note_label(label),
+              continuation: continuation_style("note", numbered) }
+          end
+
+          def english_note_label(label)
+            @english ||= IsoDoc::Gb::I18n.new("en", "Latn").get
+            title = [@english.fetch("note"), label[/\d+/]].compact.join(" ")
+            title + @english.fetch("note_delimiter")
+          end
 
           def block_properties(family, scope, numbered)
             resolved = if numbered
@@ -109,11 +137,17 @@ module IsoDoc
           def render_block(node, doc, properties)
             children = body_children(node)
             lead = children.shift if plain_paragraph?(children.first)
-            para = build_paragraph(properties.fetch(:style_id))
-            para.numbering(properties.fetch(:num_id), properties.fetch(:ilvl))
+            para = lead_paragraph(properties)
             anchor_paragraph(node, para)
             append_paragraph(lead, doc, para)
             children.each { |child| render_child(child, doc, properties) }
+          end
+
+          def lead_paragraph(properties)
+            para = build_paragraph(properties.fetch(:style_id))
+            para.numbering(properties.fetch(:num_id), properties.fetch(:ilvl))
+            para << properties[:label] if properties[:label]
+            para
           end
 
           def body_children(node)
