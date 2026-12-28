@@ -44,8 +44,8 @@ module IsoDoc
               primary = Array(note.fmt_name).first
               label = collect_all_text(primary).strip
               properties = note_properties(label, clause, numbered)
-              translations = translated_paragraphs(note, label, numbered)
-              render_block(note, doc, properties, translations)
+              leads = note_leads(note, label, numbered, properties)
+              render_block(note, doc, properties, leads)
             end
           end
 
@@ -72,12 +72,17 @@ module IsoDoc
             end
           end
 
-          def translated_paragraphs(note, label, numbered)
+          def note_leads(note, label, numbered, primary)
             positions = @english_paragraphs.fetch(note.id, [])
             return {} if positions.empty?
 
-            properties = english_note_properties(label, numbered)
-            positions.to_h { |index| [index, properties] }
+            english = english_note_properties(label, numbered)
+            leads = positions.to_h { |index| [index, english] }
+            # Word advances the note sequence on the first Chinese paragraph.
+            index = 0
+            index += 1 while leads.key?(index)
+            leads[index] = primary
+            leads
           end
 
           def english_note_properties(label, numbered)
@@ -151,15 +156,15 @@ module IsoDoc
             )
           end
 
-          def render_block(node, doc, properties, translations = {})
+          def render_block(node, doc, properties, leads = {})
             children = body_children(node)
             lead = children.shift if plain_paragraph?(children.first)
-            first = translations[0] if lead
+            first = leads[0] if lead
             para = lead_paragraph(first || properties)
             anchor_paragraph(node, para)
             append_paragraph(lead, doc, para)
             offset = lead ? 1 : 0
-            render_children(children, doc, properties, translations, offset)
+            render_children(children, doc, properties, leads, offset)
           end
 
           def lead_paragraph(properties)
@@ -175,18 +180,18 @@ module IsoDoc
             end
           end
 
-          def render_children(children, doc, properties, translations, index)
+          def render_children(children, doc, properties, leads, index)
             children.each do |child|
               next @walker.dispatch(child, doc) unless plain_paragraph?(child)
 
-              para = child_paragraph(properties, translations[index])
+              para = child_paragraph(properties, leads[index])
               append_paragraph(child, doc, para)
               index += 1
             end
           end
 
-          def child_paragraph(properties, translation)
-            return lead_paragraph(translation) if translation
+          def child_paragraph(properties, lead)
+            return lead_paragraph(lead) if lead
 
             para = build_paragraph(properties.fetch(:continuation))
             para.numbering(0)

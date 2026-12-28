@@ -125,7 +125,18 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
           <p language="en">Single.</p>
         </note>
       XML
+        .sub(%r{<note id="n2">.*?</note>}, english_first_note)
         .sub(%r{<note id="n3">.*?</note>}, numbered_note)
+    end
+
+    def english_first_note
+      <<~XML
+        <note id="n2">#{bilingual_labels(1)}
+          <p language="en">First.</p>
+          <p language="zh">第一个注。</p>
+          <p>补充。</p>
+        </note>
+      XML
     end
 
     def numbered_note
@@ -162,6 +173,21 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
       expected = [[style_for("note[numbered]"), "第二个注。"],
                   [style_id("注×:后续"), "后续。"], [english, "NOTE 2: Second."]]
       expect(note_paragraphs("n3", 3)).to eq(expected)
+    end
+
+    it "starts Chinese numbering after the English translation" do
+      english = style_for("note[numbered][@language=en]")
+      expected = [[english, "NOTE 1: First."],
+                  [style_for("note[numbered]"), "第一个注。"],
+                  [style_id("注×:后续"), "补充。"]]
+      expect(note_paragraphs("n2", 3)).to eq(expected)
+    end
+
+    it "keeps both Chinese leads in the same automatic numbering sequence" do
+      first = bookmarked("n2").at_xpath("following-sibling::w:p[1]")
+      number = "w:pPr/w:numPr/w:numId/@w:val"
+      ids = [first, bookmarked("n3")].map { |p| p.at_xpath(number)&.value }
+      expect(ids.uniq).to match([/\A[1-9]\d*\z/])
     end
   end
 
