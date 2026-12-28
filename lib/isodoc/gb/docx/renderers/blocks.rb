@@ -16,8 +16,10 @@ module IsoDoc
           include IsoDoc::Iso::Docx::Renderers::Base
           include IsoDoc::Iso::Docx::Renderers::NoteContent
 
-          def initialize(document:, template: "national", **)
+          def initialize(document:, template: "national",
+                         english_paragraphs: {}, **)
             super(**)
+            @english_paragraphs = english_paragraphs || {}
             @numbering = document.model.numbering_configuration
             @numbering_resolver = Numbering.new(template: template)
             load_styles(template)
@@ -39,9 +41,11 @@ module IsoDoc
 
           def render_note(note, doc, clause:, numbered: true)
             @context.with_note do
-              properties = english_note_properties(note, numbered) ||
-                block_properties("note", clause, numbered)
-              render_block(note, doc, properties)
+              primary = Array(note.fmt_name).first
+              label = collect_all_text(primary).strip
+              properties = note_properties(label, clause, numbered)
+              translations = translated_paragraphs(note, label, numbered)
+              render_block(note, doc, properties, translations)
             end
           end
 
@@ -60,10 +64,23 @@ module IsoDoc
 
           private
 
-          def english_note_properties(note, numbered)
-            label = collect_all_text(note.fmt_name).strip
-            return unless label.match?(/\A(?:英文注|NOTE\b)/i)
+          def note_properties(label, clause, numbered)
+            if label.match?(/\A(?:英文注|NOTE\b)/i)
+              english_note_properties(label, numbered)
+            else
+              block_properties("note", clause, numbered)
+            end
+          end
 
+          def translated_paragraphs(note, label, numbered)
+            positions = @english_paragraphs.fetch(note.id, [])
+            return {} if positions.empty?
+
+            properties = english_note_properties(label, numbered)
+            positions.to_h { |index| [index, properties] }
+          end
+
+          def english_note_properties(label, numbered)
             key = numbered ? "note[numbered]" : "note"
             name = @constructs.key("#{key}[@language=en]")
             style = @styles.fetch(name)
@@ -134,13 +151,15 @@ module IsoDoc
             )
           end
 
-          def render_block(node, doc, properties)
+          def render_block(node, doc, properties, translations = {})
             children = body_children(node)
             lead = children.shift if plain_paragraph?(children.first)
-            para = lead_paragraph(properties)
+            first = translations[0] if lead
+            para = lead_paragraph(first || properties)
             anchor_paragraph(node, para)
             append_paragraph(lead, doc, para)
-            children.each { |child| render_child(child, doc, properties) }
+            offset = lead ? 1 : 0
+            render_children(children, doc, properties, translations, offset)
           end
 
           def lead_paragraph(properties)
@@ -156,12 +175,22 @@ module IsoDoc
             end
           end
 
-          def render_child(child, doc, properties)
-            return @walker.dispatch(child, doc) unless plain_paragraph?(child)
+          def render_children(children, doc, properties, translations, index)
+            children.each do |child|
+              next @walker.dispatch(child, doc) unless plain_paragraph?(child)
+
+              para = child_paragraph(properties, translations[index])
+              append_paragraph(child, doc, para)
+              index += 1
+            end
+          end
+
+          def child_paragraph(properties, translation)
+            return lead_paragraph(translation) if translation
 
             para = build_paragraph(properties.fetch(:continuation))
             para.numbering(0)
-            append_paragraph(child, doc, para)
+            para
           end
 
           def append_paragraph(node, doc, para)

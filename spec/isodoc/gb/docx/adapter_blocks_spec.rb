@@ -117,6 +117,54 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
     expect(p_style(bookmarked("e1"))).to eq(style_for("example"))
   end
 
+  context "with bilingual notes" do
+    let(:source) do
+      super().sub(%r{<note id="n1">.*?</note>}, <<~XML)
+        <note id="n1">#{bilingual_labels}
+          <p language="zh">单独的注。</p>
+          <p language="en">Single.</p>
+        </note>
+      XML
+        .sub(%r{<note id="n3">.*?</note>}, numbered_note)
+    end
+
+    def numbered_note
+      <<~XML
+        <note id="n3">#{bilingual_labels(2)}
+          <p>第二个注。</p>
+          <p language="zh">后续。</p>
+          <p language="en">Second.</p>
+        </note>
+      XML
+    end
+
+    def bilingual_labels(number = nil)
+      label("注", number).sub("<fmt-name>", '<fmt-name language="zh">') +
+        label("NOTE", number).sub("<fmt-name>", '<fmt-name language="en">')
+    end
+
+    def note_paragraphs(id, count)
+      first = bookmarked(id)
+      rest = first.xpath("following-sibling::w:p").first(count - 1)
+      [first, *rest].map do |para|
+        [p_style(para), para.xpath(".//w:t").text]
+      end
+    end
+
+    it "labels the English paragraph of a lone Chinese note" do
+      english = style_for("note[@language=en]")
+      expect(note_paragraphs("n1", 2)).to eq([[style_for("note"), "单独的注。"],
+                                              [english, "NOTE: Single."]])
+    end
+
+    it "repeats the Chinese note number on the English paragraph" do
+      english = style_for("note[numbered][@language=en]")
+      expected = [[style_for("note[numbered]"), "第二个注。"],
+                  [style_id("注×:后续"), "后续。"], [english, "NOTE 2: Second."]]
+      expect(note_paragraphs("n3", 3)).to eq(expected)
+    end
+  end
+
   it "styles numbered notes and examples" do
     expect(%w[n2 n3 e2 e3].map { |id| p_style(bookmarked(id)) })
       .to eq([*[style_for("note[numbered]")] * 2,

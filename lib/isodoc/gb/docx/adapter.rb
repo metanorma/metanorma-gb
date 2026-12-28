@@ -157,7 +157,8 @@ module IsoDoc
         def register_notes_examples(registry, template)
           components = Metanorma::Document::Components
           blocks = new_renderer(Renderers::BlocksRenderer,
-                                document: @document, template: template)
+                                document: @document, template: template,
+                                english_paragraphs: @english_note_paragraphs)
           scope = -> { @block_scopes.last&.object_id }
           numbered = method(:numbered_block?)
           registry.register(components::Blocks::NoteBlock,
@@ -169,7 +170,8 @@ module IsoDoc
         # The presentation label carries a number only when isodoc numbered
         # the block (注 1 / 示例 1); a lone note or example is unnumbered.
         def numbered_block?(block)
-          collect_all_text(attribute_value(block, :fmt_name)).match?(/\d/)
+          primary = Array(attribute_value(block, :fmt_name)).first
+          collect_all_text(primary).match?(/\d/)
         end
 
         def dispatch(node, doc)
@@ -187,11 +189,7 @@ module IsoDoc
 
         def build_zone_renderers
           super
-          @preface_renderer = IsoDoc::Iso::Docx::PrefaceRenderer.new(
-            resolver: @resolver, context: @context,
-            inline_renderer: @inline_renderer,
-            walker: PrefaceWalker.new(@walker, method(:block_scope))
-          )
+          @preface_renderer = scoped_preface_renderer
           @indexsect_renderer = IndexEntry.new(
             Renderers::IndexsectRenderer.new(
               inline_renderer: @inline_renderer, context: @context,
@@ -199,6 +197,14 @@ module IsoDoc
             ),
             @indexsect_renderer,
             -> { @indexsect },
+          )
+        end
+
+        def scoped_preface_renderer
+          IsoDoc::Iso::Docx::PrefaceRenderer.new(
+            resolver: @resolver, context: @context,
+            inline_renderer: @inline_renderer,
+            walker: PrefaceWalker.new(@walker, method(:block_scope))
           )
         end
 
@@ -321,6 +327,7 @@ module IsoDoc
         end
 
         def read_presentation_options(document)
+          @english_note_paragraphs = english_note_paragraphs(document)
           # Reuse the localized multipart title composed by presentation XML.
           @drafting_explanation_title = document
             .at_xpath("//*[local-name()='gb-drafting-explanation-title']")&.text
@@ -329,6 +336,20 @@ module IsoDoc
             .at_xpath("//*[local-name()='doc-toc-heading-levels']")&.text == "0"
           @indexsect = document.root
             &.at_xpath("./*[local-name()='indexsect']")
+        end
+
+        # The presentation captions are per language, while their paragraphs
+        # can be interleaved. Keep the paragraph positions within each note.
+        def english_note_paragraphs(document)
+          notes = "//*[local-name()='note'][@id]" \
+                  "[*[local-name()='fmt-name'][@language='en']]"
+          path = "./*[local-name()='p'] | " \
+                 "./*[local-name()='semx']/*[local-name()='p']"
+          document.xpath(notes).to_h do |note|
+            languages = note.xpath(path).map { |para| para["language"] }
+            positions = languages.each_index.select { |i| languages[i] == "en" }
+            [note["id"], positions]
+          end
         end
       end
     end
