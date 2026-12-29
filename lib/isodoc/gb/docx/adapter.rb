@@ -143,15 +143,14 @@ module IsoDoc
 
         def register_table_figure(registry)
           components = Metanorma::Document::Components
-          registry.register(components::Tables::TableBlock,
-                            new_renderer(Renderers::TableRenderer,
-                                         template: term_template))
-          registry.register(
-            components::AncillaryBlocks::FigureBlock,
-            new_renderer(Renderers::FigureRenderer,
-                         template: term_template,
-                         image_renderer: @image_renderer.method(:call)),
-          )
+          tables = new_renderer(Renderers::TableRenderer,
+                                template: term_template,
+                                caption_languages: @table_caption_languages)
+          registry.register(components::Tables::TableBlock, tables)
+          figures = new_renderer(Renderers::FigureRenderer,
+                                 template: term_template,
+                                 image_renderer: @image_renderer.method(:call))
+          registry.register(components::AncillaryBlocks::FigureBlock, figures)
         end
 
         def register_notes_examples(registry, template)
@@ -328,6 +327,7 @@ module IsoDoc
 
         def read_presentation_options(document)
           @english_note_paragraphs = english_note_paragraphs(document)
+          @table_caption_languages = table_caption_languages(document)
           # Reuse the localized multipart title composed by presentation XML.
           @drafting_explanation_title = document
             .at_xpath("//*[local-name()='gb-drafting-explanation-title']")&.text
@@ -336,6 +336,16 @@ module IsoDoc
             .at_xpath("//*[local-name()='doc-toc-heading-levels']")&.text == "0"
           @indexsect = document.root
             &.at_xpath("./*[local-name()='indexsect']")
+        end
+
+        # The typed caption drops @language. Preserve presentation order for
+        # the formatted captions and fall back to the semantic names.
+        def table_caption_languages(document)
+          document.xpath("//*[local-name()='table'][@id]").to_h do |table|
+            names = table.xpath("./*[local-name()='fmt-name']")
+            names = table.xpath("./*[local-name()='name']") if names.empty?
+            [table["id"], names.map { |name| name["language"] }]
+          end
         end
 
         # The presentation captions are per language, while their paragraphs

@@ -154,7 +154,7 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
         label("NOTE", number).sub("<fmt-name>", '<fmt-name language="en">')
     end
 
-    def note_paragraphs(id, count)
+    def styled_paragraphs(id, count)
       first = bookmarked(id)
       rest = first.xpath("following-sibling::w:p").first(count - 1)
       [first, *rest].map do |para|
@@ -162,17 +162,72 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
       end
     end
 
+    context "with English as the document language" do
+      let(:source) do
+        super().sub("<language>zh</language>", "<language>en</language>")
+          .sub(bilingual_labels(2), english_labels)
+          .sub(label("表", 1), english_first_captions)
+      end
+
+      def english_labels
+        label("NOTE", 2).sub("<fmt-name>", '<fmt-name language="en">') +
+          label("注", 2).sub("<fmt-name>", '<fmt-name language="zh">')
+      end
+
+      def english_first_captions
+        <<~XML
+          <fmt-name language="en">Table 1 — Data</fmt-name>
+          <fmt-name language="zh">表1　数据</fmt-name>
+        XML
+      end
+
+      it "prints the English label only on the English note paragraph" do
+        english = style_for("note[numbered][@language=en]")
+        expected = [[style_for("note[numbered]"), "第二个注。"],
+                    [style_id("注×:后续"), "后续。"], [english, "NOTE 2: Second."]]
+        expect(styled_paragraphs("n3", 3)).to eq(expected)
+      end
+
+      it "styles table captions by language in presentation order" do
+        english = style_for("table/name[@language=en]")
+        expected = [[english, "Table 1 — Data"],
+                    [style_for("table/name"), "表1　数据"]]
+        expect(styled_paragraphs("t1", 2)).to eq(expected)
+      end
+    end
+
+    context "when a list precedes the paragraphs" do
+      let(:source) do
+        list = "<ul><li><p>项目</p></li></ul>"
+        super().sub("<p>第二个注。</p>", "#{list}<p language='zh'>第二个注。</p>")
+      end
+
+      def list_note
+        lead = bookmarked("n3")
+        chinese = lead.at_xpath("following-sibling::w:p[.//w:t='第二个注。'][1]")
+        [lead, chinese]
+      end
+
+      it "numbers only the empty lead and continues the Chinese text" do
+        expected = [[style_for("note[numbered]"), /\A[1-9]\d*\z/],
+                    [style_id("注×:后续"), "0"]]
+        expect(list_note.map do |para|
+          [p_style(para), para.at_xpath("w:pPr/w:numPr/w:numId/@w:val").value]
+        end).to match(expected)
+      end
+    end
+
     it "labels the English paragraph of a lone Chinese note" do
       english = style_for("note[@language=en]")
-      expect(note_paragraphs("n1", 2)).to eq([[style_for("note"), "单独的注。"],
-                                              [english, "NOTE: Single."]])
+      expect(styled_paragraphs("n1", 2)).to eq([[style_for("note"), "单独的注。"],
+                                                [english, "NOTE: Single."]])
     end
 
     it "repeats the Chinese note number on the English paragraph" do
       english = style_for("note[numbered][@language=en]")
       expected = [[style_for("note[numbered]"), "第二个注。"],
                   [style_id("注×:后续"), "后续。"], [english, "NOTE 2: Second."]]
-      expect(note_paragraphs("n3", 3)).to eq(expected)
+      expect(styled_paragraphs("n3", 3)).to eq(expected)
     end
 
     it "starts Chinese numbering after the English translation" do
@@ -180,7 +235,7 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
       expected = [[english, "NOTE 1: First."],
                   [style_for("note[numbered]"), "第一个注。"],
                   [style_id("注×:后续"), "补充。"]]
-      expect(note_paragraphs("n2", 3)).to eq(expected)
+      expect(styled_paragraphs("n2", 3)).to eq(expected)
     end
 
     it "keeps both Chinese leads in the same automatic numbering sequence" do

@@ -43,8 +43,9 @@ module IsoDoc
             @context.with_note do
               primary = Array(note.fmt_name).first
               label = collect_all_text(primary).strip
-              properties = note_properties(label, clause, numbered)
-              leads = note_leads(note, label, numbered, properties)
+              positions = @english_paragraphs.fetch(note.id, [])
+              properties = note_properties(label, clause, numbered, positions)
+              leads = translations_for(positions, label, numbered)
               render_block(note, doc, properties, leads)
             end
           end
@@ -64,25 +65,19 @@ module IsoDoc
 
           private
 
-          def note_properties(label, clause, numbered)
-            if label.match?(/\A(?:英文注|NOTE\b)/i)
+          def note_properties(label, clause, numbered, positions)
+            if positions.empty? && label.match?(/\A(?:英文注|NOTE\b)/i)
               english_note_properties(label, numbered)
             else
               block_properties("note", clause, numbered)
             end
           end
 
-          def note_leads(note, label, numbered, primary)
-            positions = @english_paragraphs.fetch(note.id, [])
+          def translations_for(positions, label, numbered)
             return {} if positions.empty?
 
             english = english_note_properties(label, numbered)
-            leads = positions.to_h { |index| [index, english] }
-            # Word advances the note sequence on the first Chinese paragraph.
-            index = 0
-            index += 1 while leads.key?(index)
-            leads[index] = primary
-            leads
+            positions.to_h { |index| [index, english] }
           end
 
           def english_note_properties(label, numbered)
@@ -159,12 +154,22 @@ module IsoDoc
           def render_block(node, doc, properties, leads = {})
             children = body_children(node)
             lead = children.shift if plain_paragraph?(children.first)
-            first = leads[0] if lead
-            para = lead_paragraph(first || properties)
+            para = block_lead(lead, leads, properties)
             anchor_paragraph(node, para)
             append_paragraph(lead, doc, para)
             offset = lead ? 1 : 0
             render_children(children, doc, properties, leads, offset)
+          end
+
+          # An empty lead before a list already carries the Chinese number.
+          # Only an English opening paragraph defers it to the Chinese text.
+          def block_lead(lead, leads, properties)
+            return lead_paragraph(properties) unless lead && leads[0]
+
+            index = 1
+            index += 1 while leads.key?(index)
+            leads[index] = properties
+            lead_paragraph(leads[0])
           end
 
           def lead_paragraph(properties)

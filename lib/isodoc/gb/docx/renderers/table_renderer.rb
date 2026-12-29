@@ -14,19 +14,25 @@ module IsoDoc
         class TableRenderer < IsoDoc::Iso::Docx::Renderers::TableRenderer
           DATA_DIR = File.expand_path("../../../../../data/gb", __dir__).freeze
 
-          def initialize(template: Set2025.template_for, **)
+          def initialize(template: Set2025.template_for,
+                         caption_languages: {}, **)
             super(**)
+            @caption_languages = caption_languages || {}
             @constructs = load_data("style_mapping").fetch("constructs")
+            @paragraph_styles = paragraph_styles(template)
+          end
+
+          private
+
+          def paragraph_styles(template)
             inventory = load_data("style_inventory").fetch("templates")
               .find { |entry| entry.fetch("file") == template.file }
-            @paragraph_styles = inventory.fetch("styles").filter_map do |style|
+            inventory.fetch("styles").filter_map do |style|
               next unless style.fetch("type") == "paragraph"
 
               [style.fetch("name"), style.fetch("id")]
             end.to_h
           end
-
-          private
 
           def load_data(name)
             YAML.safe_load_file(File.join(DATA_DIR, "#{name}.yml"))
@@ -42,35 +48,42 @@ module IsoDoc
           end
 
           def render_table_name(table, doc)
-            primary, english = Array(table.name)
-            formatted, formatted_english = Array(table.fmt_name)
-            render_primary_name(formatted || primary, table, doc,
-                                unnumbered: formatted || table.unnumbered)
-            render_english_name(
-              formatted_english || english, doc,
-              unnumbered: formatted_english || table.unnumbered
-            )
+            languages = @caption_languages.fetch(table.id, [])
+            captions(table).each_with_index do |(name, formatted), index|
+              english = english_caption?(languages, index)
+              para = caption_paragraph(english, formatted || table.unnumbered)
+              append_caption(table, name, para, index, doc)
+            end
           end
 
-          def render_primary_name(name, table, doc, unnumbered:)
-            return unless name
+          def captions(table)
+            names = Array(table.name)
+            formatted = Array(table.fmt_name)
+            Array.new([names.size, formatted.size].max) do |index|
+              [formatted[index] || names[index], !formatted[index].nil?]
+            end
+          end
 
+          def english_caption?(languages, index)
+            return index == 1 if languages.compact.empty?
+
+            languages[index] == "en"
+          end
+
+          def caption_paragraph(english, unnumbered)
             key = @context.in_annex ? "annex/table/name" : "table/name"
+            key = "table/name[@language=en]" if english
             para = build_paragraph(construct_style(key))
             para.numbering(0) if unnumbered
-            with_bookmark(table, para) { @inline_renderer.render(name, para) }
-            doc << para
+            para
           end
 
-          def render_english_name(name, doc, unnumbered:)
-            return unless name
-
-            style = construct_style("table/name[@language=en]")
-            return unless style
-
-            para = build_paragraph(style)
-            para.numbering(0) if unnumbered
-            @inline_renderer.render(name, para)
+          def append_caption(table, name, para, index, doc)
+            if index.zero?
+              with_bookmark(table, para) { @inline_renderer.render(name, para) }
+            else
+              @inline_renderer.render(name, para)
+            end
             doc << para
           end
 
