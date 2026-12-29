@@ -105,6 +105,13 @@ RSpec.describe Metanorma::Gb::CitationStyle do
              "北京: 中国标准出版社, 2014.")
   end
 
+  # The style paths are read from a Ractor worker during conversion: a
+  # constant holding unfrozen strings is not shareable and raises
+  # Ractor::IsolationError when the worker reads it.
+  it "keeps the STYLES table shareable across Ractors" do
+    expect(Ractor.shareable?(described_class::STYLES)).to be(true)
+  end
+
   it "renders a monograph with its edition, production and page" do
     expect(render("zh", monograph))
       .to eq("陈登原. 国史旧闻[M]. 2版. 北京: 中华书局, 2000: 29.")
