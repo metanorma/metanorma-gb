@@ -1,0 +1,42 @@
+<metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="gb">
+  <preface>
+    <introduction>
+      <fmt-title>引言</fmt-title>
+      <clause id="overview">
+        <fmt-title depth="2"><span class="fmt-caption-label"><semx element="autonum">0</semx><span class="fmt-autonum-delim">.</span><semx element="autonum">1</semx></span><span class="fmt-caption-delim"><tab/></span><semx element="title">概述</semx></fmt-title>
+      </clause>
+    </introduction>
+  </preface>
+  <sections>
+    <clause id="scope">
+      <fmt-title depth="1"><span class="fmt-caption-label">1</span><semx element="title">范围</semx></fmt-title>
+      <clause id="sub">
+        <fmt-title depth="2"><span class="fmt-caption-label">1.1</span><semx element="title">一级</semx></fmt-title>
+        <clause id="nested">
+          <fmt-title depth="3"><span class="fmt-caption-label">1.1.1</span><semx element="title">二级</semx></fmt-title>
+        </clause>
+      </clause>
+    </clause>
+    <clause id="requirements">
+      <fmt-title depth="1"><span class="fmt-caption-label">2</span><semx element="title">要求</semx></fmt-title>
+      <p id="floating" type="floating-title" depth="2">浮动</p>
+      <clause id="first">
+        <fmt-title depth="2"><span class="fmt-caption-label">2.1</span><semx element="title">一</semx></fmt-title>
+      </clause>
+      <clause id="inline" inline-header="true">
+        <fmt-title depth="2"><span class="fmt-caption-label"><semx element="autonum">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum">2</semx></span></fmt-title>
+        <p id="lead">无标题条</p><p id="continued">续段</p>
+      </clause>
+      <clause id="last">
+        <fmt-title depth="2"><span class="fmt-caption-label">2.3</span><semx element="title">二</semx></fmt-title>
+      </clause>
+    </clause>
+  </sections>
+  <annex id="annex">
+    <fmt-title><span class="fmt-caption-label">附录 A</span><semx element="title">附录题</semx></fmt-title>
+    <p id="discrete" type="floating-title" depth="2">附录浮动</p>
+    <clause id="chapter">
+      <fmt-title depth="2"><span class="fmt-caption-label">A.1</span><semx element="title">附录章</semx></fmt-title>
+    </clause>
+  </annex>
+</metanorma>

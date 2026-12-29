@@ -1,0 +1,47 @@
+<metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="gb">
+  <preface>
+    <foreword id="fw"><fmt-title>前言</fmt-title><p>说明</p></foreword>
+    <introduction id="intro"><fmt-title>引言</fmt-title><p>背景</p></introduction>
+  </preface>
+  <sections>
+    <clause id="chapter">
+      <fmt-title><span class="fmt-caption-label"><semx element="autonum">1</semx></span><span class="fmt-caption-delim"><tab/></span><semx element="title">范围</semx></fmt-title>
+      <p>本文件规定了<strong>棉短绒</strong>的<em>要求</em>。</p>
+      <clause><title>一级</title>
+        <clause><title>二级</title>
+          <clause><title>三级</title>
+            <clause><title>四级</title>
+              <clause><title>五级</title><p>正文</p></clause>
+              <clause unnumbered="true"><title>五级无</title></clause>
+            </clause>
+            <clause unnumbered="true"><title>四级无</title></clause>
+          </clause>
+          <clause unnumbered="true"><title>三级无</title></clause>
+        </clause>
+        <clause unnumbered="true"><title>二级无</title></clause>
+      </clause>
+      <clause unnumbered="true"><title>一级无</title></clause>
+      <clause id="plain" unnumbered="true"><p>无标题</p><p>下段</p></clause>
+      <p class="ordinary">续段</p>
+    </clause>
+  </sections>
+  <annex id="annex">
+    <fmt-title><span class="fmt-caption-label">附录 A</span><semx element="title">试验方法</semx></fmt-title>
+    <clause><title>附录章</title>
+      <clause><title>附录一级</title>
+        <clause><title>附录二级</title>
+          <clause><title>附录三级</title>
+            <clause><title>附录四级</title>
+              <clause><title>附录五级</title><p>附录正文</p></clause>
+              <clause unnumbered="true"><title>附录五级无</title></clause>
+            </clause>
+            <clause unnumbered="true"><title>附录四级无</title></clause>
+          </clause>
+          <clause unnumbered="true"><title>附录三级无</title></clause>
+        </clause>
+        <clause unnumbered="true"><title>附录二级无</title></clause>
+      </clause>
+      <clause unnumbered="true"><title>附录一级无</title></clause>
+    </clause>
+  </annex>
+</metanorma>

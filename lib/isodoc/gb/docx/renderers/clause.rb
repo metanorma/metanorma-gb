@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "isodoc/iso/docx"
+require_relative "../renderers"
 require_relative "../numbering"
 require_relative "../../set2025"
 
@@ -8,6 +9,78 @@ module IsoDoc
   module Gb
     module Docx
       module Renderers
+        # TCS headings use the template's own multilevel numbering.
+        class Clause < IsoDoc::Iso::Docx::Renderers::ClauseRenderer
+          include Base
+
+          def title_style_for(section)
+            introduction_clause_style || heading_style(
+              @context.section_depth, unnumbered: section.unnumbered
+            )
+          end
+
+          private
+
+          def render_untitled_section(section, doc)
+            return super if @context.in_introduction
+
+            lead = untitled_numbering(section)
+            return super unless lead
+
+            unless first_child_paragraph?(section)
+              return @inline_renderer.with_untitled_numbering(lead) { super }
+            end
+
+            names = untitled_bookmark_names(section)
+            @inline_renderer.with_untitled_clause(lead, names) do
+              walk_children(section, doc)
+            end
+          end
+
+          def untitled_numbering(section)
+            return unless section.unnumbered || section.untitled ||
+              section_title(section)
+
+            { style_id: heading_style(@context.section_depth, unnumbered: true),
+              num_id: section.unnumbered ? 0 : heading_num_id,
+              ilvl: section.unnumbered ? 0 : heading_level }
+          end
+
+          def render_section_title(section, doc)
+            @unnumbered = section.unnumbered
+            super
+          ensure
+            @unnumbered = false
+          end
+
+          # All TCS heading styles inherit level zero. Only a body chapter
+          # can use that default. The annex label already takes level zero.
+          def suppress_number(para)
+            return para.numbering(0) if @unnumbered
+            return if @context.in_introduction
+            return super if @context.suppress_heading_numbers?
+            return if heading_level.zero?
+
+            para.numbering(heading_num_id, heading_level)
+          end
+
+          def heading_num_id
+            @resolver.heading_num_id(annex: @context.in_annex)
+          end
+
+          def heading_level
+            @context.section_depth - 1
+          end
+
+          # ISO renders the source label and cancels Word numbering here.
+          # The introduction itself is outside the walker's clause depth.
+          def introduction_clause_style
+            return unless @context.in_introduction
+
+            heading_style(@context.section_depth + 1, unnumbered: @unnumbered)
+          end
+        end
+
         # Reuse ISO's inline traversal with an explicit numbering decision
         # for heading styles that belong to the GB templates.
         class HeadingInlineRenderer < IsoDoc::Iso::Docx::InlineRenderer

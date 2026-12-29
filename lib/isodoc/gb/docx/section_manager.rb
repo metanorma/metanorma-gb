@@ -5,12 +5,27 @@ require "yaml"
 module IsoDoc
   module Gb
     module Docx
-      # Adds SET 2025 section properties to an assembled WordprocessingML body.
+      # Manage TCS body paragraphs and SET 2025 section properties.
       class SectionManager
         WORD_NAMESPACE = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
         NS = { "w" => WORD_NAMESPACE }.freeze
         INVENTORY = File.expand_path("../../../../data/gb/sections.yml",
                                      __dir__)
+
+        # ISO inserts unstyled page breaks between sections. Supply the TCS
+        # default only within this body, leaving earlier cover content alone.
+        def self.with_body_style(doc, style)
+          paragraphs = doc.model.body.paragraphs
+          start = paragraphs.size
+          yield
+          paragraphs.drop(start).each do |paragraph|
+            next if paragraph.style
+
+            paragraph.properties ||=
+              Uniword::Wordprocessingml::ParagraphProperties.new
+            paragraph.properties.style = style
+          end
+        end
 
         def initialize(template_key)
           templates = YAML.safe_load_file(INVENTORY).fetch("templates")

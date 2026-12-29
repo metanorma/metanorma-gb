@@ -9,6 +9,10 @@ module IsoDoc
 
         def initialize(mapping_data = StyleMapping.load_mapping)
           @mapping = mapping_data
+          styles = mapping.fetch("paragraph_styles")
+          @numbered_headings = styles.filter_map do |key, id|
+            id if key == "annex" || key.start_with?("clause_h", "annex_h")
+          end
         end
 
         def paragraph_style(key)
@@ -19,8 +23,41 @@ module IsoDoc
         end
 
         def lookup(key)
-          mapping.fetch("paragraph_styles")[key.to_s] ||
-            mapping.fetch("character_styles")[key.to_s]
+          paragraph_style_or_nil(key) || character_style(key)
+        end
+
+        def paragraph_style_or_nil(key)
+          mapping.fetch("paragraph_styles")[key.to_s]
+        end
+
+        def character_style(key)
+          mapping.fetch("character_styles")[key.to_s]
+        end
+        alias span_class_style character_style
+
+        def context_body_style
+          paragraph_style(:body_text)
+        end
+
+        def heading_style(depth, annex: false, unnumbered: false)
+          level = depth.to_i.clamp(1, 6)
+          family = annex ? "annex" : "clause"
+          key = "#{family}_h#{level}"
+          key += "_untitled" if unnumbered && level > 1
+          paragraph_style(key)
+        end
+
+        def heading_num_id(annex: false)
+          @heading_num_ids ||= Numbering.template_ids(
+            StyleMapping.template_path, body: paragraph_style(:clause_h1),
+                                        annex: paragraph_style(:annex)
+          )
+          @heading_num_ids.fetch(annex ? :annex : :body)
+        end
+
+        # ISO suppresses presentation labels when Word supplies the number.
+        def auto_numbered_style?(id)
+          @numbered_headings.include?(id)
         end
       end
     end
