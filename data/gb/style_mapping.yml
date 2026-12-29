@@ -473,6 +473,7 @@ paragraph_styles:
 
   table_title: afffff # 正文表标题
   figure_title: afffff1 # 正文图标题
+  sourcecode: a # 段 (TCS has no dedicated style for literal text)
 
   list_dash: a5 # 列项——（一级）
   list_bullet: a6 # 列项●（二级）

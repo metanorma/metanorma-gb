@@ -109,6 +109,29 @@ RSpec.describe IsoDoc::Gb::Docx::Walker do # rubocop:disable RSpec/SpecFilePathF
       .to include("正文单元格", "附录单元格", "正文图文", "附录图文")
   end
 
+  context "with literal figures" do
+    def blocks(prefix)
+      <<~XML
+        <figure><fmt-name>#{prefix}图</fmt-name>
+          <pre>#{prefix}输入
+          输出</pre>
+        </figure>
+      XML
+    end
+
+    it "styles literal text and captions in the body and annex" do
+      expect(styles("正文输入", "正文图", "附录输入", "附录图"))
+        .to eq(%w[a afffff1 a afff5])
+    end
+
+    it "preserves the line break and indentation above the caption" do
+      literal = paragraph("正文图").at_xpath("preceding-sibling::w:p[1]")
+      expect(literal.xpath(".//w:t | .//w:br").map do |node|
+        node.name == "br" ? "\n" : node.text
+      end).to eq(["正文输入", "\n", "  输出"])
+    end
+  end
+
   it "applies the same block styles inside table cells" do
     expect(styles("正文表内项", "正文表内注", "附录表内项", "附录表内注"))
       .to eq(%w[af ad afffb ad])
