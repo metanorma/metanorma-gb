@@ -7,9 +7,9 @@ RSpec.describe IsoDoc::Gb::Docx::Walker do # rubocop:disable RSpec/SpecFilePathF
   let(:xml) do
     File.read(File.expand_path("../../../fixtures/gb/docx/body.xml", __dir__))
   end
-  let(:root) { IsoDoc::Gb::Docx::Model::Root.from_xml(xml) }
   let(:document) { Uniword::Builder::DocumentBuilder.new }
   let(:paragraphs) do
+    root = IsoDoc::Gb::Docx::Model::Root.from_xml(xml)
     described_class.new.walk(root, document)
     Nokogiri::XML(document.model.to_xml).xpath("//w:body/w:p")
   end
@@ -55,6 +55,57 @@ RSpec.describe IsoDoc::Gb::Docx::Walker do # rubocop:disable RSpec/SpecFilePathF
   it "keeps bold and italic runs", :aggregate_failures do
     expect(paragraphs.xpath(".//w:r[w:rPr/w:b]/w:t").text).to eq("棉短绒")
     expect(paragraphs.xpath(".//w:r[w:rPr/w:i]/w:t").text).to eq("要求")
+  end
+
+  context "with numbered presentation headings" do
+    let(:xml) do
+      File.read(File.expand_path("../../../fixtures/gb/docx/numbered_body.xml",
+                                 __dir__))
+    end
+    let(:styles) do
+      Zip::File.open(IsoDoc::Gb::Docx::StyleMapping.template_path) do |zip|
+        Nokogiri::XML(zip.read("word/styles.xml"))
+      end
+    end
+
+    # Word inherits level zero from the TCS styles unless the paragraph
+    # explicitly selects another level of the body (6) or annex (15) list.
+    def heading(id)
+      path = "self::w:p[w:bookmarkStart/@w:name='#{id}']"
+      para = paragraphs.xpath(path).first
+      style = para.at_xpath("w:pPr/w:pStyle/@w:val").value
+      props = para.at_xpath("w:pPr/w:numPr") ||
+        styles.at_xpath("//w:style[@w:styleId='#{style}']/w:pPr/w:numPr")
+      numbering = %w[numId ilvl].map do |key|
+        props&.at_xpath("w:#{key}/@w:val")&.value
+      end
+      [para.xpath(".//w:t").text, style, *numbering]
+    end
+
+    it "selects levels for 1, 1.1, 1.1.1, 2 and A.1 without duplicate labels" do
+      expect(%w[scope sub nested requirements chapter].map { |id| heading(id) })
+        .to eq([%w[范围 a3 6 0], %w[一级 a0 6 1], %w[二级 a4 6 2],
+                %w[要求 a3 6 0], %w[附录章 afff8 15 1]])
+    end
+
+    it "keeps the introduction's 0.1 outside the chapter list" do
+      expect(heading("overview")).to eq(%w[0.1概述 a0 0 0])
+    end
+
+    it "cancels the floating title's inherited number before 2.1" do
+      expect(heading("floating")).to eq(%w[浮动 a0 0 0])
+    end
+
+    it "uses the same annex depth for floating and clause titles" do
+      style = heading("chapter")[1]
+      expect(heading("discrete")).to eq(["附录浮动", style, "0", "0"])
+    end
+
+    it "counts the untitled clause once between 2.1 and 2.3" do
+      expect(%w[first inline continued last].map { |id| heading(id) })
+        .to eq([%w[一 a0 6 1], %w[无标题条 affffe 6 1],
+                ["续段", "a", nil, nil], %w[二 a0 6 1]])
+    end
   end
 
   context "with only the main sections" do

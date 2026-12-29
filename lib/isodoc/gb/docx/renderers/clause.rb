@@ -14,23 +14,36 @@ module IsoDoc
           include Base
 
           def title_style_for(section)
-            # ISO counts the annex itself. Its first TCS clause is a chapter.
-            depth = @context.section_depth
-            depth -= 1 if @context.in_annex
-            heading_style(depth, unnumbered: section.unnumbered)
+            introduction_clause_style || heading_style(
+              @context.section_depth, unnumbered: section.unnumbered
+            )
           end
 
           private
 
           def render_untitled_section(section, doc)
-            return super unless section.unnumbered
-            return super unless first_child_paragraph?(section)
+            return super if @context.in_introduction
 
-            style = title_style_for(section)
+            lead = untitled_numbering(section)
+            return super unless lead
+
+            unless first_child_paragraph?(section)
+              return @inline_renderer.with_untitled_numbering(lead) { super }
+            end
+
             names = untitled_bookmark_names(section)
-            @inline_renderer.with_unnumbered_clause(style, names) do
+            @inline_renderer.with_untitled_clause(lead, names) do
               walk_children(section, doc)
             end
+          end
+
+          def untitled_numbering(section)
+            return unless section.unnumbered || section.untitled ||
+              section_title(section)
+
+            { style_id: heading_style(@context.section_depth, unnumbered: true),
+              num_id: section.unnumbered ? 0 : heading_num_id,
+              ilvl: section.unnumbered ? 0 : heading_level }
           end
 
           def render_section_title(section, doc)
@@ -40,15 +53,31 @@ module IsoDoc
             @unnumbered = false
           end
 
-          # Even the 无 styles inherit numbering in the TCS template.
+          # All TCS heading styles inherit level zero. Only a body chapter
+          # can use that default. The annex label already takes level zero.
           def suppress_number(para)
-            return super unless @unnumbered
+            return para.numbering(0) if @unnumbered
+            return if @context.in_introduction
+            return super if @context.suppress_heading_numbers?
+            return if heading_level.zero?
 
-            para.numbering(0)
+            para.numbering(heading_num_id, heading_level)
           end
 
+          def heading_num_id
+            @resolver.heading_num_id(annex: @context.in_annex)
+          end
+
+          def heading_level
+            @context.section_depth - 1
+          end
+
+          # ISO renders the source label and cancels Word numbering here.
+          # The introduction itself is outside the walker's clause depth.
           def introduction_clause_style
-            nil # TCS has no separate introduction clause styles.
+            return unless @context.in_introduction
+
+            heading_style(@context.section_depth + 1, unnumbered: @unnumbered)
           end
         end
 

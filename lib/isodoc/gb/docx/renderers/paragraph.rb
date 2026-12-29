@@ -9,6 +9,11 @@ module IsoDoc
 
           private
 
+          def apply_style(para, node)
+            super
+            para.numbering(0) if node.type_attr == "floating-title"
+          end
+
           def resolve_paragraph_style(node)
             if node.type_attr == "floating-title"
               return heading_style(attribute_value(node, :depth) || 1)

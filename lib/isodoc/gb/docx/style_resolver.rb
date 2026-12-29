@@ -47,6 +47,14 @@ module IsoDoc
           paragraph_style(key)
         end
 
+        def heading_num_id(annex: false)
+          @heading_num_ids ||= Numbering.template_ids(
+            StyleMapping.template_path, body: paragraph_style(:clause_h1),
+                                        annex: paragraph_style(:annex)
+          )
+          @heading_num_ids.fetch(annex ? :annex : :body)
+        end
+
         # ISO suppresses presentation labels when Word supplies the number.
         def auto_numbered_style?(id)
           @numbered_headings.include?(id)
