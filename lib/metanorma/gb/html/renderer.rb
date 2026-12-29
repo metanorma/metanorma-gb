@@ -128,8 +128,8 @@ module Metanorma
         def cover_assigns(bibdata)
           lang = cover_language(bibdata)
           labels = cover_labels(lang)
-          if Array(safe_attr(cover_ext(bibdata), :doctype_element))
-              .any? { |doctype| doctype.value == "drafting-explanation" }
+          if Array(safe_attr(cover_ext(bibdata), :doctype))
+              .any? { |doctype| safe_attr(doctype, :content) == "drafting-explanation" }
             return drafting_explanation_assigns(bibdata, lang, labels)
           end
 
@@ -233,7 +233,7 @@ module Metanorma
 
         def cover_language(bibdata)
           values = Array(safe_attr(bibdata, :language)).filter_map do |l|
-            value = cover_date_text(safe_attr(l, :value))
+            value = cover_date_text(l)
             value unless value.to_s.empty?
           end
           values.first || "zh"
@@ -259,23 +259,27 @@ module Metanorma
         end
 
         def cover_ccs(bibdata)
-          Array(safe_attr(cover_ext(bibdata), :ccs)).join(", ")
+          Array(safe_attr(cover_ext(bibdata), :ccs)).filter_map do |ccs|
+            code = cover_date_text(safe_attr(ccs, :code))
+            code unless code.to_s.empty?
+          end.join(", ")
         end
 
         # The kind of standard: its scope, prefix and mandate
         def cover_gbtype(bibdata)
           gbtype = safe_attr(cover_ext(bibdata), :gbtype)
           [
-            cover_date_text(safe_attr(gbtype, :gbscope)) || "national",
-            cover_date_text(safe_attr(gbtype, :gbprefix)) || "GB",
-            cover_date_text(safe_attr(gbtype, :gbmandate)) || "mandatory",
+            cover_date_text(safe_attr(gbtype, :scope)) || "national",
+            cover_date_text(safe_attr(gbtype, :prefix)) || "GB",
+            cover_date_text(safe_attr(gbtype, :mandate)) || "mandatory",
           ]
         end
 
         def cover_doc_id(bibdata)
-          ids = Array(safe_attr(bibdata, :doc_identifier))
-          id = ids.find { |d| safe_attr(d, :type) == "gb" } || ids.first
-          cover_date_text(safe_attr(id, :value))
+          ids = Array(safe_attr(bibdata, :docidentifier))
+          id = ids.find { |d| safe_attr(d, :type).to_s.downcase == "gb" } ||
+            ids.first
+          cover_date_text(safe_attr(id, :content))
         end
 
         def print_header_id(bibdata)
@@ -321,8 +325,7 @@ module Metanorma
             safe_attr(d, :scope).nil? &&
               safe_attr(d, :type).to_s != "metanorma-ordinal"
           end
-          code = cover_date_text(safe_attr(id, :value)) ||
-            cover_date_text(safe_attr(id, :id))
+          code = cover_date_text(safe_attr(id, :content))
           code.to_s.empty? ? nil : code
         end
 
@@ -336,8 +339,8 @@ module Metanorma
         # The presentation phase letter-spaces CJK titles for the legacy
         # cover; the title reads unspaced here
         def cover_title(bibdata, lang)
-          title = bibdata.title_for(lang)
-          text = title&.to_s&.gsub(/(?<=\p{Han})\u3000(?=\p{Han})/, "")
+          text = display_title_in(bibdata, lang)
+          text = text&.gsub(/(?<=\p{Han})\u3000(?=\p{Han})/, "")
           text.nil? || text.strip.empty? ? nil : text
         end
 
@@ -356,7 +359,7 @@ module Metanorma
         # The numeric stage decides the category ("30" → 征求意见稿)
         def cover_stage_code(bibdata)
           stages = Array(safe_attr(safe_attr(bibdata, :status), :stage))
-          values = stages.map { |s| Array(s.value).join.strip }
+          values = stages.map { |s| cover_date_text(s).to_s.strip }
           values.find { |val| /\A\d/.match?(val) }
         end
 
@@ -365,7 +368,7 @@ module Metanorma
             type = cover_date_text(safe_attr(d, :type))
             next unless types.include?(type)
 
-            on = cover_date_text(safe_attr(d, :on)) ||
+            on = cover_date_text(safe_attr(d, :at)) ||
               cover_date_text(safe_attr(d, :from))
             return on if on
           end
