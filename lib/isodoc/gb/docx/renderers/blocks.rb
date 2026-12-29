@@ -76,12 +76,10 @@ module IsoDoc
           def translations_for(note, positions, label, numbered)
             return {} if positions.empty?
 
-            # With no Chinese paragraph to carry Word's number, the first
-            # English paragraph is the note body rather than a translation.
-            english = english_note_properties(label, numbered)
-            leads = positions.to_h { |index| [index, english] }
-            leads.delete(0) if numbered && all_english?(note, positions)
-            leads
+            # A numbered English-only body must advance the Word sequence.
+            return {} if numbered && all_english?(note, positions)
+
+            { positions.first => english_note_properties(label, numbered) }
           end
 
           def all_english?(note, positions)
@@ -165,22 +163,21 @@ module IsoDoc
           def render_block(node, doc, properties, leads = {})
             children = body_children(node)
             lead = children.shift if plain_paragraph?(children.first)
-            para = block_lead(lead, leads, properties)
+            first = leads[0] if lead
+            para = lead_paragraph(first || properties)
+            defer_primary_lead(node, leads, properties) if first
             anchor_paragraph(node, para)
             append_paragraph(lead, doc, para)
             offset = lead ? 1 : 0
             render_children(children, doc, properties, leads, offset)
           end
 
-          # An empty lead before a list already carries the Chinese number.
-          # Only an English opening paragraph defers it to the Chinese text.
-          def block_lead(lead, leads, properties)
-            return lead_paragraph(properties) unless lead && leads[0]
-
+          # Skip all opening English paragraphs, including continuations.
+          def defer_primary_lead(note, leads, properties)
+            positions = @english_paragraphs.fetch(note.id)
             index = 1
-            index += 1 while leads.key?(index)
+            index += 1 while positions.include?(index)
             leads[index] = properties
-            lead_paragraph(leads[0])
           end
 
           def lead_paragraph(properties)

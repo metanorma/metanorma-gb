@@ -162,11 +162,63 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
       end
     end
 
+    context "with two paragraphs in each language" do
+      let(:source) do
+        super().sub('<p language="en">Second.</p>',
+                    '<p language="en">A.</p><p language="en">B.</p>')
+          .sub('<p language="en">First.</p>',
+               '<p language="en">First.</p><p language="en">More.</p>')
+      end
+
+      it "labels only the first English paragraph and continues the second" do
+        english = style_for("note[numbered][@language=en]")
+        expected = [[english, "NOTE 2: A."], [style_id("注×:后续"), "B."]]
+        expect(styled_paragraphs("n3", 4).last(2)).to eq(expected)
+      end
+
+      it "defers the Chinese lead past the English continuation" do
+        expected = [[style_id("注×:后续"), "More."],
+                    [style_for("note[numbered]"), "第一个注。"]]
+        expect(styled_paragraphs("n2", 3).drop(1)).to eq(expected)
+      end
+    end
+
     context "with English as the document language" do
       let(:source) do
         super().sub("<language>zh</language>", "<language>en</language>")
           .sub(bilingual_labels(2), english_labels)
           .sub(label("表", 1), english_first_captions)
+          .sub("#{label('图', 1)}<fmt-name>Figure 1</fmt-name>", figure_names)
+          .sub("</sections>", "</sections>#{annex_figure}")
+      end
+
+      def figure_names
+        <<~XML
+          <fmt-name language="en">Figure 1　Picture</fmt-name>
+          <fmt-name language="zh">图1　图样</fmt-name>
+        XML
+      end
+
+      def annex_figure
+        <<~XML
+          <annex id="a1"><fmt-title>Annex A</fmt-title>
+            <figure id="f2">#{figure_names}<image src="#{image}"/></figure>
+          </annex>
+        XML
+      end
+
+      it "styles the English-first body figure by caption language" do
+        english = style_for("figure/name[@language=en]")
+        chinese = style_for("figure/name")
+        expected = [[english, "Figure 1　Picture"], [chinese, "图1　图样"]]
+        expect(styled_paragraphs("f1", 2)).to eq(expected)
+      end
+
+      it "uses the annex style for the Chinese translation of a figure" do
+        english = style_for("figure/name[@language=en]")
+        chinese = style_for("annex/figure/name")
+        expect(styled_paragraphs("f2", 2)).to eq([[english, "Figure 1　Picture"],
+                                                  [chinese, "图1　图样"]])
       end
 
       def english_labels

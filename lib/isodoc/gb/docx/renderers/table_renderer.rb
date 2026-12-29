@@ -5,6 +5,7 @@ require "metanorma/document"
 require "isodoc/iso/docx"
 require "yaml"
 require_relative "../../set2025"
+require_relative "captions"
 
 module IsoDoc
   module Gb
@@ -12,6 +13,8 @@ module IsoDoc
       module Renderers
         # SET 2025 styles with ISO table layout and repeating header rows.
         class TableRenderer < IsoDoc::Iso::Docx::Renderers::TableRenderer
+          include Captions
+
           DATA_DIR = File.expand_path("../../../../../data/gb", __dir__).freeze
 
           def initialize(template: Set2025.template_for,
@@ -48,43 +51,7 @@ module IsoDoc
           end
 
           def render_table_name(table, doc)
-            languages = @caption_languages.fetch(table.id, [])
-            captions(table).each_with_index do |(name, formatted), index|
-              english = english_caption?(languages, index)
-              para = caption_paragraph(english, formatted || table.unnumbered)
-              append_caption(table, name, para, index, doc)
-            end
-          end
-
-          def captions(table)
-            names = Array(table.name)
-            formatted = Array(table.fmt_name)
-            Array.new([names.size, formatted.size].max) do |index|
-              [formatted[index] || names[index], !formatted[index].nil?]
-            end
-          end
-
-          def english_caption?(languages, index)
-            return index == 1 if languages.compact.empty?
-
-            languages[index] == "en"
-          end
-
-          def caption_paragraph(english, unnumbered)
-            key = @context.in_annex ? "annex/table/name" : "table/name"
-            key = "table/name[@language=en]" if english
-            para = build_paragraph(construct_style(key))
-            para.numbering(0) if unnumbered
-            para
-          end
-
-          def append_caption(table, name, para, index, doc)
-            if index.zero?
-              with_bookmark(table, para) { @inline_renderer.render(name, para) }
-            else
-              @inline_renderer.render(name, para)
-            end
-            doc << para
+            render_captions(table, doc, "table/name")
           end
 
           def render_table_row(table_row, tbl, row_type, spans)

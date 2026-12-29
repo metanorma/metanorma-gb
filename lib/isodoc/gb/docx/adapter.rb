@@ -145,10 +145,11 @@ module IsoDoc
           components = Metanorma::Document::Components
           tables = new_renderer(Renderers::TableRenderer,
                                 template: term_template,
-                                caption_languages: @table_caption_languages)
+                                caption_languages: @table_languages)
           registry.register(components::Tables::TableBlock, tables)
           figures = new_renderer(Renderers::FigureRenderer,
                                  template: term_template,
+                                 caption_languages: @figure_languages,
                                  image_renderer: @image_renderer.method(:call))
           registry.register(components::AncillaryBlocks::FigureBlock, figures)
         end
@@ -326,8 +327,7 @@ module IsoDoc
         end
 
         def read_presentation_options(document)
-          @english_note_paragraphs = english_note_paragraphs(document)
-          @table_caption_languages = table_caption_languages(document)
+          read_block_languages(document)
           # Reuse the localized multipart title composed by presentation XML.
           @drafting_explanation_title = document
             .at_xpath("//*[local-name()='gb-drafting-explanation-title']")&.text
@@ -338,13 +338,19 @@ module IsoDoc
             &.at_xpath("./*[local-name()='indexsect']")
         end
 
+        def read_block_languages(document)
+          @english_note_paragraphs = english_note_paragraphs(document)
+          @table_languages = caption_languages(document, "table")
+          @figure_languages = caption_languages(document, "figure")
+        end
+
         # The typed caption drops @language. Preserve presentation order for
         # the formatted captions and fall back to the semantic names.
-        def table_caption_languages(document)
-          document.xpath("//*[local-name()='table'][@id]").to_h do |table|
-            names = table.xpath("./*[local-name()='fmt-name']")
-            names = table.xpath("./*[local-name()='name']") if names.empty?
-            [table["id"], names.map { |name| name["language"] }]
+        def caption_languages(document, element)
+          document.xpath("//*[local-name()='#{element}'][@id]").to_h do |block|
+            names = block.xpath("./*[local-name()='fmt-name']")
+            names = block.xpath("./*[local-name()='name']") if names.empty?
+            [block["id"], names.map { |name| name["language"] }]
           end
         end
 
