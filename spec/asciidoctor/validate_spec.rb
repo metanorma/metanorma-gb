@@ -491,4 +491,17 @@ it "does not warn about normative reference that is GB" do
   expect(err_html).not_to include "non-ISO/IEC reference is allowed as normative"
 end
 
+it "does not run the ISO House Style text lints on GB text" do
+  FileUtils.rm_f "test.diagnostics.json"
+  Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)
+  #{VALIDATING_BLANK_HDR}
+
+  == Clause
+
+  The digest is 3F 78cd and the rate is 50%.
+  INPUT
+  expect(err_html).not_to include "no space between number and SI unit"
+  expect(err_html).not_to include "no space before percent sign"
+end
+
 end
