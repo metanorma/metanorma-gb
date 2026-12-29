@@ -45,7 +45,7 @@ module IsoDoc
               label = collect_all_text(primary).strip
               positions = @english_paragraphs.fetch(note.id, [])
               properties = note_properties(label, clause, numbered, positions)
-              leads = translations_for(positions, label, numbered)
+              leads = translations_for(note, positions, label, numbered)
               render_block(note, doc, properties, leads)
             end
           end
@@ -73,11 +73,22 @@ module IsoDoc
             end
           end
 
-          def translations_for(positions, label, numbered)
+          def translations_for(note, positions, label, numbered)
             return {} if positions.empty?
 
+            # With no Chinese paragraph to carry Word's number, the first
+            # English paragraph is the note body rather than a translation.
             english = english_note_properties(label, numbered)
-            positions.to_h { |index| [index, english] }
+            leads = positions.to_h { |index| [index, english] }
+            leads.delete(0) if numbered && all_english?(note, positions)
+            leads
+          end
+
+          def all_english?(note, positions)
+            children = body_children(note)
+            return false unless plain_paragraph?(children.first)
+
+            children.count { |child| plain_paragraph?(child) } == positions.size
           end
 
           def english_note_properties(label, numbered)

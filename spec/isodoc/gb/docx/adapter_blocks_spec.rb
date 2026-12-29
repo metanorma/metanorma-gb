@@ -217,6 +217,36 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
       end
     end
 
+    context "with an English-only body between bilingual notes" do
+      let(:source) do
+        super().sub(numbered_note, numbered_note + more_notes)
+      end
+
+      def more_notes
+        <<~XML
+          <note id="n4">#{bilingual_labels(3)}
+            <p language="en">Only English paragraph.</p>
+          </note>
+          <note id="n5">#{bilingual_labels(4)}
+            <p language="zh">带列表。</p>
+            <p language="en">With list.</p>
+          </note>
+        XML
+      end
+
+      def sequence_ids
+        first = bookmarked("n2").at_xpath("following-sibling::w:p[1]")
+        leads = [first, *%w[n3 n4 n5].map { |id| bookmarked(id) }]
+        leads.map { |p| p.at_xpath("w:pPr/w:numPr/w:numId/@w:val")&.value }
+      end
+
+      it "advances the clause sequence once for each of the four notes",
+         :aggregate_failures do
+        expect(sequence_ids.uniq).to match([/\A[1-9]\d*\z/])
+        expect(styled_paragraphs("n5", 2).last.last).to eq("NOTE 4: With list.")
+      end
+    end
+
     it "labels the English paragraph of a lone Chinese note" do
       english = style_for("note[@language=en]")
       expect(styled_paragraphs("n1", 2)).to eq([[style_for("note"), "单独的注。"],
