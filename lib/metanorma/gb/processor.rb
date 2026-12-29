@@ -68,7 +68,10 @@ module Metanorma
             :gb, presxml: false, html_engine: :document,
                  lang: lang,
                  script: options[:script] || "Latn",
-                 fonts: fonts.empty? ? nil : fonts
+                 fonts: fonts.empty? ? nil : fonts,
+                 **Metanorma::Core::HtmlSiteChrome.for_path(
+                   options[:htmlsitechrome]
+                 )
           ).convert(inname, isodoc_node, nil, outname)
         when :doc, :docx
           output_docx(isodoc_node || File.read(inname), outname)

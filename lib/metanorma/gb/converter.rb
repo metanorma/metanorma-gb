@@ -113,7 +113,8 @@ module Metanorma
                 lang: lang,
                 script: (node && html_extract_attributes(node)[:script]) ||
                   "Latn",
-                fonts: document_fonts(node)
+                fonts: document_fonts(node),
+                **Metanorma::Core::HtmlSiteChrome.options(node, @localdir)
         )
       end
 
