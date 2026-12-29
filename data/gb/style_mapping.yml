@@ -433,3 +433,86 @@ todo:
   标准文件_版本: "likely the add-in's revision marker; unused statically"
   标准文件_图表说明: "a figure/table descriptive line; candidates are the 关于单位的陈述 unit statement (9.7.4.1, 9.8.4) or a caption variant — no static usage"
   发布: "a character style beside 标准文件_发布 on the four non-national covers; unused statically"
+
+# TCS 2010 styleIds from reference-docs/gb-tcs2010/styles.txt.
+# Chapter headings are level 1. 一级 through 五级 are levels 2 through 6.
+paragraph_styles:
+  body_text: a # 段
+  clause_h1: a3 # 章标题
+  clause_h2: a0 # 一级条标题
+  clause_h3: a4 # 二级条标题
+  clause_h4: a8 # 三级条标题
+  clause_h5: ab # 四级条标题
+  clause_h6: ac # 五级条标题
+  clause_h2_untitled: affffe # 一级无
+  clause_h3_untitled: af3 # 二级无
+  clause_h4_untitled: affff3 # 三级无
+  clause_h5_untitled: affff7 # 四级无
+  clause_h6_untitled: affffd # 五级无
+
+  annex: aff7 # 附录标识
+  annex_title: aff8 # 附录标题
+  annex_h1: afff8 # 附录章标题
+  annex_h2: afff9 # 附录一级条标题
+  annex_h3: affb # 附录二级条标题
+  annex_h4: afff # 附录三级条标题
+  annex_h5: afff2 # 附录四级条标题
+  annex_h6: afff6 # 附录五级条标题
+  annex_h2_untitled: afffa # 附录一级无
+  annex_h3_untitled: affc # 附录二级无
+  annex_h4_untitled: afff0 # 附录三级无
+  annex_h5_untitled: afff3 # 附录四级无
+  annex_h6_untitled: afff7 # 附录五级无
+  annex_table_label: aff9 # 附录表标号
+  annex_table_title: affa # 附录表标题
+  annex_figure_label: afff4 # 附录图标号
+  annex_figure_title: afff5 # 附录图标题
+  annex_formula: affd # 附录公式
+  annex_formula_number: affe # 附录公式编号制表符
+
+  list_dash: a5 # 列项——（一级）
+  list_bullet: a6 # 列项●（二级）
+  list_diamond: af0 # 列项◆（三级）
+  list_alpha: af # 字母编号列项（一级）
+  list_decimal: aa # 数字编号列项（二级）
+  list_numbered: af1 # 编号列项（三级）
+  list_description: afffc # 列项说明
+  list_description_numbered: afffd # 列项说明数字编号
+  annex_list_alpha: afffb # 附录字母编号列项（一级）
+  annex_list_decimal: afff1 # 附录数字编号列项（二级）
+
+  note: ad # 注：
+  note_numbered: ae # 注×：
+  note_body: af4 # 注：（正文）
+  note_body_numbered: af5 # 注×：（正文）
+  example: a9 # 示例
+  example_numbered: af2 # 示例×：
+  example_first: affff6 # 首示例
+  example_content: afffff5 # 示例内容
+  example_following: affff5 # 示例后文字
+
+  foreword: affff2 # 前言、引言标题
+  introduction: affff2 # 前言、引言标题
+  bibliography_title: afc # 参考文献、索引标题
+  bibliography_entry: afb # 参考文献
+  toc_title: a7 # 目次、标准名称标题
+  toc_entry: afffe # 目次、索引正文
+
+  cover_standard_number: "1" # 封面标准号1
+  cover_standard_number_2: "2" # 封面标准号2
+  cover_title: aff1 # 封面标准名称
+  cover_title_en: aff2 # 封面标准英文名称
+  cover_equivalence: aff3 # 封面一致性程度标识
+  cover_replaces: aff0 # 封面标准代替信息
+  cover_draft_type: aff4 # 封面标准文稿类别
+  cover_editorial_info: aff5 # 封面标准文稿编辑信息
+  cover_body: aff6 # 封面正文
+  cover_issuer: afe # 发布部门
+  cover_publication_date: aff # 发布日期
+  cover_implementation_date: affff4 # 实施日期
+  cover_classification: affffc # 文献分类号
+  header: afa # 标准书眉一
+  header_odd: a2 # 标准书眉_奇数页
+  header_even: af9 # 标准书眉_偶数页
+
+character_styles: {}

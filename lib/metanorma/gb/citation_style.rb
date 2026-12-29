@@ -9,8 +9,8 @@ module Metanorma
     # one per document language.
     class CitationStyle < ::Relaton::Render::General
       STYLES = {
-        "zh" => File.join(__dir__, "gb-style-zh.yml"),
-        "en" => File.join(__dir__, "gb-style-en.yml"),
+        "zh" => File.join(__dir__, "gb-style-zh.yml").freeze,
+        "en" => File.join(__dir__, "gb-style-en.yml").freeze,
       }.freeze
 
       # GB/T 7714—2015 separates citation fields with the half-width forms

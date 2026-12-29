@@ -44,6 +44,26 @@ type="presentation" flavor="gb">
     expect(entry.renderers[:html].call(nil)).to eq(Metanorma::Gb::Html::Renderer)
   end
 
+  context "with a table long enough to span PDF pages" do
+    let(:xml) do
+      rows = (1..80).map { |i| "<tr><td>Sample #{i}</td></tr>" }
+      super().sub("</clause>", <<~XML)
+        <table id="samples">
+          <fmt-name><span class="fmt-caption-label">Table 1</span> Specimens</fmt-name>
+          <thead><tr><th>Sample ID</th></tr></thead>
+          <tbody>#{rows.join}</tbody>
+        </table>
+        </clause>
+      XML
+    end
+
+    it "omits the continuation caption in HTML", :aggregate_failures do
+      expect(page.at("table").text).to include("Sample ID", "Sample 80")
+      expect(page.at("body").text).to include("Table 1")
+      expect(page.at("body").text).not_to match(/\(continued\)|（续）/)
+    end
+  end
+
   ["GB/T 20223—2026", "GB/T 20223"].each do |doc_id|
     context "with document number #{doc_id}" do
       let(:xml) do
