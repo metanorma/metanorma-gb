@@ -10,6 +10,58 @@ module IsoDoc
   module Gb
     module Docx
       module Renderers
+        # The TCS styles supply a label unless presentation XML already
+        # carries one. ISO keeps that label with the first body paragraph.
+        module BlockLabel
+          private
+
+          def with_inline_label(node, doc, key)
+            key = :note if key == :note_indent
+            if !node.autonum.to_s.empty? || label_text(node)&.match?(/\d/)
+              key = :"#{key}_numbered"
+            end
+            super
+          end
+
+          def append_label(para, text, **)
+            para.numbering(0) if text
+            super
+          end
+        end
+
+        class Note < IsoDoc::Iso::Docx::Renderers::NoteRenderer
+          include BlockLabel
+        end
+
+        class Example < IsoDoc::Iso::Docx::Renderers::ExampleRenderer
+          include BlockLabel
+        end
+
+        class References < IsoDoc::Iso::Docx::Renderers::ReferencesRenderer
+          private
+
+          def render_heading(section, doc)
+            return super if @context.in_normative
+
+            title = section.fmt_title || section.title
+            return unless title
+
+            para = build_paragraph(:bibliography_title)
+            with_bookmark(section, para) do
+              @inline_renderer.render_heading(title, para)
+            end
+            doc << para
+          end
+        end
+
+        class BibliographyEntry < IsoDoc::Iso::Docx::Renderers::BibliographyRenderer
+          private
+
+          def bib_item_style
+            @resolver.paragraph_style(:bibliography_entry)
+          end
+        end
+
         # Standalone block renderer; the walker supplies a stable clause or
         # figure/table scope, including when returning from a nested clause.
         class BlocksRenderer

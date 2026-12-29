@@ -39,6 +39,20 @@ module IsoDoc
           paragraph_style(:body_text)
         end
 
+        def image_paragraph_style(_width)
+          context_body_style
+        end
+
+        def list_num_id(key)
+          @list_num_ids ||= Numbering.template_ids(
+            StyleMapping.template_path,
+            mapping.fetch("paragraph_styles").slice(
+              "list_dash", "list_alpha", "annex_list_alpha"
+            ),
+          )
+          @list_num_ids.fetch(key)
+        end
+
         def heading_style(depth, annex: false, unnumbered: false)
           level = depth.to_i.clamp(1, 6)
           family = annex ? "annex" : "clause"

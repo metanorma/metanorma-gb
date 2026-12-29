@@ -471,6 +471,9 @@ paragraph_styles:
   annex_formula: affd # 附录公式
   annex_formula_number: affe # 附录公式编号制表符
 
+  table_title: afffff # 正文表标题
+  figure_title: afffff1 # 正文图标题
+
   list_dash: a5 # 列项——（一级）
   list_bullet: a6 # 列项●（二级）
   list_diamond: af0 # 列项◆（三级）
@@ -496,6 +499,7 @@ paragraph_styles:
   introduction: affff2 # 前言、引言标题
   bibliography_title: afc # 参考文献、索引标题
   bibliography_entry: afb # 参考文献
+  biblio_description: a # 段
   toc_title: a7 # 目次、标准名称标题
   toc_entry: afffe # 目次、索引正文
 

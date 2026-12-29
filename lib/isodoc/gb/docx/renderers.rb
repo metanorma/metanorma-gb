@@ -9,6 +9,14 @@ module IsoDoc
         autoload :Clause, "#{__dir__}/renderers/clause"
         autoload :Paragraph, "#{__dir__}/renderers/paragraph"
         autoload :Sections, "#{__dir__}/renderers/sections"
+        autoload :Note, "#{__dir__}/renderers/blocks"
+        autoload :Example, "#{__dir__}/renderers/blocks"
+        autoload :References, "#{__dir__}/renderers/blocks"
+        autoload :BibliographyEntry, "#{__dir__}/renderers/blocks"
+        autoload :OrderedList, "#{__dir__}/renderers/order"
+        autoload :UnorderedList, "#{__dir__}/renderers/order"
+        autoload :Table, "#{__dir__}/renderers/table"
+        autoload :Figure, "#{__dir__}/renderers/table"
       end
     end
   end

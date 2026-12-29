@@ -8,7 +8,7 @@ module IsoDoc
 
         def render(root, doc)
           SectionManager.with_body_style(doc, @resolver.context_body_style) do
-            %i[preface sections annex].each do |part|
+            %i[preface sections annex bibliography].each do |part|
               @walker.walk_attribute(root, part, doc)
             end
           end
