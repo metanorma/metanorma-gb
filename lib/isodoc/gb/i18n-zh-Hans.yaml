@@ -113,6 +113,8 @@ keyboard_shortcuts: 键盘快捷键
 shortcuts_title: 快捷键 (?)
 shortcuts: 快捷键
 "reading_mode_banner": "阅读模式 — 按 <kbd>R</kbd> 或点击"
+reader_mode_prefix: 阅读模式 — 按
+reader_mode_suffix: 或点击
 exit: 退出
 "generated_by": "由 <strong>Metanorma</strong> 生成 &mdash; {{ generated_at }}"
 search_placeholder: 搜索…
