@@ -47,6 +47,16 @@ module Metanorma
       # profile; the RNG pass went with them.
       def model_validate(_doc); end
 
+      # GB/T 1.1-2020 sets the presentation rules for GB standards; the
+      # ISO House Style text lints inherited from Iso::Validate are ISO
+      # conventions and misfire on GB text: "50%" has no space before the
+      # percent sign in Chinese typography, hex byte strings such as
+      # "3F"/"78cd" read as number + SI unit (F, cd), and dotted initials
+      # in author names ("C.J") trip the abbreviation lint. The structural
+      # guides (examples/notes may not contain requirements) and the GB
+      # rules (issuer, prefix, bilingual terms, ...) are unaffected.
+      def style(_node, _text); end
+
       def bibdata_validate(doc)
         doctype_validate(doc)
         script_validate(doc)
