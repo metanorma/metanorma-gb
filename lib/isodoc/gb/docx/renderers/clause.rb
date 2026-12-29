@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "isodoc/iso/docx"
+require_relative "../renderers"
 require_relative "../numbering"
 require_relative "../../set2025"
 
@@ -8,6 +9,49 @@ module IsoDoc
   module Gb
     module Docx
       module Renderers
+        # TCS headings use the template's own multilevel numbering.
+        class Clause < IsoDoc::Iso::Docx::Renderers::ClauseRenderer
+          include Base
+
+          def title_style_for(section)
+            # ISO counts the annex itself. Its first TCS clause is a chapter.
+            depth = @context.section_depth
+            depth -= 1 if @context.in_annex
+            heading_style(depth, unnumbered: section.unnumbered)
+          end
+
+          private
+
+          def render_untitled_section(section, doc)
+            return super unless section.unnumbered
+            return super unless first_child_paragraph?(section)
+
+            style = title_style_for(section)
+            names = untitled_bookmark_names(section)
+            @inline_renderer.with_unnumbered_clause(style, names) do
+              walk_children(section, doc)
+            end
+          end
+
+          def render_section_title(section, doc)
+            @unnumbered = section.unnumbered
+            super
+          ensure
+            @unnumbered = false
+          end
+
+          # Even the 无 styles inherit numbering in the TCS template.
+          def suppress_number(para)
+            return super unless @unnumbered
+
+            para.numbering(0)
+          end
+
+          def introduction_clause_style
+            nil # TCS has no separate introduction clause styles.
+          end
+        end
+
         # Reuse ISO's inline traversal with an explicit numbering decision
         # for heading styles that belong to the GB templates.
         class HeadingInlineRenderer < IsoDoc::Iso::Docx::InlineRenderer

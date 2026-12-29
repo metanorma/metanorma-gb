@@ -438,6 +438,7 @@ todo:
 # Chapter headings are level 1. 一级 through 五级 are levels 2 through 6.
 paragraph_styles:
   body_text: a # 段
+  footnote_text: FootnoteText # footnote text
   clause_h1: a3 # 章标题
   clause_h2: a0 # 一级条标题
   clause_h3: a4 # 二级条标题
