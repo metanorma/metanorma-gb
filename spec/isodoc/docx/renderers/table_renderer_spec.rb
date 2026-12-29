@@ -129,6 +129,24 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::TableRenderer do # rubocop:disable R
       expect(paragraphs(styled_xml)).to eq(expected_paragraphs)
     end
 
+    def bilingual_table
+      captions = <<~XML
+        <fmt-name language="zh">表 1 — 数据</fmt-name>
+        <fmt-name language="en">Table 1 — Data</fmt-name>
+      XML
+      Lutaml::Model::AdapterScope.with(xml: :nokogiri) do
+        render_table(content.sub("</name>", "</name>#{captions}"))
+      end
+    end
+
+    it "styles the Chinese and English formatted captions separately" do
+      expected = [
+        [style_id("标准文件_正文表标题"), "表 1 — 数据"],
+        [style_id("标准文件_正文英文表标题"), "Table 1 — Data"],
+      ]
+      expect(paragraphs(bilingual_table).first(2)).to eq(expected)
+    end
+
     it "uses the annex caption style in annexes" do
       result = context.with_annex { render_table(content) }
       expect(paragraphs(result).first)

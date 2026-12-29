@@ -5,6 +5,7 @@ require "metanorma/document"
 require "isodoc/iso/docx"
 require "yaml"
 require_relative "../../set2025"
+require_relative "captions"
 
 module IsoDoc
   module Gb
@@ -12,21 +13,29 @@ module IsoDoc
       module Renderers
         # SET 2025 styles with ISO table layout and repeating header rows.
         class TableRenderer < IsoDoc::Iso::Docx::Renderers::TableRenderer
+          include Captions
+
           DATA_DIR = File.expand_path("../../../../../data/gb", __dir__).freeze
 
-          def initialize(template: Set2025.template_for, **)
+          def initialize(template: Set2025.template_for,
+                         caption_languages: {}, **)
             super(**)
+            @caption_languages = caption_languages || {}
             @constructs = load_data("style_mapping").fetch("constructs")
+            @paragraph_styles = paragraph_styles(template)
+          end
+
+          private
+
+          def paragraph_styles(template)
             inventory = load_data("style_inventory").fetch("templates")
               .find { |entry| entry.fetch("file") == template.file }
-            @paragraph_styles = inventory.fetch("styles").filter_map do |style|
+            inventory.fetch("styles").filter_map do |style|
               next unless style.fetch("type") == "paragraph"
 
               [style.fetch("name"), style.fetch("id")]
             end.to_h
           end
-
-          private
 
           def load_data(name)
             YAML.safe_load_file(File.join(DATA_DIR, "#{name}.yml"))
@@ -42,14 +51,7 @@ module IsoDoc
           end
 
           def render_table_name(table, doc)
-            name = table.fmt_name || table.name
-            return unless name
-
-            key = @context.in_annex ? "annex/table/name" : "table/name"
-            para = build_paragraph(construct_style(key))
-            para.numbering(0) if table.fmt_name || table.unnumbered
-            with_bookmark(table, para) { @inline_renderer.render(name, para) }
-            doc << para
+            render_captions(table, doc, "table/name")
           end
 
           def render_table_row(table_row, tbl, row_type, spans)

@@ -143,21 +143,22 @@ module IsoDoc
 
         def register_table_figure(registry)
           components = Metanorma::Document::Components
-          registry.register(components::Tables::TableBlock,
-                            new_renderer(Renderers::TableRenderer,
-                                         template: term_template))
-          registry.register(
-            components::AncillaryBlocks::FigureBlock,
-            new_renderer(Renderers::FigureRenderer,
-                         template: term_template,
-                         image_renderer: @image_renderer.method(:call)),
-          )
+          tables = new_renderer(Renderers::TableRenderer,
+                                template: term_template,
+                                caption_languages: @table_languages)
+          registry.register(components::Tables::TableBlock, tables)
+          figures = new_renderer(Renderers::FigureRenderer,
+                                 template: term_template,
+                                 caption_languages: @figure_languages,
+                                 image_renderer: @image_renderer.method(:call))
+          registry.register(components::AncillaryBlocks::FigureBlock, figures)
         end
 
         def register_notes_examples(registry, template)
           components = Metanorma::Document::Components
           blocks = new_renderer(Renderers::BlocksRenderer,
-                                document: @document, template: template)
+                                document: @document, template: template,
+                                english_paragraphs: @english_note_paragraphs)
           scope = -> { @block_scopes.last&.object_id }
           numbered = method(:numbered_block?)
           registry.register(components::Blocks::NoteBlock,
@@ -169,7 +170,8 @@ module IsoDoc
         # The presentation label carries a number only when isodoc numbered
         # the block (注 1 / 示例 1); a lone note or example is unnumbered.
         def numbered_block?(block)
-          collect_all_text(attribute_value(block, :fmt_name)).match?(/\d/)
+          primary = Array(attribute_value(block, :fmt_name)).first
+          collect_all_text(primary).match?(/\d/)
         end
 
         def dispatch(node, doc)
@@ -187,11 +189,7 @@ module IsoDoc
 
         def build_zone_renderers
           super
-          @preface_renderer = IsoDoc::Iso::Docx::PrefaceRenderer.new(
-            resolver: @resolver, context: @context,
-            inline_renderer: @inline_renderer,
-            walker: PrefaceWalker.new(@walker, method(:block_scope))
-          )
+          @preface_renderer = scoped_preface_renderer
           @indexsect_renderer = IndexEntry.new(
             Renderers::IndexsectRenderer.new(
               inline_renderer: @inline_renderer, context: @context,
@@ -199,6 +197,14 @@ module IsoDoc
             ),
             @indexsect_renderer,
             -> { @indexsect },
+          )
+        end
+
+        def scoped_preface_renderer
+          IsoDoc::Iso::Docx::PrefaceRenderer.new(
+            resolver: @resolver, context: @context,
+            inline_renderer: @inline_renderer,
+            walker: PrefaceWalker.new(@walker, method(:block_scope))
           )
         end
 
@@ -321,6 +327,7 @@ module IsoDoc
         end
 
         def read_presentation_options(document)
+          read_block_languages(document)
           # Reuse the localized multipart title composed by presentation XML.
           @drafting_explanation_title = document
             .at_xpath("//*[local-name()='gb-drafting-explanation-title']")&.text
@@ -329,6 +336,36 @@ module IsoDoc
             .at_xpath("//*[local-name()='doc-toc-heading-levels']")&.text == "0"
           @indexsect = document.root
             &.at_xpath("./*[local-name()='indexsect']")
+        end
+
+        def read_block_languages(document)
+          @english_note_paragraphs = english_note_paragraphs(document)
+          @table_languages = caption_languages(document, "table")
+          @figure_languages = caption_languages(document, "figure")
+        end
+
+        # The typed caption drops @language. Preserve presentation order for
+        # the formatted captions and fall back to the semantic names.
+        def caption_languages(document, element)
+          document.xpath("//*[local-name()='#{element}'][@id]").to_h do |block|
+            names = block.xpath("./*[local-name()='fmt-name']")
+            names = block.xpath("./*[local-name()='name']") if names.empty?
+            [block["id"], names.map { |name| name["language"] }]
+          end
+        end
+
+        # The presentation captions are per language, while their paragraphs
+        # can be interleaved. Keep the paragraph positions within each note.
+        def english_note_paragraphs(document)
+          notes = "//*[local-name()='note'][@id]" \
+                  "[*[local-name()='fmt-name'][@language='en']]"
+          path = "./*[local-name()='p'] | " \
+                 "./*[local-name()='semx']/*[local-name()='p']"
+          document.xpath(notes).to_h do |note|
+            languages = note.xpath(path).map { |para| para["language"] }
+            positions = languages.each_index.select { |i| languages[i] == "en" }
+            [note["id"], positions]
+          end
         end
       end
     end

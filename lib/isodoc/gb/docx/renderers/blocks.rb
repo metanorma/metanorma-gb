@@ -4,6 +4,7 @@ require "metanorma/iso/document"
 require "uniword"
 require "isodoc/iso/docx"
 require_relative "../numbering"
+require_relative "../../i18n"
 
 module IsoDoc
   module Gb
@@ -15,23 +16,37 @@ module IsoDoc
           include IsoDoc::Iso::Docx::Renderers::Base
           include IsoDoc::Iso::Docx::Renderers::NoteContent
 
-          def initialize(document:, template: "national", **)
+          def initialize(document:, template: "national",
+                         english_paragraphs: {}, **)
             super(**)
+            @english_paragraphs = english_paragraphs || {}
             @numbering = document.model.numbering_configuration
             @numbering_resolver = Numbering.new(template: template)
+            load_styles(template)
+            @instances = {}
+          end
+
+          def load_styles(template)
             inventory = YAML.safe_load_file(
               File.join(Numbering::DATA_DIR, "style_inventory.yml"),
             ).fetch("templates").find { |entry| entry.fetch("key") == template }
             @styles = inventory.fetch("styles").to_h do |style|
               [style.fetch("name"), style]
             end
-            @instances = {}
+            @constructs = YAML.safe_load_file(
+              File.join(Numbering::DATA_DIR, "style_mapping.yml"),
+            ).fetch("constructs")
           end
+          private :load_styles
 
           def render_note(note, doc, clause:, numbered: true)
             @context.with_note do
-              render_block(note, doc,
-                           block_properties("note", clause, numbered))
+              primary = Array(note.fmt_name).first
+              label = collect_all_text(primary).strip
+              positions = @english_paragraphs.fetch(note.id, [])
+              properties = note_properties(label, clause, numbered, positions)
+              leads = translations_for(note, positions, label, numbered)
+              render_block(note, doc, properties, leads)
             end
           end
 
@@ -49,6 +64,45 @@ module IsoDoc
           end
 
           private
+
+          def note_properties(label, clause, numbered, positions)
+            if positions.empty? && label.match?(/\A(?:英文注|NOTE\b)/i)
+              english_note_properties(label, numbered)
+            else
+              block_properties("note", clause, numbered)
+            end
+          end
+
+          def translations_for(note, positions, label, numbered)
+            return {} if positions.empty?
+
+            # A numbered English-only body must advance the Word sequence.
+            return {} if numbered && all_english?(note, positions)
+
+            { positions.first => english_note_properties(label, numbered) }
+          end
+
+          def all_english?(note, positions)
+            children = body_children(note)
+            return false unless plain_paragraph?(children.first)
+
+            children.count { |child| plain_paragraph?(child) } == positions.size
+          end
+
+          def english_note_properties(label, numbered)
+            key = numbered ? "note[numbered]" : "note"
+            name = @constructs.key("#{key}[@language=en]")
+            style = @styles.fetch(name)
+            { style_id: style.fetch("id"), num_id: 0, ilvl: 0,
+              label: english_note_label(label),
+              continuation: continuation_style("note", numbered) }
+          end
+
+          def english_note_label(label)
+            @english ||= IsoDoc::Gb::I18n.new("en", "Latn").get
+            title = [@english.fetch("note"), label[/\d+/]].compact.join(" ")
+            title + @english.fetch("note_delimiter")
+          end
 
           def block_properties(family, scope, numbered)
             resolved = if numbered
@@ -106,14 +160,31 @@ module IsoDoc
             )
           end
 
-          def render_block(node, doc, properties)
+          def render_block(node, doc, properties, leads = {})
             children = body_children(node)
             lead = children.shift if plain_paragraph?(children.first)
-            para = build_paragraph(properties.fetch(:style_id))
-            para.numbering(properties.fetch(:num_id), properties.fetch(:ilvl))
+            first = leads[0] if lead
+            para = lead_paragraph(first || properties)
+            defer_primary_lead(node, leads, properties) if first
             anchor_paragraph(node, para)
             append_paragraph(lead, doc, para)
-            children.each { |child| render_child(child, doc, properties) }
+            offset = lead ? 1 : 0
+            render_children(children, doc, properties, leads, offset)
+          end
+
+          # Skip all opening English paragraphs, including continuations.
+          def defer_primary_lead(note, leads, properties)
+            positions = @english_paragraphs.fetch(note.id)
+            index = 1
+            index += 1 while positions.include?(index)
+            leads[index] = properties
+          end
+
+          def lead_paragraph(properties)
+            para = build_paragraph(properties.fetch(:style_id))
+            para.numbering(properties.fetch(:num_id), properties.fetch(:ilvl))
+            para << properties[:label] if properties[:label]
+            para
           end
 
           def body_children(node)
@@ -122,12 +193,22 @@ module IsoDoc
             end
           end
 
-          def render_child(child, doc, properties)
-            return @walker.dispatch(child, doc) unless plain_paragraph?(child)
+          def render_children(children, doc, properties, leads, index)
+            children.each do |child|
+              next @walker.dispatch(child, doc) unless plain_paragraph?(child)
+
+              para = child_paragraph(properties, leads[index])
+              append_paragraph(child, doc, para)
+              index += 1
+            end
+          end
+
+          def child_paragraph(properties, lead)
+            return lead_paragraph(lead) if lead
 
             para = build_paragraph(properties.fetch(:continuation))
             para.numbering(0)
-            append_paragraph(child, doc, para)
+            para
           end
 
           def append_paragraph(node, doc, para)

@@ -3,16 +3,21 @@
 require "yaml"
 require "isodoc/iso/docx"
 require_relative "../../set2025"
+require_relative "captions"
 
 module IsoDoc
   module Gb
     module Docx
       module Renderers
         class FigureRenderer < IsoDoc::Iso::Docx::Renderers::FigureRenderer
+          include Captions
+
           DATA_DIR = File.expand_path("../../../../../data/gb", __dir__).freeze
 
-          def initialize(template: Set2025.template_for, **)
+          def initialize(template: Set2025.template_for,
+                         caption_languages: {}, **)
             super(**)
+            @caption_languages = caption_languages || {}
             @constructs = load_data("style_mapping").fetch("constructs")
             @paragraph_styles = paragraph_styles(template)
           end
@@ -46,40 +51,7 @@ module IsoDoc
           end
 
           def render_name(figure, doc)
-            primary, english = Array(figure.name)
-            formatted, formatted_english = Array(figure.fmt_name)
-            # A subfigure has no unnumbered attribute.
-            unnumbered = attribute_value(figure, :unnumbered)
-            render_primary_name(formatted || primary, figure, doc,
-                                unnumbered: formatted || unnumbered)
-            render_english_name(
-              formatted_english || english, doc,
-              unnumbered: formatted_english || unnumbered
-            )
-          end
-
-          def render_primary_name(name, figure, doc, unnumbered:)
-            return unless name
-
-            key = @context.in_annex ? "annex/figure/name" : "figure/name"
-            para = build_paragraph(construct_style(key))
-            para.numbering(0) if unnumbered
-            with_bookmark(figure, para) { @inline_renderer.render(name, para) }
-            doc << para
-          end
-
-          # The typed model keeps both names in Chinese-first order,
-          # but drops the language attributes.
-          def render_english_name(name, doc, unnumbered:)
-            return unless name
-
-            style = construct_style("figure/name[@language=en]")
-            return unless style
-
-            para = build_paragraph(style)
-            para.numbering(0) if unnumbered
-            @inline_renderer.render(name, para)
-            doc << para
+            render_captions(figure, doc, "figure/name")
           end
 
           def render_notes(figure, doc)
