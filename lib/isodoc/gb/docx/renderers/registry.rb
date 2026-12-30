@@ -18,13 +18,22 @@ module IsoDoc
           private
 
           def register_sections(**)
-            register(Model::Sections::Preface,
-                     IsoDoc::Iso::Docx::PrefaceRenderer.new(**))
+            register(Model::Sections::Preface, Preface.new(**))
             register(Model::Sections::Body, Sections.new(**))
             register(Model::Sections::Annex,
                      IsoDoc::Iso::Docx::Renderers::AnnexRenderer.new(**))
             register(Metanorma::Iso::Document::Sections::IsoClauseSection,
                      Clause.new(**))
+            register_terms(**)
+          end
+
+          def register_terms(**)
+            register(Metanorma::Iso::Document::Sections::IsoTermsSection,
+                     Terms.new(**))
+            register(Metanorma::Iso::Document::Terms::IsoTerm, Term.new(**))
+            register(Metanorma::Standoc::Document::Sections::DefinitionSection,
+                     Definitions.new(**))
+            register(Components::Lists::DefinitionList, DefinitionList.new(**))
           end
 
           def register_blocks(**)

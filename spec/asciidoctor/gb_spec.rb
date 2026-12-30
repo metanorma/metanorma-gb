@@ -1283,7 +1283,10 @@ RSpec.describe Metanorma::Gb do
 
     private
 
+    # Relaton asks api.relaton.org before the flavor's own lookup, which
+    # would bypass this mock and return live data.
     def mock_gbbib_get_123(lang)
+      allow(Relaton::Db.configuration).to receive(:use_api).and_return(false)
       expect(Relaton::Gb::Bibliography).to receive(:get).with(anything, anything, anything) do
         Relaton::Gb::Item.from_xml(GBT20223)
       end

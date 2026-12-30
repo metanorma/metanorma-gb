@@ -41,7 +41,9 @@
     <introduction id="intro"><fmt-title>引言</fmt-title></introduction>
   </preface>
   <sections><clause id="scope"><fmt-title>1<tab/>范围</fmt-title></clause></sections>
-  <annex id="a" obligation="normative"/>
-  <annex id="b" obligation="informative"/>
-  <bibliography><references id="refs" normative="false"/></bibliography>
+  <annex id="a" obligation="normative"><fmt-title>试验方法</fmt-title></annex>
+  <annex id="b" obligation="informative"><fmt-title>取样示例</fmt-title></annex>
+  <bibliography>
+    <references id="refs" normative="false"><fmt-title>参考文献</fmt-title></references>
+  </bibliography>
 </metanorma>

@@ -13,6 +13,20 @@ module IsoDoc
             with_clause_number(nil, names, &)
           end
         end
+
+        private
+
+        # A bare number and tab can stand in for the caption spans. Drop
+        # them only when Word supplies the number, leaving the TOC intact.
+        def render_heading_ordered(node, para)
+          number, tab = node.element_order
+          return super unless tab&.name == "tab" && number.text? &&
+            number.text_content.match?(/\A\d+(?:\.\d+)*\z/)
+
+          title = node.dup
+          title.element_order = node.element_order.drop(2)
+          super(title, para)
+        end
       end
     end
   end
