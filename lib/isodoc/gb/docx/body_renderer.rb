@@ -11,6 +11,9 @@ module IsoDoc
             %i[preface sections annex].each do |part|
               @walker.walk_attribute(root, part, doc)
             end
+            @context.with_bibliography do
+              @walker.walk_attribute(root, :bibliography, doc)
+            end
           end
         end
       end

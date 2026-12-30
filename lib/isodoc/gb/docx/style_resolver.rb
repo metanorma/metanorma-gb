@@ -39,6 +39,19 @@ module IsoDoc
           paragraph_style(:body_text)
         end
 
+        def image_paragraph_style(_width)
+          context_body_style
+        end
+
+        def list_num_id(key)
+          label_num_ids.fetch(paragraph_style(key))
+        end
+
+        def label_indent(style_id, level = 0)
+          @indents ||= Numbering.template_indents(StyleMapping.template_path)
+          @indents.fetch(label_num_ids.fetch(style_id)).fetch(level)
+        end
+
         def heading_style(depth, annex: false, unnumbered: false)
           level = depth.to_i.clamp(1, 6)
           family = annex ? "annex" : "clause"
@@ -58,6 +71,19 @@ module IsoDoc
         # ISO suppresses presentation labels when Word supplies the number.
         def auto_numbered_style?(id)
           @numbered_headings.include?(id)
+        end
+
+        private
+
+        def label_num_ids
+          @label_num_ids ||= Numbering.template_ids(
+            StyleMapping.template_path,
+            mapping.fetch("paragraph_styles").slice(
+              "list_dash", "list_alpha", "list_decimal", "list_numbered",
+              "annex_list_alpha", "annex_list_decimal",
+              "note", "note_numbered", "example", "example_numbered"
+            ),
+          ).transform_keys { |key| paragraph_style(key) }
         end
       end
     end

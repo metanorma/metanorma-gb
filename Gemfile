@@ -2,11 +2,6 @@ source "https://rubygems.org"
 
 gemspec
 
-# metanorma-iso 3.5.57 on rubygems predates the metanorma ~> 3.0.1
-# migration (metanorma/metanorma-iso#2046); pin the migrated branch
-# until the post-migration release publishes.
-gem "metanorma-iso", "~> 3.5.58"
-
 gem "rake"
 gem "rspec"
 gem "rubocop"

@@ -10,6 +10,131 @@ module IsoDoc
   module Gb
     module Docx
       module Renderers
+        # The TCS styles supply a label unless presentation XML already
+        # carries one. ISO keeps that label with the first body paragraph.
+        module BlockLabel
+          private
+
+          def with_inline_label(node, doc, key)
+            key = :note if key == :note_indent
+            if !node.autonum.to_s.strip.empty? || label_number?(node.fmt_name)
+              key = :"#{key}_numbered"
+            end
+            super
+          end
+
+          # The number can sit directly in fmt-name or in a caption span.
+          # A semx for the author's title can contain digits of its own.
+          def label_number?(label)
+            number = attribute_collection(label, :semx).any? do |part|
+              part.element_attr == "autonum" &&
+                !collect_all_text(part).strip.empty?
+            end
+            number || attribute_collection(label, :span).any? do |span|
+              label_number?(span)
+            end
+          end
+
+          def append_label(para, text, **)
+            if text
+              para.numbering(0)
+              para.indent(**@resolver.label_indent(para.style.value))
+            end
+            super
+          end
+        end
+
+        class Note < IsoDoc::Iso::Docx::Renderers::NoteRenderer
+          include BlockLabel
+        end
+
+        class Example < IsoDoc::Iso::Docx::Renderers::ExampleRenderer
+          include BlockLabel
+
+          private
+
+          # Cell examples can contain text directly, without a wrapping p.
+          # Give it the same label and style as an explicit paragraph.
+          def block_children(node)
+            body = node.class.attributes.keys - LABEL_ATTRS
+            children = each_ordered_element(node, allow_filter: body)
+            children.filter_map do |type, child|
+              next child if type == :element
+
+              PLAIN_PARAGRAPH_CLASS.new(text: [child]) unless child.strip.empty?
+            end
+          end
+        end
+
+        class References < IsoDoc::Iso::Docx::Renderers::ReferencesRenderer
+          def initialize(**)
+            super
+            @clause = Clause.new(**)
+          end
+
+          def render(section, doc)
+            # ISO enters the bibliography context for every references section.
+            # Check its parent first to distinguish a group from a body section.
+            @grouped = @context.in_bibliography &&
+              @context.section_depth.positive?
+            super
+          end
+
+          private
+
+          def render_heading(section, doc)
+            if @context.in_normative
+              return @clause.render_section_title(section, doc)
+            end
+
+            title = section.fmt_title || section.title
+            return unless title
+
+            para = bibliography_heading
+            with_bookmark(section, para) do
+              @inline_renderer.render_heading(title, para)
+            end
+            doc << para
+          end
+
+          def bibliography_heading
+            return build_paragraph(:bibliography_title) unless @grouped
+
+            style = @resolver.heading_style(@context.section_depth)
+            para = build_paragraph(style)
+            para.numbering(0)
+            para
+          end
+        end
+
+        class BibliographyEntry < IsoDoc::Iso::Docx::Renderers::BibliographyRenderer
+          def render(bibitem, doc)
+            return if bibitem.hidden
+
+            super
+          end
+
+          private
+
+          def bib_item_style
+            @resolver.paragraph_style(:bibliography_entry)
+          end
+
+          # TCS gives 参考文献 the same pagination and outline as its title.
+          # Explicit off values override the style even when Word inherits it.
+          def render_bib_entry_content(bibitem, para)
+            props = para.model.properties
+            props.keep_next_wrapper =
+              Uniword::Properties::KeepNext.new(val: false)
+            props.page_break_before_wrapper =
+              Uniword::Properties::PageBreakBefore.new(val: false)
+            para.outline_level = Uniword::Properties::OutlineLevel.new(value: 9)
+            para.align = "both"
+            para.spacing(before: 0, after: 0)
+            super
+          end
+        end
+
         # Standalone block renderer; the walker supplies a stable clause or
         # figure/table scope, including when returning from a nested clause.
         class BlocksRenderer

@@ -14,9 +14,22 @@ module IsoDoc
           include Base
 
           def title_style_for(section)
+            if @context.in_bibliography && !@context.in_normative &&
+                @context.section_depth == 1
+              return @resolver.paragraph_style(:bibliography_title)
+            end
+
             introduction_clause_style || heading_style(
               @context.section_depth, unnumbered: section.unnumbered
             )
+          end
+
+          # References also render a clause heading at their current depth.
+          def render_section_title(section, doc)
+            @unnumbered = section.unnumbered
+            super
+          ensure
+            @unnumbered = false
           end
 
           private
@@ -44,13 +57,6 @@ module IsoDoc
             { style_id: heading_style(@context.section_depth, unnumbered: true),
               num_id: section.unnumbered ? 0 : heading_num_id,
               ilvl: section.unnumbered ? 0 : heading_level }
-          end
-
-          def render_section_title(section, doc)
-            @unnumbered = section.unnumbered
-            super
-          ensure
-            @unnumbered = false
           end
 
           # All TCS heading styles inherit level zero. Only a body chapter

@@ -1,0 +1,74 @@
+= 测量方法
+:docnumber: 99999
+:language: zh
+:script: Hans
+:scope: national
+:prefix: GB
+:mandate: recommended
+:topic: basic
+:title-main-zh: 测量方法
+:title-main-en: Measurement methods
+:nodoc:
+:no-isobib:
+:no-relaton:
+
+== 范围
+
+本文件规定了测量方法。
+
+NOTE: 单注。
+
+.2020年计算
+[example]
+====
+单例。
+====
+
+== 要求
+
+NOTE: 第一注。
+
+NOTE: 第二注。
+
+.计算
+[example]
+====
+第一例。
+====
+
+[example]
+====
+第二例。
+====
+
+== 方法
+
+.年度计算
+[example]
+====
+年度例。
+====
+
+== 结果
+
+[example]
+====
+无标题例。
+
+例段二。
+
+. 例内列项
+====
+
+例后正文。
+
+. 甲项
+.. 甲子项
+... 甲孙项
+
+[bibliography]
+== 参考文献
+
+* [[[ref1,GB/T 2]]], _其他_
+* [[[hid,hidden(GB/T 9)]]], _隐藏_
+* [[[ref3,1]]], 作者. _书_
