@@ -60,6 +60,26 @@ RSpec.describe IsoDoc::Gb::Docx::Walker do # rubocop:disable RSpec/SpecFilePathF
     end
   end
 
+  context "with a hidden normative reference" do
+    let(:xml) do
+      <<~XML
+        <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="gb">
+          <sections><references normative="true"><title>规范性引用文件</title>
+            <bibitem hidden="true"><biblio-tag>GB/T 9</biblio-tag>
+              <note>隐藏说明</note>
+            </bibitem>
+            <bibitem hidden="false"><biblio-tag>GB/T 2</biblio-tag></bibitem>
+          </references></sections>
+        </metanorma>
+      XML
+    end
+
+    it "omits both the hidden entry and its note" do
+      expect(body.xpath("w:p//w:t").map(&:text))
+        .to eq(["规范性引用文件", "GB/T 2"])
+    end
+  end
+
   context "with mixed top-level content" do
     let(:xml) do
       <<~XML

@@ -2,6 +2,7 @@
 
 require_relative "../../../spec_helper"
 require_relative "../../../../lib/isodoc/gb/docx"
+require "tmpdir"
 
 RSpec.describe IsoDoc::Gb::Docx::Walker do # rubocop:disable RSpec/SpecFilePathFormat
   let(:xml) do
@@ -69,6 +70,57 @@ RSpec.describe IsoDoc::Gb::Docx::Walker do # rubocop:disable RSpec/SpecFilePathF
   def numbering(text)
     properties = paragraph(text).at_xpath("w:pPr/w:numPr")
     %w[numId ilvl].map { |key| properties.at_xpath("w:#{key}/@w:val").value }
+  end
+
+  context "with a GB document converted from AsciiDoc" do
+    let(:xml) do
+      path = File.expand_path("../../../fixtures/gb/docx/blocks.adoc", __dir__)
+      source = File.read(path)
+      Dir.mktmpdir("gb-blocks") do |dir|
+        Dir.chdir(dir) do
+          semantic = Asciidoctor.convert(source, backend: :gb,
+                                                 header_footer: true)
+          IsoDoc::Gb::PresentationXMLConvert.new({})
+            .convert("blocks", semantic, true)
+        end
+      end
+    end
+
+    it "uses a9 for single examples with and without digits in their titles" do
+      expect(styles("单例。", "年度例。", "无标题例。")).to eq(%w[a9 a9 a9])
+    end
+
+    it "numbers both examples in the same clause" do
+      expect(styles("第一例。", "第二例。")).to eq(%w[af2 af2])
+    end
+
+    it "distinguishes a single note from two notes in one clause" do
+      expect(styles("单注。", "第一注。", "第二注。")).to eq(%w[ad ae ae])
+    end
+
+    it "prints only the two visible bibliography entries",
+       :aggregate_failures do
+      entries = body.xpath("w:p[w:pPr/w:pStyle/@w:val='afb']")
+      expect(entries.size).to eq(2)
+      expect(entries.map { |p| p.xpath(".//w:t").text })
+        .to match([/其他/, /书/])
+      expect(body.text).not_to include("隐藏")
+    end
+  end
+
+  context "with a number only in the formatted label" do
+    def blocks(prefix)
+      <<~XML
+        <note><fmt-name><span class="fmt-caption-label">注<semx element="autonum">一</semx></span></fmt-name>
+          <p>#{prefix}标号</p></note>
+        <example autonum=""><fmt-name><semx element="autonum"/><semx element="name">2020年计算</semx></fmt-name>
+          <p>#{prefix}空标号</p></example>
+      XML
+    end
+
+    it "uses only non-empty autonum elements, including inside a span" do
+      expect(styles("正文标号", "正文空标号")).to eq(%w[ae a9])
+    end
   end
 
   %w[正文 附录].each do |prefix|

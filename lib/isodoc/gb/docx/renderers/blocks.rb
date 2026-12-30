@@ -17,10 +17,22 @@ module IsoDoc
 
           def with_inline_label(node, doc, key)
             key = :note if key == :note_indent
-            if !node.autonum.to_s.empty? || label_text(node)&.match?(/\d/)
+            if !node.autonum.to_s.strip.empty? || label_number?(node.fmt_name)
               key = :"#{key}_numbered"
             end
             super
+          end
+
+          # The number can sit directly in fmt-name or in a caption span.
+          # A semx for the author's title can contain digits of its own.
+          def label_number?(label)
+            number = attribute_collection(label, :semx).any? do |part|
+              part.element_attr == "autonum" &&
+                !collect_all_text(part).strip.empty?
+            end
+            number || attribute_collection(label, :span).any? do |span|
+              label_number?(span)
+            end
           end
 
           def append_label(para, text, **)
@@ -62,6 +74,12 @@ module IsoDoc
         end
 
         class BibliographyEntry < IsoDoc::Iso::Docx::Renderers::BibliographyRenderer
+          def render(bibitem, doc)
+            return if bibitem.hidden
+
+            super
+          end
+
           private
 
           def bib_item_style
