@@ -97,4 +97,98 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
         .to eq(%w[Contents Foreword Introduction])
     end
   end
+
+  describe "contents order" do
+    def entries
+      paragraphs.select { |p| p.style&.value == "afffe" }
+        .flat_map(&:hyperlinks).map(&:anchor)
+    end
+
+    def headings
+      paragraphs.flat_map(&:bookmark_starts).map(&:name).grep(/\A_Toc/)
+    end
+
+    def presentation(parts)
+      <<~XML
+        <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="gb">
+          #{parts}
+        </metanorma>
+      XML
+    end
+
+    def bookmarks(*ids)
+      ids.map { |id| IsoDoc::Iso::Docx::Context.toc_bookmark_name(id) }
+    end
+
+    context "with unranked normative references between ranked clauses" do
+      let(:source) do
+        presentation(<<~XML)
+          <sections>
+            <clause id="scope" displayorder="1"><title>范围</title></clause>
+            <references id="refs" normative="true"><title>引用</title></references>
+            <clause id="rules" displayorder="2"><title>要求</title></clause>
+          </sections>
+        XML
+      end
+
+      it "lists the references where the body renders them",
+         :aggregate_failures do
+        expect(headings).to eq(bookmarks("scope", "refs", "rules"))
+        expect(entries).to eq(headings)
+      end
+    end
+
+    context "with a ranked paragraph around an unranked section" do
+      let(:source) do
+        presentation(<<~XML)
+          <sections>
+            <p displayorder="3">说明</p>
+            <clause id="scope"><title>范围</title></clause>
+            <clause id="rules" displayorder="2"><title>要求</title></clause>
+          </sections>
+        XML
+      end
+
+      it "counts the paragraph when ordering the entries",
+         :aggregate_failures do
+        expect(headings).to eq(bookmarks("rules", "scope"))
+        expect(entries).to eq(headings)
+      end
+    end
+
+    context "with bibliography groups ranked against source order" do
+      let(:source) do
+        presentation(<<~XML)
+          <bibliography>
+            <references id="second" displayorder="2" normative="false"><title>书目</title></references>
+            <references id="first" displayorder="1" normative="false"><title>参考文献</title></references>
+          </bibliography>
+        XML
+      end
+
+      it "lists the groups in display order", :aggregate_failures do
+        expect(headings).to eq(bookmarks("first", "second"))
+        expect(entries).to eq(headings)
+      end
+    end
+
+    context "with a preface clause before the foreword" do
+      let(:source) do
+        presentation(<<~XML)
+          <preface>
+            <clause id="notice"><title>声明</title><p>正文</p></clause>
+            <introduction id="intro"><title>引言</title></introduction>
+            <foreword id="fw"><title>前言</title></foreword>
+          </preface>
+        XML
+      end
+
+      it "lists the clause first and the introduction last",
+         :aggregate_failures do
+        body = paragraphs.map(&:text).reject(&:empty?).last(3)
+        expect(body).to eq(%w[正文 前言 引言])
+        expect(entries).to eq(bookmarks("notice", "fw", "intro"))
+      end
+    end
+  end
 end

@@ -7,6 +7,11 @@ module IsoDoc
         # ISO preserves source order. GB places the introduction after
         # all forewords, including when the source supplies it first.
         class Preface < IsoDoc::Iso::Docx::PrefaceRenderer
+          # [attribute, child] pairs in rendering order, for the contents.
+          def entries(preface)
+            ordered_children(preface)
+          end
+
           private
 
           def ordered_children(preface)
@@ -21,20 +26,17 @@ module IsoDoc
 
         # Presentation XML can put normative references after later chapters.
         # Only reorder children with displayorder, leaving loose paragraphs
-        # and other unranked blocks in their original positions.
-        class Sections
-          include Base
+        # and other unranked blocks in their original positions. The body and
+        # the contents share this order.
+        module DisplayOrder
+          private
 
-          def render(sections, doc)
-            return @walker.walk(sections, doc) unless ordered?(sections)
-
+          def displayed_children(sections)
             children = each_ordered_element(sections).filter_map do |type, node|
               node if type == :element
             end
-            display_order(children).each { |node| @walker.dispatch(node, doc) }
+            display_order(children)
           end
-
-          private
 
           def display_order(children)
             ranked = children.select do |node|
@@ -45,6 +47,19 @@ module IsoDoc
             end.each
             children.map do |node|
               attribute_value(node, :displayorder) ? ordered.next : node
+            end
+          end
+        end
+
+        class Sections
+          include Base
+          include DisplayOrder
+
+          def render(sections, doc)
+            return @walker.walk(sections, doc) unless ordered?(sections)
+
+            displayed_children(sections).each do |node|
+              @walker.dispatch(node, doc)
             end
           end
         end
