@@ -2,6 +2,14 @@ source "https://rubygems.org"
 
 gemspec
 
+# TEMPORARY: metanorma 3.6.25 and 3.6.26 leave the component stylesheets
+# out of rendered HTML. The fix (metanorma/metanorma#2118) is on main but
+# not on rubygems; drop this pin once a later version publishes.
+gem "metanorma", github: "metanorma/metanorma", branch: "main"
+# TEMPORARY: the strict validator new in moxml 0.6.90 makes metanorma
+# reject MathML stems with an undeclared mml: prefix on the root, which it
+# supports. Drop this cap once metanorma parses them again.
+gem "moxml", "< 0.6.90"
 gem "nokogiri", group: :test
 gem "rake"
 gem "rspec"
