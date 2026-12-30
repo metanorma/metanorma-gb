@@ -39,9 +39,9 @@ module IsoDoc
         def self.template_ids(path, style_ids)
           return {} if style_ids.empty?
 
-          styles = Zip::File.open(path) do |zip|
-            Moxml.new.parse(zip.read("word/styles.xml"), strict: false).xpath("//w:style")
-              .to_h { |style| [style.at_xpath("@w:styleId").value, style] }
+          xml = template_xml(path, "styles")
+          styles = xml.xpath("//w:style").to_h do |style|
+            [style.at_xpath("@w:styleId").value, style]
           end
           style_ids.to_h do |key, id|
             [key.to_sym, style_num_id(styles, id)]
@@ -63,6 +63,41 @@ module IsoDoc
           style_num_id(styles, parent.value, visited + [id])
         end
         private_class_method :style_num_id
+
+        def self.template_xml(path, part)
+          Zip::File.open(path) do |zip|
+            Moxml.new.parse(zip.read("word/#{part}.xml"), strict: false)
+          end
+        end
+        private_class_method :template_xml
+
+        # Literal labels cancel Word numbering, including its paragraph indent.
+        # Resolve numId through abstractNumId before looking up the level.
+        def self.template_indents(path)
+          xml = template_xml(path, "numbering")
+          definitions = xml.xpath("//w:abstractNum").to_h do |definition|
+            [definition.at_xpath("@w:abstractNumId").value,
+             level_indents(definition)]
+          end
+          xml.xpath("//w:num").to_h do |num|
+            id = num.at_xpath("w:abstractNumId/@w:val").value
+            [Integer(num.at_xpath("@w:numId").value), definitions.fetch(id)]
+          end
+        end
+
+        def self.level_indents(definition)
+          definition.xpath("w:lvl").to_h do |level|
+            # Uniword writes the left-to-right equivalent of w:start.
+            values = {
+              left: level.at_xpath("w:pPr/w:ind/@w:start")&.value,
+              hanging: level.at_xpath("w:pPr/w:ind/@w:hanging")&.value,
+              first_line: level.at_xpath("w:pPr/w:ind/@w:firstLine")&.value,
+            }
+            [Integer(level.at_xpath("@w:ilvl").value),
+             values.compact.transform_values(&:to_i)]
+          end
+        end
+        private_class_method :level_indents
 
         def initialize(template: "national")
           @styles = inventory("style_inventory", template).fetch("styles")

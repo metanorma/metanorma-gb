@@ -14,6 +14,11 @@ module IsoDoc
           include Base
 
           def title_style_for(section)
+            if @context.in_bibliography && !@context.in_normative &&
+                @context.section_depth == 1
+              return @resolver.paragraph_style(:bibliography_title)
+            end
+
             introduction_clause_style || heading_style(
               @context.section_depth, unnumbered: section.unnumbered
             )

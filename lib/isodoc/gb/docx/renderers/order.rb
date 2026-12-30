@@ -45,6 +45,7 @@ module IsoDoc
             return super if collect_all_text(item.fmt_name).strip.empty?
 
             para.numbering(0)
+            para.indent(**@resolver.label_indent(para.style.value, level))
             append_label(item, para, nil)
           end
         end

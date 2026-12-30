@@ -72,6 +72,11 @@ RSpec.describe IsoDoc::Gb::Docx::Walker do # rubocop:disable RSpec/SpecFilePathF
     %w[numId ilvl].map { |key| properties.at_xpath("w:#{key}/@w:val").value }
   end
 
+  def indentation(text)
+    indent = paragraph(text).at_xpath("w:pPr/w:ind")
+    [indent&.[]("w:left"), indent&.[]("w:hanging")]
+  end
+
   context "with a GB document converted from AsciiDoc" do
     let(:xml) do
       path = File.expand_path("../../../fixtures/gb/docx/blocks.adoc", __dir__)
@@ -101,6 +106,25 @@ RSpec.describe IsoDoc::Gb::Docx::Walker do # rubocop:disable RSpec/SpecFilePathF
 
     it "distinguishes a single note from two notes in one clause" do
       expect(styles("单注。", "第一注。", "第二注。")).to eq(%w[ad ae ae])
+    end
+
+    it "keeps the template indent at each labelled ordered level",
+       :aggregate_failures do
+      items = %w[甲项 甲子项 甲孙项]
+      expect(items.map { |text| numbering(text).first }).to eq(%w[0 0 0])
+      expect(items.map { |text| indentation(text) })
+        .to eq([%w[839 419], %w[1259 419], %w[1679 420]])
+    end
+
+    it "keeps the hanging indents of single and numbered note labels" do
+      expect(%w[单注。 第一注。 第二注。].map { |text| indentation(text) })
+        .to eq([%w[726 363], %w[811 448], %w[811 448]])
+    end
+
+    it "preserves first-line indents for example labels" do
+      expect(%w[单例。 第一例。].map do |text|
+        paragraph(text).at_xpath("w:pPr/w:ind/@w:firstLine")&.value
+      end).to eq(%w[363 363])
     end
 
     it "prints only the two visible bibliography entries",

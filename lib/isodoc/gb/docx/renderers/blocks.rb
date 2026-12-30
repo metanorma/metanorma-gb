@@ -36,7 +36,10 @@ module IsoDoc
           end
 
           def append_label(para, text, **)
-            para.numbering(0) if text
+            if text
+              para.numbering(0)
+              para.indent(**@resolver.label_indent(para.style.value))
+            end
             super
           end
         end
@@ -69,6 +72,14 @@ module IsoDoc
             @clause = Clause.new(**)
           end
 
+          def render(section, doc)
+            # ISO enters the bibliography context for every references section.
+            # Check its parent first to distinguish a group from a body section.
+            @grouped = @context.in_bibliography &&
+              @context.section_depth.positive?
+            super
+          end
+
           private
 
           def render_heading(section, doc)
@@ -79,11 +90,20 @@ module IsoDoc
             title = section.fmt_title || section.title
             return unless title
 
-            para = build_paragraph(:bibliography_title)
+            para = bibliography_heading
             with_bookmark(section, para) do
               @inline_renderer.render_heading(title, para)
             end
             doc << para
+          end
+
+          def bibliography_heading
+            return build_paragraph(:bibliography_title) unless @grouped
+
+            style = @resolver.heading_style(@context.section_depth)
+            para = build_paragraph(style)
+            para.numbering(0)
+            para
           end
         end
 

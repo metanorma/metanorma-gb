@@ -38,6 +38,18 @@ RSpec.describe IsoDoc::Gb::Docx::Walker do # rubocop:disable RSpec/SpecFilePathF
         == 要求
 
         检查仪器。
+
+        == 参考文献
+
+        [bibliography]
+        === 国标
+
+        * [[[ref1,GB/T 2]]], _其他_
+
+        [bibliography]
+        === 行标
+
+        * [[[ref2,1]]], 作者. _书_
       ADOC
     end
     let(:xml) do
@@ -57,6 +69,22 @@ RSpec.describe IsoDoc::Gb::Docx::Walker do # rubocop:disable RSpec/SpecFilePathF
       expect(chapters.map { |para| para.xpath(".//w:t").text })
         .to eq(["范　围", "规范性引用文件", "要　求"])
       expect(chapters.xpath("w:pPr/w:numPr")).to be_empty
+    end
+
+    it "uses the unnumbered bibliography title for the wrapper clause",
+       :aggregate_failures do
+      title = body.at_xpath("w:p[.//w:t='参考文献']/w:pPr")
+      expect(title.at_xpath("w:pStyle/@w:val").value).to eq("afc")
+      expect(title.xpath("w:numPr")).to be_empty
+      expect(body.xpath("w:p[w:pPr/w:pStyle/@w:val='afb']").size).to eq(2)
+    end
+
+    it "keeps both group headings below the title without chapter numbers",
+       :aggregate_failures do
+      groups = body.xpath("w:p[.//w:t='国标' or .//w:t='行标']/w:pPr")
+      expect(groups.xpath("w:pStyle/@w:val").map(&:value)).to eq(%w[a0 a0])
+      expect(groups.xpath("w:numPr/w:numId/@w:val").map(&:value)).to eq(%w[0 0])
+      expect(groups.xpath("w:pageBreakBefore")).to be_empty
     end
   end
 
