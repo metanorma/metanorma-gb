@@ -19,6 +19,14 @@ module IsoDoc
             )
           end
 
+          # References also render a clause heading at their current depth.
+          def render_section_title(section, doc)
+            @unnumbered = section.unnumbered
+            super
+          ensure
+            @unnumbered = false
+          end
+
           private
 
           def render_untitled_section(section, doc)
@@ -44,13 +52,6 @@ module IsoDoc
             { style_id: heading_style(@context.section_depth, unnumbered: true),
               num_id: section.unnumbered ? 0 : heading_num_id,
               ilvl: section.unnumbered ? 0 : heading_level }
-          end
-
-          def render_section_title(section, doc)
-            @unnumbered = section.unnumbered
-            super
-          ensure
-            @unnumbered = false
           end
 
           # All TCS heading styles inherit level zero. Only a body chapter

@@ -38,10 +38,17 @@ module IsoDoc
         end
 
         class References < IsoDoc::Iso::Docx::Renderers::ReferencesRenderer
+          def initialize(**)
+            super
+            @clause = Clause.new(**)
+          end
+
           private
 
           def render_heading(section, doc)
-            return super if @context.in_normative
+            if @context.in_normative
+              return @clause.render_section_title(section, doc)
+            end
 
             title = section.fmt_title || section.title
             return unless title
@@ -59,6 +66,20 @@ module IsoDoc
 
           def bib_item_style
             @resolver.paragraph_style(:bibliography_entry)
+          end
+
+          # TCS gives 参考文献 the same pagination and outline as its title.
+          # Explicit off values override the style even when Word inherits it.
+          def render_bib_entry_content(bibitem, para)
+            props = para.model.properties
+            props.keep_next_wrapper =
+              Uniword::Properties::KeepNext.new(val: false)
+            props.page_break_before_wrapper =
+              Uniword::Properties::PageBreakBefore.new(val: false)
+            para.outline_level = Uniword::Properties::OutlineLevel.new(value: 9)
+            para.align = "both"
+            para.spacing(before: 0, after: 0)
+            super
           end
         end
 
