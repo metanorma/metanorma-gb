@@ -20,3 +20,4 @@ group :development do
 end
 
 eval_gemfile("Gemfile.devel") rescue nil
+gem "nokogiri", "~> 1.19"

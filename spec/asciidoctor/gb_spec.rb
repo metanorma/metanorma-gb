@@ -1284,6 +1284,9 @@ RSpec.describe Metanorma::Gb do
     private
 
     def mock_gbbib_get_123(lang)
+      # Relaton asks api.relaton.org before the GB bibliography, and its live
+      # answer would bypass the stub below.
+      allow(Relaton::Db.configuration).to receive(:use_api).and_return(false)
       expect(Relaton::Gb::Bibliography).to receive(:get).with(anything, anything, anything) do
         Relaton::Gb::Item.from_xml(GBT20223)
       end
