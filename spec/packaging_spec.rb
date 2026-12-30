@@ -1,6 +1,11 @@
 require "open3"
 
 RSpec.describe "Gem packaging and dependencies", type: :feature do
+  let(:gemspec) do
+    path = File.expand_path("../metanorma-gb.gemspec", __dir__)
+    Gem::Specification.load(path)
+  end
+
   it "ignores generated root spec output without tracking it" do
     artifacts = %w[test.doc test.pdf test.pdf.err test.pdf.fo.xml
                    test.presentation.xml test_compliant.html]
@@ -10,9 +15,7 @@ RSpec.describe "Gem packaging and dependencies", type: :feature do
   end
 
   it "excludes generated output and reference documents from the gem" do
-    gemspec = File.expand_path("../metanorma-gb.gemspec", __dir__)
-    files = Gem::Specification.load(gemspec).files
-    expect(files.grep(%r{\A(?:test[._]|reference-docs/)})).to be_empty
+    expect(gemspec.files.grep(%r{\A(?:test[._]|reference-docs/)})).to be_empty
   end
 
   it "leaves the lockfile out of the source changes shipped to CI" do
@@ -24,8 +27,12 @@ RSpec.describe "Gem packaging and dependencies", type: :feature do
   end
 
   it "declares the consolidated metanorma gem at the supported floor" do
-    gemspec = File.expand_path("../metanorma-gb.gemspec", __dir__)
-    dependencies = Gem::Specification.load(gemspec).runtime_dependencies
-    expect(dependencies).to include(Gem::Dependency.new("metanorma", "~> 3.6.0"))
+    expect(gemspec.runtime_dependencies)
+      .to include(Gem::Dependency.new("metanorma", "~> 3.6.0"))
+  end
+
+  it "requires metanorma-iso with DOCX figure paragraph and list support" do
+    expect(gemspec.runtime_dependencies)
+      .to include(Gem::Dependency.new("metanorma-iso", "~> 3.5.75"))
   end
 end

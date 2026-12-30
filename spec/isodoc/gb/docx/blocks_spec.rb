@@ -161,6 +161,29 @@ RSpec.describe IsoDoc::Gb::Docx::Walker do # rubocop:disable RSpec/SpecFilePathF
       .to include("正文单元格", "附录单元格", "正文图文", "附录图文")
   end
 
+  context "with paragraphs and lists in a figure" do
+    let(:xml) do
+      <<~XML
+        <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="gb">
+          <annex><title>算法</title>
+            <figure><fmt-name>计算流程</fmt-name>
+              <p>输入</p>
+              <ul><li><p>测量值</p></li></ul>
+              <p>步骤</p>
+              <ol><li><p>计算平均值</p></li></ol>
+              <p>输出</p>
+            </figure>
+          </annex>
+        </metanorma>
+      XML
+    end
+
+    it "renders each block once in source order before the caption" do
+      expect(body.xpath("w:p//w:t").map(&:text))
+        .to eq(%w[算法 输入 测量值 步骤 计算平均值 输出 计算流程])
+    end
+  end
+
   context "with literal figures" do
     def blocks(prefix)
       <<~XML
