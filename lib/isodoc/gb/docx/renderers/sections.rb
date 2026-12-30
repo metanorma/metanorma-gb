@@ -14,6 +14,13 @@ module IsoDoc
 
           private
 
+          # ISO drops a preface clause's title, which the contents lists.
+          def render_section_body(section, doc)
+            return super unless section.fmt_title || section.title
+
+            render_titled_section(section, doc, :introduction)
+          end
+
           def ordered_children(preface)
             children = super
             intro = children.index { |key, _| key == :introduction }

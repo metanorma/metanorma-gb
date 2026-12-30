@@ -24,6 +24,16 @@ module IsoDoc
                      IsoDoc::Iso::Docx::Renderers::AnnexRenderer.new(**))
             register(Metanorma::Iso::Document::Sections::IsoClauseSection,
                      Clause.new(**))
+            register_terms(**)
+          end
+
+          def register_terms(**)
+            register(Metanorma::Iso::Document::Sections::IsoTermsSection,
+                     Terms.new(**))
+            register(Metanorma::Iso::Document::Terms::IsoTerm, Term.new(**))
+            register(Metanorma::Standoc::Document::Sections::DefinitionSection,
+                     Definitions.new(**))
+            register(Components::Lists::DefinitionList, DefinitionList.new(**))
           end
 
           def register_blocks(**)

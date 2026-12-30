@@ -185,9 +185,10 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
 
       it "lists the clause first and the introduction last",
          :aggregate_failures do
-        body = paragraphs.map(&:text).reject(&:empty?).last(3)
-        expect(body).to eq(%w[正文 前言 引言])
-        expect(entries).to eq(bookmarks("notice", "fw", "intro"))
+        body = paragraphs.map(&:text).reject(&:empty?).last(4)
+        expect(body).to eq(%w[声明 正文 前言 引言])
+        expect(headings).to eq(bookmarks("notice", "fw", "intro"))
+        expect(entries).to eq(headings)
       end
     end
   end

@@ -2,10 +2,12 @@ source "https://rubygems.org"
 
 gemspec
 
-# TEMPORARY: metanorma 3.6.25 and 3.6.26 leave the component stylesheets
-# out of rendered HTML. The fix (metanorma/metanorma#2118) is on main but
-# not on rubygems; drop this pin once a later version publishes.
-gem "metanorma", github: "metanorma/metanorma", branch: "main"
+# metanorma 3.6.25 and 3.6.26 leave the component stylesheets out of
+# rendered HTML (metanorma/metanorma#2118).
+gem "metanorma", ">= 3.6.27"
+# A fresh resolve can fall back to older plugins. They bring in the separate
+# lutaml-model gem, which clashes with the copy inside lutaml.
+gem "metanorma-plugin-lutaml", ">= 0.7.121"
 # TEMPORARY: the strict validator new in moxml 0.6.90 makes metanorma
 # reject MathML stems with an undeclared mml: prefix on the root, which it
 # supports. Drop this cap once metanorma parses them again.

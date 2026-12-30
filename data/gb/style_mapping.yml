@@ -476,6 +476,18 @@ paragraph_styles:
   figure_title: afffff1 # 正文图标题
   sourcecode: a # 段 (TCS has no dedicated style for literal text)
 
+  # TCS has no styles for terms, symbols or keys: they are body text.
+  # A term number uses the untitled clause style of its level.
+  term_num: a # 段 (a designation without a term number)
+  terms: a # 段
+  alt_terms: a # 段
+  deprecated_term: a # 段
+  definition: a # 段
+  source: a # 段
+  table_body: a # 段
+  key_title: a # 段
+  key_text: a # 段
+
   list_dash: a5 # 列项——（一级）
   list_bullet: a6 # 列项●（二级）
   list_diamond: af0 # 列项◆（三级）
