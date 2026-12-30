@@ -137,6 +137,54 @@ RSpec.describe IsoDoc::Gb::Docx::Walker do # rubocop:disable RSpec/SpecFilePathF
       .to eq(%w[af ad afffb ad])
   end
 
+  context "with table footnotes" do
+    def table_xml(location, formatted)
+      target = ' target="fn-body"' if formatted
+      note = %(<fn reference="a"#{target}><p>脚注</p></fn>)
+      caption = "<name>表题#{note}</name>" if location == :caption
+      cell = "单元格"
+      cell += note if location == :cell
+      cell = "<p>#{cell}#{note}</p>" if location == :paragraph
+      <<~XML
+        <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="gb">
+          <sections><clause><title>范围</title>
+            <table>#{caption}<tbody><tr><td>#{cell}</td></tr></tbody>
+              #{footnote_container if formatted}
+            </table>
+            <p>表后正文</p>
+          </clause></sections>
+        </metanorma>
+      XML
+    end
+
+    def footnote_container
+      <<~XML
+        <fmt-footnote-container>
+          <fmt-fn-body id="fn-body" reference="a">
+            <semx element="fn"><p>脚注</p></semx>
+          </fmt-fn-body>
+        </fmt-footnote-container>
+      XML
+    end
+
+    locations = %i[cell paragraph caption]
+    locations.product([false, true]).each do |location, formatted|
+      container = formatted ? "with" : "without"
+      context "with a #{location} reference #{container} a container" do
+        let(:xml) { table_xml(location, formatted) }
+
+        it "renders one labelled footnote in the final row and continues",
+           :aggregate_failures do
+          rows = body.xpath("w:tbl/w:tr")
+          expect(rows.size).to eq(2)
+          expect(rows.last.xpath(".//w:t").text).to eq("a 脚注")
+          expect(styles("脚注", "表后正文")).to eq(%w[affffa a])
+          expect(numbering("脚注").first).to eq("0")
+        end
+      end
+    end
+  end
+
   it "styles the bibliography heading and entry after the annex" do
     expect(styles("参考文献", "文献一", "文献说明")).to eq(%w[afc afb a])
   end

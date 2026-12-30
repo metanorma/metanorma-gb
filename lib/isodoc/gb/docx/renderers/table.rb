@@ -34,6 +34,14 @@ module IsoDoc
             :body_text
           end
 
+          # ISO writes the reference letter into the footnote row. Suppress
+          # the TCS style's automatic letter, including on continuations.
+          def build_paragraph(key)
+            para = super
+            para.numbering(0) if key == :table_footnote
+            para
+          end
+
           # ISO's cell handlers use ISO list numbering and cell text styles.
           # Let the same TCS renderers handle blocks inside a cell.
           def dispatch_cell_element(element, target)

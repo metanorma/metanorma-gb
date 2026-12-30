@@ -472,6 +472,7 @@ paragraph_styles:
   annex_formula_number: affe # 附录公式编号制表符
 
   table_title: afffff # 正文表标题
+  table_footnote: affffa # 图表脚注说明
   figure_title: afffff1 # 正文图标题
   sourcecode: a # 段 (TCS has no dedicated style for literal text)
 
