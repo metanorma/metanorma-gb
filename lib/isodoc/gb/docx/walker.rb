@@ -2,6 +2,7 @@
 
 require "isodoc/iso/docx"
 require_relative "../docx"
+require_relative "toc_builder"
 
 module IsoDoc
   module Gb
@@ -13,16 +14,27 @@ module IsoDoc
           @resolver = resolver
         end
 
-        def walk(root, doc)
+        def walk(root, doc, contents: false)
           context = IsoDoc::Iso::Docx::Context.new
+          inline = InlineRenderer.new(context, @resolver, doc)
+          if contents
+            TocBuilder.new(@resolver, inline, context).render(root, doc)
+            doc.page_break
+          end
+          body_registry(context, inline).dispatch(root, doc)
+          doc
+        end
+
+        private
+
+        def body_registry(context, inline)
           registry = Renderers::Registry.new
           walker = IsoDoc::Iso::Docx::Renderers::Walker.new(registry.method(:dispatch))
           registry.register_body(
             resolver: @resolver, context: context, walker: walker,
-            inline_renderer: InlineRenderer.new(context, @resolver, doc)
+            inline_renderer: inline
           )
-          registry.dispatch(root, doc)
-          doc
+          registry
         end
       end
     end

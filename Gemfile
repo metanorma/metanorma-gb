@@ -2,6 +2,7 @@ source "https://rubygems.org"
 
 gemspec
 
+gem "nokogiri", group: :test
 gem "rake"
 gem "rspec"
 gem "rubocop"

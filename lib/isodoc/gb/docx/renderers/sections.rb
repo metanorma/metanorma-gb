@@ -4,6 +4,21 @@ module IsoDoc
   module Gb
     module Docx
       module Renderers
+        # ISO preserves source order. GB places the introduction after
+        # all forewords, including when the source supplies it first.
+        class Preface < IsoDoc::Iso::Docx::PrefaceRenderer
+          private
+
+          def ordered_children(preface)
+            children = super
+            intro = children.index { |key, _| key == :introduction }
+            last = children.rindex { |key, _| key == :foreword }
+            return children unless intro && last && intro < last
+
+            children.insert(last, children.delete_at(intro))
+          end
+        end
+
         # Presentation XML can put normative references after later chapters.
         # Only reorder children with displayorder, leaving loose paragraphs
         # and other unranked blocks in their original positions.

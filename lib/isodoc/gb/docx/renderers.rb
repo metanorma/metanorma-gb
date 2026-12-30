@@ -8,6 +8,7 @@ module IsoDoc
         autoload :Registry, "#{__dir__}/renderers/registry"
         autoload :Clause, "#{__dir__}/renderers/clause"
         autoload :Paragraph, "#{__dir__}/renderers/paragraph"
+        autoload :Preface, "#{__dir__}/renderers/sections"
         autoload :Sections, "#{__dir__}/renderers/sections"
         autoload :Note, "#{__dir__}/renderers/blocks"
         autoload :Example, "#{__dir__}/renderers/blocks"

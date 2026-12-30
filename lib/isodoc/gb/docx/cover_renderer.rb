@@ -7,7 +7,7 @@ require_relative "../i18n"
 module IsoDoc
   module Gb
     module Docx
-      # Render SET 2025 cover constructs from the typed GB bibliography.
+      # Render the GB cover from the typed bibliography.
       class CoverRenderer
         include IsoDoc::Iso::Docx::ModelUtils
 
@@ -16,24 +16,18 @@ module IsoDoc
           "identical" => "IDT", "equivalent" => "MOD", "nonequivalent" => "NEQ"
         }.freeze
 
-        def initialize(drafting_explanation_title: nil)
+        def initialize(resolver = nil, drafting_explanation_title: nil)
+          @resolver = resolver
           @drafting_explanation_title = drafting_explanation_title
-          @constructs = YAML.safe_load_file(File.join(DATA_DIR,
-                                                      "style_mapping.yml"))
-            .fetch("constructs")
-          layouts = YAML.safe_load_file(File.join(DATA_DIR, "cover_layout.yml"))
-          layout = layouts.fetch("templates")
-            .find { |entry| entry.fetch("key") == "national" }
-          @cover_styles = layout.fetch("paragraphs").map do |p|
-            p.fetch("name")
-          end.uniq
+          load_set_styles unless @resolver
         end
 
         def render(bibdata, doc)
           return unless bibdata
 
           prepare(bibdata, doc)
-          fields.each do |construct, text|
+          lines = @resolver ? tcs_fields : fields
+          lines.each do |construct, text|
             render_field(doc, construct, text) unless text.to_s.strip.empty?
           end
         end
@@ -51,12 +45,24 @@ module IsoDoc
 
         private
 
+        def load_set_styles
+          @constructs = YAML.safe_load_file(File.join(DATA_DIR,
+                                                      "style_mapping.yml"))
+            .fetch("constructs")
+          layouts = YAML.safe_load_file(File.join(DATA_DIR, "cover_layout.yml"))
+          layout = layouts.fetch("templates")
+            .find { |entry| entry.fetch("key") == "national" }
+          @cover_styles = layout.fetch("paragraphs").map do |p|
+            p.fetch("name")
+          end.uniq
+        end
+
         def prepare(bibdata, doc)
           @bib = bibdata
           @language = document_language
           script = @language == "zh" ? "Hans" : "Latn"
           @labels = IsoDoc::Gb::I18n.new(@language, script).get
-          @styles = paragraph_styles(doc)
+          @styles = paragraph_styles(doc) unless @resolver
         end
 
         def paragraph_styles(doc)
@@ -71,10 +77,8 @@ module IsoDoc
         end
 
         def render_field(doc, construct, text)
-          paragraph = Uniword::Builder::ParagraphBuilder.new
-          paragraph.style = style_id(construct)
-          paragraph << text
-          doc << paragraph
+          style = @resolver&.paragraph_style(construct) || style_id(construct)
+          doc.paragraph(text) { |paragraph| paragraph.style = style }
         end
 
         def style_id(construct)
@@ -94,6 +98,22 @@ module IsoDoc
           return drafting_explanation_fields if drafting_explanation?
 
           classification_fields.merge(identity_fields).merge(publication_fields)
+        end
+
+        # Both classification lines share a single TCS paragraph style.
+        def tcs_fields
+          [
+            [:cover_classification, labelled("ICS", @bib.cover_ics)],
+            [:cover_classification, labelled("CCS", @bib.ccs.join(", "))],
+            [:cover_standard_number, @bib.docidentifier],
+            [:cover_replaces, replaces],
+            [:cover_title, @bib.title_zh],
+            [:cover_title_en, @bib.title_en],
+            [:cover_equivalence, conformity],
+            [:cover_publication_date, issue_date_line],
+            [:cover_implementation_date, implementation_date_line],
+            [:cover_issuer, @bib.issuer],
+          ]
         end
 
         def drafting_explanation?
@@ -135,10 +155,8 @@ module IsoDoc
             "conformity" => conformity,
             "draft-category" => draft_category,
             "draft-metadata" => completion_line,
-            "date-issued" => date_line(%w[published issued],
-                                       "publicationdate_lbl"),
-            "date-implemented" => date_line(%w[implemented implementation],
-                                            "implementationdate_lbl"),
+            "date-issued" => issue_date_line,
+            "date-implemented" => implementation_date_line,
             "issuer" => issuer || agencies.standard_agency1(*gbtype),
           }
         end
@@ -251,6 +269,14 @@ module IsoDoc
 
           date = date_text(%w[created updated])
           parenthesize("#{@labels['completion_date']}#{date}") if date
+        end
+
+        def issue_date_line
+          date_line(%w[published issued], "publicationdate_lbl")
+        end
+
+        def implementation_date_line
+          date_line(%w[implemented implementation], "implementationdate_lbl")
         end
 
         def date_line(types, label)

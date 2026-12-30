@@ -18,8 +18,7 @@ module IsoDoc
           private
 
           def register_sections(**)
-            register(Model::Sections::Preface,
-                     IsoDoc::Iso::Docx::PrefaceRenderer.new(**))
+            register(Model::Sections::Preface, Preface.new(**))
             register(Model::Sections::Body, Sections.new(**))
             register(Model::Sections::Annex,
                      IsoDoc::Iso::Docx::Renderers::AnnexRenderer.new(**))
