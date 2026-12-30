@@ -17,6 +17,7 @@ module IsoDoc
         autoload :UnorderedList, "#{__dir__}/renderers/order"
         autoload :Table, "#{__dir__}/renderers/table"
         autoload :Figure, "#{__dir__}/renderers/table"
+        autoload :Sourcecode, "#{__dir__}/renderers/table"
       end
     end
   end

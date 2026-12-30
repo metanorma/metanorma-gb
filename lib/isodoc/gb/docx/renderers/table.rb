@@ -7,13 +7,14 @@ module IsoDoc
         module BlockCaption
           private
 
-          def render_caption(block, doc, key)
-            name = block.fmt_name || block.name
+          def render_caption(block, doc, key,
+                             name = block.fmt_name || block.name)
             return unless name
 
             key = :"annex_#{key}" if @context.in_annex
             para = build_paragraph(key)
-            if block.fmt_name || attribute_value(block, :unnumbered)
+            formatted = name.equal?(block.fmt_name)
+            if formatted || attribute_value(block, :unnumbered)
               para.numbering(0)
             end
             with_bookmark(block, para) { @inline_renderer.render(name, para) }
@@ -49,11 +50,36 @@ module IsoDoc
             case element
             when components::Lists::OrderedList, components::Lists::UnorderedList,
                  components::Blocks::NoteBlock, components::AncillaryBlocks::ExampleBlock,
-                 components::AncillaryBlocks::FigureBlock
+                 components::AncillaryBlocks::FigureBlock,
+                 components::AncillaryBlocks::SourcecodeBlock
               @walker.dispatch(element, target)
             else
               super
             end
+          end
+        end
+
+        class Sourcecode < IsoDoc::Iso::Docx::SourcecodeRenderer
+          include Base
+          include BlockCaption
+
+          def initialize(**)
+            super
+            # ISO's code renderer calls the inline renderer through @inline.
+            @inline = @inline_renderer
+          end
+
+          private
+
+          def render_caption(sourcecode, doc)
+            super(sourcecode, doc, :figure_title, caption_node(sourcecode))
+          end
+
+          # Without a body wrapper, ISO walks the caption alongside the code.
+          def block_element?(element)
+            inline = Metanorma::Document::Components::Inline
+            element.is_a?(inline::NameWithIdElement) ||
+              element.is_a?(inline::FmtNameElement) || super
           end
         end
 

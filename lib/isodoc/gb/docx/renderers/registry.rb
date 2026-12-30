@@ -32,7 +32,13 @@ module IsoDoc
             register(Components::AncillaryBlocks::ExampleBlock, Example.new(**))
             register(Components::Lists::OrderedList, OrderedList.new(**))
             register(Components::Lists::UnorderedList, UnorderedList.new(**))
+            register_captioned_blocks(**)
+          end
+
+          def register_captioned_blocks(**)
             register(Components::Tables::TableBlock, Table.new(**))
+            register(Components::AncillaryBlocks::SourcecodeBlock,
+                     Sourcecode.new(**))
             image = IsoDoc::Iso::Docx::Renderers::ImageRenderer.new(**)
             register(Components::AncillaryBlocks::FigureBlock,
                      Figure.new(**, image_renderer: image))

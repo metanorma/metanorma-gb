@@ -47,6 +47,20 @@ module IsoDoc
 
         class Example < IsoDoc::Iso::Docx::Renderers::ExampleRenderer
           include BlockLabel
+
+          private
+
+          # Cell examples can contain text directly, without a wrapping p.
+          # Give it the same label and style as an explicit paragraph.
+          def block_children(node)
+            body = node.class.attributes.keys - LABEL_ATTRS
+            children = each_ordered_element(node, allow_filter: body)
+            children.filter_map do |type, child|
+              next child if type == :element
+
+              PLAIN_PARAGRAPH_CLASS.new(text: [child]) unless child.strip.empty?
+            end
+          end
         end
 
         class References < IsoDoc::Iso::Docx::Renderers::ReferencesRenderer

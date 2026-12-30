@@ -184,6 +184,28 @@ RSpec.describe IsoDoc::Gb::Docx::Walker do # rubocop:disable RSpec/SpecFilePathF
     end
   end
 
+  context "with sourcecode in a figure" do
+    let(:xml) do
+      <<~XML
+        <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="gb">
+          <sections><clause><title>范围</title>
+            <figure><fmt-name>程序图</fmt-name>
+              <p>输入</p>
+              <sourcecode><body>原文</body><fmt-sourcecode>if x:\n  print(x)</fmt-sourcecode></sourcecode>
+              <p>输出</p>
+            </figure>
+          </clause></sections>
+        </metanorma>
+      XML
+    end
+
+    it "keeps the formatted code once, with line breaks, before the caption" do
+      expect(body.xpath("w:p//w:t | w:p//w:br").map do |node|
+        node.name == "br" ? "\n" : node.text
+      end).to eq(["范围", "输入", "if x:", "\n", "  print(x)", "输出", "程序图"])
+    end
+  end
+
   context "with literal figures" do
     def blocks(prefix)
       <<~XML
@@ -210,6 +232,52 @@ RSpec.describe IsoDoc::Gb::Docx::Walker do # rubocop:disable RSpec/SpecFilePathF
   it "applies the same block styles inside table cells" do
     expect(styles("正文表内项", "正文表内注", "附录表内项", "附录表内注"))
       .to eq(%w[af ad afffb ad])
+  end
+
+  context "with direct text in table-cell examples" do
+    def blocks(prefix)
+      <<~XML
+        <table><tbody><tr>
+          <td><example>#{prefix}直接示例</example></td>
+          <td><example autonum="1"><fmt-name>示例1：</fmt-name>#{prefix}编号示例</example></td>
+        </tr></tbody></table>
+      XML
+    end
+
+    it "keeps the text in the styled label paragraph", :aggregate_failures do
+      paragraphs = body.xpath("w:tbl/w:tr/w:tc/w:p")
+      expect(paragraphs.map { |p| p.xpath(".//w:t").text })
+        .to eq(%w[正文直接示例 示例1：正文编号示例 附录直接示例 示例1：附录编号示例])
+      expect(styles("正文直接示例", "正文编号示例", "附录直接示例", "附录编号示例"))
+        .to eq(%w[a9 af2 a9 af2])
+    end
+  end
+
+  context "with captioned sourcecode in a table cell" do
+    def blocks(prefix)
+      <<~XML
+        <table><tbody><tr><td>
+          <sourcecode><name>原题</name><fmt-name>#{prefix}代码标题</fmt-name>
+            <body>#{prefix}代码</body></sourcecode>
+          <sourcecode><name>#{prefix}原题</name>print(x)</sourcecode>
+          <p>后文</p>
+        </td></tr></tbody></table>
+      XML
+    end
+
+    it "prints each code block and caption once in the cell and continues" do
+      expect(body.xpath("w:tbl/w:tr/w:tc/w:p//w:t").map(&:text))
+        .to eq(%w[正文代码 正文代码标题 print(x) 正文原题 后文
+                  附录代码 附录代码标题 print(x) 附录原题 后文])
+    end
+
+    it "uses figure styles without renumbering formatted captions",
+       :aggregate_failures do
+      expect(styles("正文代码", "正文代码标题", "正文原题",
+                    "附录代码", "附录代码标题", "附录原题"))
+        .to eq(%w[a afffff1 afffff1 a afff5 afff5])
+      expect(numbering("正文代码标题").first).to eq("0")
+    end
   end
 
   context "with table footnotes" do
