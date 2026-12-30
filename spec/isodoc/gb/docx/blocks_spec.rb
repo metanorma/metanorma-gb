@@ -94,6 +94,11 @@ RSpec.describe IsoDoc::Gb::Docx::Walker do # rubocop:disable RSpec/SpecFilePathF
       expect(styles("第一例。", "第二例。")).to eq(%w[af2 af2])
     end
 
+    it "uses 示例内容 for continuation paragraphs and keeps list and body styles" do
+      expect(styles("无标题例。", "例段二。", "例内列项", "例后正文。"))
+        .to eq(%w[a9 afffff5 af a])
+    end
+
     it "distinguishes a single note from two notes in one clause" do
       expect(styles("单注。", "第一注。", "第二注。")).to eq(%w[ad ae ae])
     end
@@ -105,6 +110,27 @@ RSpec.describe IsoDoc::Gb::Docx::Walker do # rubocop:disable RSpec/SpecFilePathF
       expect(entries.map { |p| p.xpath(".//w:t").text })
         .to match([/其他/, /书/])
       expect(body.text).not_to include("隐藏")
+    end
+  end
+
+  context "with a note inside a numbered example" do
+    def blocks(prefix)
+      <<~XML
+        <example autonum="1"><fmt-name>示例1：</fmt-name>
+          <p>#{prefix}首段</p>
+          <note><p>#{prefix}例内注</p></note>
+          <p>#{prefix}续段</p>
+          <p>#{prefix}末段</p>
+        </example>
+      XML
+    end
+
+    %w[正文 附录].each do |prefix|
+      it "resumes the example content style after the note in #{prefix}" do
+        expect(styles("#{prefix}首段", "#{prefix}例内注",
+                      "#{prefix}续段", "#{prefix}末段"))
+          .to eq(%w[af2 ad afffff5 afffff5])
+      end
     end
   end
 

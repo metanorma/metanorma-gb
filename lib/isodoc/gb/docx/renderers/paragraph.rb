@@ -19,7 +19,13 @@ module IsoDoc
               return heading_style(attribute_value(node, :depth) || 1)
             end
 
-            @resolver.paragraph_style_or_nil(node.class_attr) if node.class_attr
+            explicit = @resolver.paragraph_style_or_nil(node.class_attr)
+            return explicit if explicit
+
+            # The example renderer styles the label and any inline lead itself.
+            if @context.zone == :example
+              @resolver.paragraph_style(:example_content)
+            end
           end
         end
       end
