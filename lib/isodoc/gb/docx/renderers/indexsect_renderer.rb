@@ -108,9 +108,7 @@ module IsoDoc
 
           def render_inline(node, para)
             model = Metanorma::Document::Components::Paragraphs::ParagraphBlock
-            content = Lutaml::Model::AdapterScope.with(xml: :nokogiri) do
-              model.from_xml("<p>#{node.to_xml}</p>")
-            end
+            content = model.from_xml("<p>#{node.to_xml}</p>")
             @inline_renderer.render(content, para)
           end
         end
