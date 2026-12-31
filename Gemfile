@@ -12,7 +12,7 @@ gem "metanorma-plugin-lutaml", ">= 0.7.121"
 # reject MathML stems with an undeclared mml: prefix on the root, which it
 # supports. Drop this cap once metanorma parses them again.
 gem "moxml", "< 0.6.90"
-gem "nokogiri", group: :test
+gem "nokogiri", "~> 1.19", group: :test
 gem "rake"
 gem "rspec"
 gem "rubocop"
