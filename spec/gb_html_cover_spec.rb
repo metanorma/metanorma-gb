@@ -81,6 +81,9 @@ type="presentation" flavor="gb">
   it "names the stage of a draft in the document language" do
     cover, = cover(zh_draft)
     expect(text_of(cover.at(".gb-cover-stage"))).to eq("标准草案征求意见稿")
+  end
+
+  it "omits the stage name after publication" do
     cover, = cover(zh_draft.sub("<stage>30</stage>", "<stage>60</stage>"))
     expect(cover.at(".gb-cover-stage")).to be_nil
   end
