@@ -2,6 +2,7 @@
 
 require "isodoc/iso/docx"
 require "moxml"
+require_relative "../docx"
 require_relative "../../../metanorma/gb/document"
 require_relative "templates"
 require_relative "cover_renderer"
@@ -20,7 +21,8 @@ require_relative "publication_template"
 module IsoDoc
   module Gb
     module Docx
-      # Render the GB typed model using the routed SET 2025 template.
+      # SET 2025 remains the processor default. The TCS 2010 template has
+      # its own typed root, style resolver and body walker.
       class Adapter < IsoDoc::Iso::Docx::Adapter
         STYLE_MAPPING_CONFIG = File.expand_path(
           "../../../../data/gb/docx/style_mapping.yml", __dir__
@@ -79,19 +81,55 @@ module IsoDoc
 
         def initialize(template_path: nil,
                        style_mapping_config: STYLE_MAPPING_CONFIG, **)
+          if tcs_template?(template_path)
+            initialize_tcs
+            return
+          end
+
           @publication_path = publication_path(template_path)
-          template_path ||= Templates.template_path
           # SET 2025 styles must not inherit ISO DIS rendering overrides.
-          super(template: :gb, template_path: template_path,
+          super(template: :gb,
+                template_path: template_path || Templates.template_path,
                 style_mapping_config: style_mapping_config)
-          styles = YAML.safe_load_file(style_mapping_config)
-            .fetch("numbering_styles", {})
-          @style_mapping.numbering.merge!(
-            Numbering.template_ids(template_path, styles),
-          )
+          load_template_numbering(style_mapping_config)
+        end
+
+        def convert_model(model, output_path, members: nil)
+          return super unless @template == :tcs
+
+          doc = tcs_document
+          CoverRenderer.new(@resolver).render(model.cover, doc)
+          doc.page_break unless doc.model.body.paragraphs.empty?
+          Walker.new(resolver: @resolver).walk(model, doc, contents: true)
+          Uniword::DocumentWriter.new(doc.model).save(output_path)
         end
 
         private
+
+        def tcs_template?(path)
+          path && File.expand_path(path) == StyleMapping.template_path
+        end
+
+        def initialize_tcs
+          @template = :tcs
+          @template_path = StyleMapping.template_path
+          @resolver = StyleResolver.new
+        end
+
+        def load_template_numbering(config)
+          styles = YAML.safe_load_file(config).fetch("numbering_styles", {})
+          @style_mapping.numbering.merge!(
+            Numbering.template_ids(@template_path, styles),
+          )
+        end
+
+        def tcs_document
+          template = Uniword.load(@template_path)
+          template.body = Uniword::Wordprocessingml::Body.new(
+            section_properties: template.body.section_properties,
+          )
+          Uniword::Builder::DocumentBuilder.new(template)
+        end
 
         def build_core_state(doc)
           super
@@ -321,6 +359,8 @@ module IsoDoc
                 else
                   source.to_s
                 end
+          return Model::Root.from_xml(xml) if @template == :tcs
+
           read_presentation_options(Moxml.new.parse(xml, strict: false))
           parse_model_with_ordering(Metanorma::Gb::Document::Root,
                                     flatten_number_stems(xml))

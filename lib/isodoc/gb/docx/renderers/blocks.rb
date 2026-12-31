@@ -17,7 +17,8 @@ module IsoDoc
 
           def with_inline_label(node, doc, key)
             key = :note if key == :note_indent
-            if !node.autonum.to_s.strip.empty? || label_number?(node.fmt_name)
+            if !attribute_value(node, :autonum).to_s.strip.empty? ||
+                label_number?(node.fmt_name)
               key = :"#{key}_numbered"
             end
             super

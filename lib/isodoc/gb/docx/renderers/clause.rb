@@ -9,8 +9,9 @@ module IsoDoc
   module Gb
     module Docx
       module Renderers
-        # TCS headings use the template's own multilevel numbering.
-        class Clause < IsoDoc::Iso::Docx::Renderers::ClauseRenderer
+        # TCS headings use the template's own multilevel numbering. Clauses,
+        # terms and symbols sections share it.
+        module ClauseHeading
           include Base
 
           def title_style_for(section)
@@ -85,6 +86,10 @@ module IsoDoc
 
             heading_style(@context.section_depth + 1, unnumbered: @unnumbered)
           end
+        end
+
+        class Clause < IsoDoc::Iso::Docx::Renderers::ClauseRenderer
+          include ClauseHeading
         end
 
         # Reuse ISO's inline traversal with an explicit numbering decision
