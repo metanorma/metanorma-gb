@@ -157,7 +157,6 @@ module IsoDoc
             example_p_parse(node, div) : example_parse1(node, div)
         end
       end
-
     end
   end
 end
