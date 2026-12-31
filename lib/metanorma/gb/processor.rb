@@ -12,7 +12,7 @@ module Metanorma
       def initialize
         @short = :gb
         @input_format = :asciidoc
-        @asciidoctor_backend = :gb
+        @converter_backend = :gb
       end
 
       def output_formats
