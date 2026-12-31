@@ -211,6 +211,115 @@ RSpec.describe IsoDoc::Gb::Docx::Walker do # rubocop:disable RSpec/SpecFilePathF
       .to include("正文单元格", "附录单元格", "正文图文", "附录图文")
   end
 
+  context "with formulas, a quotation and a warning" do
+    let(:xml) do
+      <<~XML
+        <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="gb">
+          <sections><clause><title>范围</title>
+            <formula id="eq"><fmt-name><span class="fmt-caption-label">（1）</span></fmt-name>
+              <stem>原式</stem><fmt-stem type="MathML"><semx element="stem">
+                <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi><mo>=</mo><mn>2</mn></math>
+              </semx></fmt-stem>
+              <p>式中</p><key><dl><dt>x</dt><dd><p>长度</p></dd></dl></key>
+            </formula>
+            <quote id="q"><author>作者</author><p>引文<em>一</em></p><p>引文二</p>
+              <attribution><p>—— <semx element="author">作者</semx></p></attribution>
+            </quote>
+            <admonition id="warning" type="warning"><name>原标题</name>
+              <fmt-name><span class="fmt-caption-label">警告</span><span class="fmt-label-delim"> — </span></fmt-name>
+              <p>切断<strong>电源</strong>。</p>
+              <ul><li><p>检查设备。</p></li></ul>
+              <p>继续操作。</p>
+            </admonition>
+            <p>后文</p>
+          </clause></sections>
+          <annex><title>试验</title>
+            <formula><fmt-name>（A.1）</fmt-name><stem>y = 3</stem></formula>
+            <formula unnumbered="true"><stem type="AsciiMath"><asciimath>z = 4</asciimath></stem></formula>
+          </annex>
+        </metanorma>
+      XML
+    end
+
+    it "places the native equation and label at the two TCS tab stops",
+       :aggregate_failures do
+      equation = body.at_xpath("w:p[w:bookmarkStart/@w:name='eq']")
+      expect(equation.xpath(".//m:oMath//m:t").text).to eq("x=2")
+      parts = equation.xpath(".//w:tab | .//m:t | .//w:t")
+      expect(parts.map { |part| part.name == "tab" ? "\t" : part.text }.join)
+        .to eq("\tx=2\t（1）")
+    end
+
+    it "styles the equation, description and symbol key", :aggregate_failures do
+      expect(styles("（1）", "式中", "x", "长度")).to eq(%w[afffff0 a a a])
+      expect(body.xpath("w:tbl//w:t").map(&:text)).to eq(%w[x 长度])
+    end
+
+    it "keeps text formulas and the annex number in their annex styles" do
+      expect(body.xpath("w:p").to_a.last(2).map do |para|
+        [para.at_xpath("w:pPr/w:pStyle/@w:val").value,
+         para.xpath(".//w:t").text]
+      end).to eq([["affe", "y = 3（A.1）"], ["affd", "z = 4"]])
+    end
+
+    it "keeps the quote, attribution and warning blocks in order" do
+      paragraphs = body.xpath("w:p[preceding-sibling::w:tbl]")
+      expect(paragraphs.first(7).map { |para| para.xpath(".//w:t").text })
+        .to eq(["引文一", "引文二", "—— 作者", "警告 — 切断电源。",
+                "检查设备。", "继续操作。", "后文"])
+    end
+
+    it "uses body text for quotes and warnings and the TCS list style inside" do
+      expect(styles("引文", "引文二", "作者", "切断", "检查设备。", "继续操作。"))
+        .to eq(%w[a a a a a5 a])
+    end
+
+    it "keeps the block anchors and inline formatting",
+       :aggregate_failures do
+      expect(%w[引文 切断].map do |text|
+        paragraph(text).xpath("w:bookmarkStart/@w:name").text
+      end).to eq(%w[q warning])
+      expect(body.xpath(".//w:r[w:rPr/w:i]/w:t").text).to eq("一")
+      expect(body.xpath(".//w:r[w:rPr/w:b]/w:t").text).to eq("电源")
+    end
+  end
+
+  context "with an untitled admonition starting with a quotation" do
+    def blocks(prefix)
+      <<~XML
+        <admonition id="tip#{prefix}" type="tip">
+          <quote><p>#{prefix}提示</p></quote>
+          <p>#{prefix}说明</p>
+        </admonition>
+      XML
+    end
+
+    it "anchors the first block without adding an empty title paragraph" do
+      tips = body.xpath("w:p[w:bookmarkStart[starts-with(@w:name, 'tip')]]")
+      expect(tips.map { |para| para.xpath(".//w:t").text })
+        .to eq(%w[正文提示 附录提示])
+    end
+  end
+
+  context "with a formula and a quotation inside a table cell" do
+    def blocks(prefix)
+      <<~XML
+        <table><tbody><tr><td>
+          <formula><fmt-name>（1）</fmt-name><stem>#{prefix}公式</stem></formula>
+          <quote><p>#{prefix}引文</p><attribution><p>作者</p></attribution></quote>
+        </td></tr></tbody></table>
+      XML
+    end
+
+    it "uses the same equation styles and separate attribution paragraphs" do
+      expect(body.xpath("w:tbl//w:p").map do |para|
+        [para.at_xpath("w:pPr/w:pStyle/@w:val").value,
+         para.xpath(".//w:t").text]
+      end).to eq([%w[afffff0 正文公式（1）], %w[a 正文引文], %w[a 作者],
+                  %w[affe 附录公式（1）], %w[a 附录引文], %w[a 作者]])
+    end
+  end
+
   context "with paragraphs and lists in a figure" do
     let(:xml) do
       <<~XML

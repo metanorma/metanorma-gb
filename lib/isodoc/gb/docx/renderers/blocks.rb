@@ -67,6 +67,54 @@ module IsoDoc
           end
         end
 
+        module AnchorFirst
+          def render(node, doc)
+            IsoDoc::Iso::Docx::Renderers::Anchoring.anchor_first(
+              @context, node, doc
+            ) { super }
+          end
+        end
+
+        class Quote < IsoDoc::Iso::Docx::Renderers::QuoteRenderer
+          prepend AnchorFirst
+        end
+
+        # GB supplies the warning and its delimiter in fmt-name. Keep it
+        # with the lead paragraph, without ISO's box or a TCS note number.
+        class Admonition < IsoDoc::Iso::Docx::Renderers::AdmonitionRenderer
+          prepend AnchorFirst
+
+          BODY = %i[paragraphs ul ol dl quote figure note example].freeze
+
+          def render(node, doc)
+            children = block_children(node)
+            return render_inline_body(node, doc) if children.empty?
+
+            title = node.fmt_name || attribute_value(node, :name)
+            doc << labelled_paragraph(title, children) if title
+            children.each { |child| @walker.dispatch(child, doc) }
+          end
+
+          private
+
+          def block_children(node)
+            each_ordered_element(node, allow_filter: BODY)
+              .filter_map { |type, child| child if type == :element }
+          end
+
+          def labelled_paragraph(title, children)
+            para = build_paragraph(:admonition)
+            @inline_renderer.render(title, para)
+            return para.keep_next unless inline_label_paragraph?(children)
+
+            lead = children.shift
+            para << " " unless para.model.text.end_with?(" ")
+            anchor_paragraph(lead, para)
+            @inline_renderer.render(lead, para)
+            para
+          end
+        end
+
         class References < IsoDoc::Iso::Docx::Renderers::ReferencesRenderer
           def initialize(**)
             super
