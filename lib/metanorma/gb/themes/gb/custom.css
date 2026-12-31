@@ -74,6 +74,7 @@ h1.gb-cover-title::after {
 }
 
 .gb-cover-relation,
+.gb-cover-stage,
 .gb-cover-draft,
 .gb-cover-completion {
   margin: 0.5em 0;

@@ -25,6 +25,7 @@ date of a draft, the issue and implementation dates, the issuing body.
     {% if other_title %}<p class="gb-cover-title-other">{{ other_title | escape }}</p>{% endif %}
   </div>
   {% if iso_relation %}<p class="gb-cover-relation">{{ open_paren }}{{ iso_relation | escape }}{{ close_paren }}</p>{% endif %}
+  {% if stage_name %}<p class="gb-cover-stage">{{ stage_name | escape }}</p>{% endif %}
   {% if draft_category %}<p class="gb-cover-draft">{{ open_paren }}{{ draft_category | escape }}{{ close_paren }}</p>{% endif %}
   {% if completion_date %}<p class="gb-cover-completion">{{ open_paren }}{{ completion_label | escape }}{{ completion_date | escape }}{{ close_paren }}</p>{% endif %}
   <div class="gb-cover-dates">

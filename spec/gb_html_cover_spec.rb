@@ -78,6 +78,13 @@ type="presentation" flavor="gb">
     expect(text_of(cover.at(".gb-cover-issuer"))).to eq("国家市场监督管理总局")
   end
 
+  it "names the stage of a draft in the document language" do
+    cover, = cover(zh_draft)
+    expect(text_of(cover.at(".gb-cover-stage"))).to eq("标准草案征求意见稿")
+    cover, = cover(zh_draft.sub("<stage>30</stage>", "<stage>60</stage>"))
+    expect(cover.at(".gb-cover-stage")).to be_nil
+  end
+
   it "renders a published standard without the draft lines" do
     cover, = cover(zh_draft.sub("<stage>30</stage>", "<stage>60</stage>"))
     expect(cover.at(".gb-cover-draft")).to be_nil

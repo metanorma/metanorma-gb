@@ -139,6 +139,7 @@ module Metanorma
             **cover_title_assigns(bibdata, lang, chinese),
             **cover_relation_assigns(bibdata, chinese),
             **cover_draft_assigns(bibdata, labels),
+            "stage_name" => cover_stage_name(bibdata, lang),
             **cover_date_assigns(bibdata, labels),
           }
         end
@@ -206,6 +207,16 @@ module Metanorma
             "main_title" => cover_title(bibdata, lang),
             "other_title" => cover_title(bibdata, other),
           }
+        end
+
+        # The stage of a draft, as the document names it in its own language
+        def cover_stage_name(bibdata, lang)
+          return nil unless cover_draft_stage?(bibdata)
+
+          stages = Array(safe_attr(safe_attr(bibdata, :status), :stage))
+          stage = stages.find { |s| safe_attr(s, :language) == lang }
+          name = Array(stage&.value).join.strip
+          name.empty? ? nil : name
         end
 
         def cover_draft_assigns(bibdata, labels)
