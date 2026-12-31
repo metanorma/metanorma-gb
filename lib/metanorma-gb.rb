@@ -1,4 +1,3 @@
-require "asciidoctor" unless defined? Asciidoctor::Converter
 require_relative "metanorma/gb/converter"
 require_relative "metanorma/gb/version"
 require_relative "metanorma/gb/presentation/common"

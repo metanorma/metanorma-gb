@@ -1,4 +1,3 @@
-require "asciidoctor"
 require "metanorma-iso"
 require_relative "presentation/common"
 require_relative "processor"
