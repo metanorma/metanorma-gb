@@ -77,6 +77,23 @@ module IsoDoc
 
         class Quote < IsoDoc::Iso::Docx::Renderers::QuoteRenderer
           prepend AnchorFirst
+
+          private
+
+          # ISO omits examples from the quote body. Merge them in XML order
+          # while keeping ISO's distinction between paragraphs and notes.
+          def body_blocks(quote)
+            blocks = super
+            examples = attribute_collection(quote, :example)
+            return blocks if examples.empty?
+
+            examples.each { |example| blocks << [:example, example] }
+            return blocks unless ordered?(quote)
+
+            by_node = {}.compare_by_identity
+            blocks.each { |pair| by_node[pair.last] = pair }
+            each_ordered_element(quote).filter_map { |_, node| by_node[node] }
+          end
         end
 
         # GB supplies the warning and its delimiter in fmt-name. Keep it

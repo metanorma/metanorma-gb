@@ -99,6 +99,14 @@ RSpec.describe IsoDoc::Gb::Docx::Walker do # rubocop:disable RSpec/SpecFilePathF
       expect(styles("第一例。", "第二例。")).to eq(%w[af2 af2])
     end
 
+    it "keeps a styled example between the two quoted paragraphs" do
+      quoted = paragraph("引文甲。")
+        .xpath("self::w:p | following-sibling::w:p[position() <= 2]")
+      expect(quoted.map do |para|
+        [para.xpath("w:pPr/w:pStyle/@w:val").text, para.xpath(".//w:t").text]
+      end).to eq([%w[a 引文甲。], %w[a9 示例：引文内例。], %w[a 引文乙。]])
+    end
+
     it "uses 示例内容 for continuation paragraphs and keeps list and body styles" do
       expect(styles("无标题例。", "例段二。", "例内列项", "例后正文。"))
         .to eq(%w[a9 afffff5 af a])
