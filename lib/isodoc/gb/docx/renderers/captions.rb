@@ -21,10 +21,17 @@ module IsoDoc
 
           def captions(block)
             names = Array(block.name)
-            formatted = Array(block.fmt_name)
+            formatted = formatted_captions(block)
             Array.new([names.size, formatted.size].max) do |index|
               [formatted[index] || names[index], !formatted[index].nil?]
             end
+          end
+
+          # The model holds one fmt-name per block. The adapter passes all of
+          # them for the blocks that have one per language.
+          def formatted_captions(block)
+            @formatted_captions[attribute_value(block, :id)] ||
+              Array(block.fmt_name)
           end
 
           def caption_style(key, languages, index)

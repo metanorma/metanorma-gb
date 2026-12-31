@@ -110,6 +110,20 @@ RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeC
       expect(title.text)
         .to eq("《纺织品\u00a0棉短绒\u00a0第2部分:试验方法》编制说明")
     end
+
+    context "with English as the document language" do
+      let(:input) do
+        part = '<title type="title-part" language="en">Tests</title>'
+        super().sub("<language>zh</language><script>Hans</script>",
+                    "<language>en</language><script>Latn</script>")
+          .sub("<ext>", "#{part}<ext>")
+      end
+
+      it "writes the bare part number in the explanation title" do
+        title = xml.at("//presentation-metadata/gb-drafting-explanation-title")
+        expect(title.text).to include("Part 2: ")
+      end
+    end
   end
 
   context "with an explicit draft category" do

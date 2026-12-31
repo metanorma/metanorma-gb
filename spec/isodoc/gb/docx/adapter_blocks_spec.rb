@@ -112,6 +112,19 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
       .to eq([style_for("figure/name[@language=en]"), "Figure 1"])
   end
 
+  context "with markup in the second-language caption" do
+    let(:source) do
+      caption = label("Figure", 1)
+        .sub("</fmt-name>", ' <semx element="name">Picture</semx></fmt-name>')
+      super().sub("<fmt-name>Figure 1</fmt-name>", caption)
+    end
+
+    it "keeps the label and the title of the caption" do
+      english = bookmarked("f1").at_xpath("following-sibling::w:p[1]")
+      expect(english.xpath(".//w:t").text).to eq("Figure 1 Picture")
+    end
+  end
+
   it "styles a lone note and example as unnumbered", :aggregate_failures do
     expect(p_style(bookmarked("n1"))).to eq(style_for("note"))
     expect(p_style(bookmarked("e1"))).to eq(style_for("example"))

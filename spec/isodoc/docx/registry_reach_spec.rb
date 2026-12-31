@@ -74,6 +74,7 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
       "BibliographicItem" =>
         "<bibitem><formattedref>SAMPLE</formattedref></bibitem>",
       "AmendBlock" => "<amend><description><p>SAMPLE</p></description></amend>",
+      "AmendPresentation" => "<semx element='amend'><p>SAMPLE</p></semx>",
     }
   end
 

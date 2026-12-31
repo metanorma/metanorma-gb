@@ -181,12 +181,12 @@ module IsoDoc
 
         def register_table_figure(registry)
           components = Metanorma::Document::Components
-          tables = new_renderer(Renderers::TableRenderer,
-                                template: term_template,
+          options = { template: term_template,
+                      formatted_captions: @formatted_captions }
+          tables = new_renderer(Renderers::TableRenderer, **options,
                                 caption_languages: @table_languages)
           registry.register(components::Tables::TableBlock, tables)
-          figures = new_renderer(Renderers::FigureRenderer,
-                                 template: term_template,
+          figures = new_renderer(Renderers::FigureRenderer, **options,
                                  caption_languages: @figure_languages,
                                  image_renderer: @image_renderer.method(:call))
           registry.register(components::AncillaryBlocks::FigureBlock, figures)
@@ -362,8 +362,28 @@ module IsoDoc
           return Model::Root.from_xml(xml) if @template == :tcs
 
           read_presentation_options(Moxml.new.parse(xml, strict: false))
-          parse_model_with_ordering(Metanorma::Gb::Document::Root,
-                                    flatten_number_stems(xml))
+          flattened = flatten_number_stems(xml)
+          @formatted_captions = formatted_captions(flattened)
+          parse_model_with_ordering(Metanorma::Gb::Document::Root, flattened)
+        end
+
+        # The table and figure models keep only the first fmt-name, so a
+        # caption in a second language is read from the XML the model parses.
+        def formatted_captions(xml)
+          return {} unless [@table_languages, @figure_languages]
+            .any? { |blocks| blocks.values.any? { |names| names.size > 1 } }
+
+          blocks = "//*[local-name()='table' or local-name()='figure'][@id]" \
+                   "[count(*[local-name()='fmt-name']) > 1]"
+          Moxml.new.parse(xml, strict: false).xpath(blocks)
+            .to_h { |block| [block["id"], parse_captions(block)] }
+        end
+
+        def parse_captions(block)
+          block.xpath("./*[local-name()='fmt-name']").map do |name|
+            Metanorma::Document::Components::Inline::FmtNameElement
+              .from_xml(name.to_xml)
+          end
         end
 
         def read_presentation_options(document)

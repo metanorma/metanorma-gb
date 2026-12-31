@@ -18,9 +18,10 @@ module IsoDoc
           DATA_DIR = File.expand_path("../../../../../data/gb", __dir__).freeze
 
           def initialize(template: Set2025.template_for,
-                         caption_languages: {}, **)
+                         caption_languages: {}, formatted_captions: {}, **)
             super(**)
             @caption_languages = caption_languages || {}
+            @formatted_captions = formatted_captions || {}
             @constructs = load_data("style_mapping").fetch("constructs")
             @paragraph_styles = paragraph_styles(template)
           end
