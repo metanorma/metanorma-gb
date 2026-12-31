@@ -293,30 +293,31 @@ module Metanorma
         title = "#{intro} -- #{title}" if intro
         title = "#{title} -- #{part}" if part
         t.title **attr_code(at.merge(type: "main")) do |t1|
-          t1 << Metanorma::Utils::asciidoc_sub(title)
+          t1 << Metanorma::Document::Builder::Source::AsciiDoc::Replacements
+            .apply(title)
         end
       end
 
       def title_intro(node, lang, t, at)
         node.attr("title-intro-#{lang}") and
           t.title **attr_code(at.merge(type: "title-intro")) do |t1|
-          t1 << Metanorma::Utils::asciidoc_sub(
-            node.attr("title-intro-#{lang}"))
+          t1 << Metanorma::Document::Builder::Source::AsciiDoc::Replacements
+            .apply(node.attr("title-intro-#{lang}"))
         end
       end
 
       def title_main(node, lang, t, at)
         t.title **attr_code(at.merge(type: "title-main")) do |t1|
-          t1 << Metanorma::Utils::asciidoc_sub(
-            node.attr("title-main-#{lang}"))
+          t1 << Metanorma::Document::Builder::Source::AsciiDoc::Replacements
+            .apply(node.attr("title-main-#{lang}"))
         end
       end
 
       def title_part(node, lang, t, at)
         node.attr("title-part-#{lang}") and
           t.title **attr_code(at.merge(type: "title-part")) do |t1|
-          t1 << Metanorma::Utils::asciidoc_sub(
-            node.attr("title-part-#{lang}"))
+          t1 << Metanorma::Document::Builder::Source::AsciiDoc::Replacements
+            .apply(node.attr("title-part-#{lang}"))
         end
       end
 
