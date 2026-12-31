@@ -40,7 +40,7 @@ module IsoDoc
 
         # ISO blocks bind a single name and fmt-name. GB can supply one
         # per language, each with its own inline markup.
-        CaptionSet = Data.define(:name, :fmt_name)
+        CaptionSet = Data.define(:name, :fmt_name, :languages)
 
         # Registry entry for BlocksRenderer, which takes the owning scope
         # and the numbered flag on top of the registry's render(node, doc).
@@ -389,20 +389,30 @@ module IsoDoc
         end
 
         def multilingual_captions(document, element)
-          inline = Metanorma::Document::Components::Inline
           path = "//*[local-name()='#{element}'][@id]" \
-                 "[*[local-name()='name'][2] or *[local-name()='fmt-name'][2]]"
+                 "[*[local-name()='name'][@language or position()=2] or " \
+                 "*[local-name()='fmt-name'][@language or position()=2]]"
           document.xpath(path).to_h do |block|
-            names = caption_models(block, "name", inline::NameWithIdElement)
-            labels = caption_models(block, "fmt-name", inline::FmtNameElement)
-            [block["id"], CaptionSet.new(names, labels)]
+            [block["id"], caption_set(block)]
           end
         end
 
-        def caption_models(block, element, model)
-          block.xpath("./*[local-name()='#{element}']").map do |node|
-            model.from_xml(node.to_xml)
-          end
+        def caption_set(block)
+          inline = Metanorma::Document::Components::Inline
+          names = block.xpath("./*[local-name()='name']")
+          labels = block.xpath("./*[local-name()='fmt-name']")
+          CaptionSet.new(
+            names.map { |n| inline::NameWithIdElement.from_xml(n.to_xml) },
+            labels.map { |n| inline::FmtNameElement.from_xml(n.to_xml) },
+            caption_languages(names, labels),
+          )
+        end
+
+        # Older caption models discard the language during binding.
+        def caption_languages(names, labels)
+          languages = names.map { |node| node["language"] }
+          labels.each_with_index { |node, i| languages[i] = node["language"] }
+          languages
         end
 
         # The presentation captions are per language, while their paragraphs

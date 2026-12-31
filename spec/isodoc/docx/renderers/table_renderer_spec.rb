@@ -41,6 +41,7 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::TableRenderer do # rubocop:disable R
     table = Metanorma::Document::Components::Tables::TableBlock.from_xml(
       "<table xmlns='https://www.metanorma.org/ns/standoc'>#{content}</table>",
     )
+    yield table if block_given?
     renderer.render(table, document)
     Nokogiri::XML(document.model.to_xml)
   end
@@ -160,6 +161,21 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::TableRenderer do # rubocop:disable R
 
     it "keeps the formatted caption" do
       expect(paragraphs(formatted_table).first)
+        .to eq([style_id("标准文件_正文表标题"), "表 1 — 数据"])
+    end
+
+    def table_without_language_reader
+      model = Class.new(Lutaml::Model::Serializable) do
+        attribute :text, :string, collection: true
+      end
+      render_table(content) do |table|
+        caption = model.new(text: ["表 1 — 数据"])
+        allow(table).to receive(:fmt_name).and_return(caption)
+      end
+    end
+
+    it "renders a formatted caption without a language reader" do
+      expect(paragraphs(table_without_language_reader).first)
         .to eq([style_id("标准文件_正文表标题"), "表 1 — 数据"])
     end
 

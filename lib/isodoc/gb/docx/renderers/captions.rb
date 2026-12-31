@@ -9,8 +9,9 @@ module IsoDoc
           private
 
           def render_captions(block, doc, key)
-            entries = captions(@multilingual_captions.fetch(block.id, block))
-            languages = entries.map { |name, _| name.language }
+            source = @multilingual_captions[block.id]
+            entries = captions(source || block)
+            languages = caption_languages(source, entries)
             unnumbered = attribute_value(block, :unnumbered)
             entries.each_with_index do |(name, formatted), index|
               style = caption_style(key, languages, index)
@@ -18,6 +19,13 @@ module IsoDoc
               para.numbering(0) if formatted || unnumbered
               append_caption(block, name, para, index, doc)
             end
+          end
+
+          # Caption models before metanorma 3.6.21 have no language reader.
+          def caption_languages(source, entries)
+            return source.languages if source
+
+            entries.map { |name, _| attribute_value(name, :language) }
           end
 
           def captions(source)

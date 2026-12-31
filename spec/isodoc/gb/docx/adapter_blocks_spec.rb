@@ -118,6 +118,28 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
     expect(english.xpath("w:bookmarkStart")).to be_empty
   end
 
+  context "when formatted caption models discard the language" do
+    let(:source) do
+      super().sub(label("表", 1), '<fmt-name language="en">Table 1</fmt-name>')
+    end
+
+    before do
+      model = Metanorma::Document::Components::Inline::FmtNameElement
+      allow(model).to receive(:from_xml).and_wrap_original do |parse, *args|
+        name = parse.call(*args)
+        if name.respond_to?(:language)
+          name.singleton_class.undef_method(:language)
+        end
+        name
+      end
+    end
+
+    it "uses the XML language for a single English caption" do
+      expect(p_style(bookmarked("t1")))
+        .to eq(style_for("table/name[@language=en]"))
+    end
+  end
+
   it "styles a lone note and example as unnumbered", :aggregate_failures do
     expect(p_style(bookmarked("n1"))).to eq(style_for("note"))
     expect(p_style(bookmarked("e1"))).to eq(style_for("example"))
