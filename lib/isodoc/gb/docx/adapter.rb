@@ -38,6 +38,10 @@ module IsoDoc
           Metanorma::Document::Components::AncillaryBlocks::FigureBlock,
         ].freeze
 
+        # ISO blocks bind a single name and fmt-name. GB can supply one
+        # per language, each with its own inline markup.
+        CaptionSet = Data.define(:name, :fmt_name)
+
         # Registry entry for BlocksRenderer, which takes the owning scope
         # and the numbered flag on top of the registry's render(node, doc).
         BlockEntry = Struct.new(:blocks, :family, :scope, :numbered) do
@@ -183,11 +187,11 @@ module IsoDoc
           components = Metanorma::Document::Components
           tables = new_renderer(Renderers::TableRenderer,
                                 template: term_template,
-                                caption_languages: @table_languages)
+                                multilingual_captions: @table_captions)
           registry.register(components::Tables::TableBlock, tables)
           figures = new_renderer(Renderers::FigureRenderer,
                                  template: term_template,
-                                 caption_languages: @figure_languages,
+                                 multilingual_captions: @figure_captions,
                                  image_renderer: @image_renderer.method(:call))
           registry.register(components::AncillaryBlocks::FigureBlock, figures)
         end
@@ -380,17 +384,24 @@ module IsoDoc
 
         def read_block_languages(document)
           @english_note_paragraphs = english_note_paragraphs(document)
-          @table_languages = caption_languages(document, "table")
-          @figure_languages = caption_languages(document, "figure")
+          @table_captions = multilingual_captions(document, "table")
+          @figure_captions = multilingual_captions(document, "figure")
         end
 
-        # The typed caption drops @language. Preserve presentation order for
-        # the formatted captions and fall back to the semantic names.
-        def caption_languages(document, element)
-          document.xpath("//*[local-name()='#{element}'][@id]").to_h do |block|
-            names = block.xpath("./*[local-name()='fmt-name']")
-            names = block.xpath("./*[local-name()='name']") if names.empty?
-            [block["id"], names.map { |name| name["language"] }]
+        def multilingual_captions(document, element)
+          inline = Metanorma::Document::Components::Inline
+          path = "//*[local-name()='#{element}'][@id]" \
+                 "[*[local-name()='name'][2] or *[local-name()='fmt-name'][2]]"
+          document.xpath(path).to_h do |block|
+            names = caption_models(block, "name", inline::NameWithIdElement)
+            labels = caption_models(block, "fmt-name", inline::FmtNameElement)
+            [block["id"], CaptionSet.new(names, labels)]
+          end
+        end
+
+        def caption_models(block, element, model)
+          block.xpath("./*[local-name()='#{element}']").map do |node|
+            model.from_xml(node.to_xml)
           end
         end
 

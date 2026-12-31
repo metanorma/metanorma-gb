@@ -9,9 +9,10 @@ module IsoDoc
           private
 
           def render_captions(block, doc, key)
-            languages = @caption_languages[attribute_value(block, :id)] || []
+            entries = captions(@multilingual_captions.fetch(block.id, block))
+            languages = entries.map { |name, _| name.language }
             unnumbered = attribute_value(block, :unnumbered)
-            captions(block).each_with_index do |(name, formatted), index|
+            entries.each_with_index do |(name, formatted), index|
               style = caption_style(key, languages, index)
               para = build_paragraph(style)
               para.numbering(0) if formatted || unnumbered
@@ -19,9 +20,9 @@ module IsoDoc
             end
           end
 
-          def captions(block)
-            names = Array(block.name)
-            formatted = Array(block.fmt_name)
+          def captions(source)
+            names = Array(source.name)
+            formatted = Array(source.fmt_name)
             Array.new([names.size, formatted.size].max) do |index|
               [formatted[index] || names[index], !formatted[index].nil?]
             end

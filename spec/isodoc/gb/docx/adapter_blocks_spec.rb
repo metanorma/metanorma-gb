@@ -112,6 +112,12 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
       .to eq([style_for("figure/name[@language=en]"), "Figure 1"])
   end
 
+  it "does not renumber or bookmark the translation", :aggregate_failures do
+    english = bookmarked("f1").at_xpath("following-sibling::w:p[1]")
+    expect(english.at_xpath("w:pPr/w:numPr/w:numId/@w:val").value).to eq("0")
+    expect(english.xpath("w:bookmarkStart")).to be_empty
+  end
+
   it "styles a lone note and example as unnumbered", :aggregate_failures do
     expect(p_style(bookmarked("n1"))).to eq(style_for("note"))
     expect(p_style(bookmarked("e1"))).to eq(style_for("example"))
