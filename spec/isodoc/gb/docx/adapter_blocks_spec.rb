@@ -39,7 +39,7 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
   let(:package) do
     Dir.mktmpdir("gb-blocks") do |dir|
       path = File.join(dir, "blocks.docx")
-      described_class.new.convert(source, path)
+      convert_document(path)
       Zip::File.open(path) do |zip|
         %w[document styles].to_h do |part|
           [part, Nokogiri::XML(zip.read("word/#{part}.xml"))]
@@ -51,6 +51,10 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
     YAML.safe_load_file(
       File.expand_path("../../../../data/gb/style_mapping.yml", __dir__),
     ).fetch("constructs")
+  end
+
+  def convert_document(path)
+    described_class.new.convert(source, path)
   end
 
   def preface
@@ -137,6 +141,67 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
     it "uses the XML language for a single English caption" do
       expect(p_style(bookmarked("t1")))
         .to eq(style_for("table/name[@language=en]"))
+    end
+  end
+
+  context "when convert_model reuses block IDs from an earlier conversion" do
+    def convert_document(path)
+      adapter = described_class.new
+      caption = '<fmt-name language="en">Old table</fmt-name>'
+      first = source.sub(label("表", 1), caption)
+      adapter.convert(first, File.join(File.dirname(path), "first.docx"))
+      adapter.convert_model(second_model, path)
+    end
+
+    def second_model
+      xml = source.sub(label("表", 1), "<fmt-name>New table</fmt-name>")
+        .sub("#{label('图', 1)}<fmt-name>Figure 1</fmt-name>",
+             "<fmt-name>New figure</fmt-name>")
+      Metanorma::Gb::Document::Root.from_xml(xml)
+    end
+
+    it "renders only the second model's captions", :aggregate_failures do
+      expect(bookmarked("t1").xpath(".//w:t").text).to eq("New table")
+      expect(bookmarked("f1").xpath(".//w:t").text).to eq("New figure")
+      expect(body.xpath("//w:t").map(&:text)).not_to include("Figure 1")
+    end
+  end
+
+  context "with links in monospace caption text" do
+    let(:source) do
+      caption = %(<fmt-name language="en">#{link('Data')}</fmt-name>)
+      super().sub(label("表", 1), caption)
+        .sub("Figure 1", link("Diagram"))
+    end
+
+    def link(text)
+      %(<semx element="name"><tt><link target="https://example.org/">#{text}</link></tt></semx>)
+    end
+
+    def linked_text(paragraph)
+      paragraph.xpath(".//w:hyperlink[@r:id]//w:t").text
+    end
+
+    # Older TtElement models only bind links inside a semx wrapper.
+    it "binds both captions after monospace preprocessing" do
+      adapter = described_class.new
+      adapter.send(:parse_xml, source)
+      expect(wrapped_links(adapter)).to eq(%w[Data Diagram])
+    end
+
+    def wrapped_links(adapter)
+      table = adapter.instance_variable_get(:@table_captions).fetch("t1")
+      figure = adapter.instance_variable_get(:@figure_captions).fetch("f1")
+      [table.fmt_name.first, figure.fmt_name.last].map do |name|
+        xml = Nokogiri::XML(name.to_xml).remove_namespaces!
+        xml.xpath("//tt/semx[@element='tt']/link").text
+      end
+    end
+
+    it "keeps links in tagged and repeated captions", :aggregate_failures do
+      english = bookmarked("f1").at_xpath("following-sibling::w:p[1]")
+      expect(linked_text(bookmarked("t1"))).to eq("Data")
+      expect(linked_text(english)).to eq("Diagram")
     end
   end
 

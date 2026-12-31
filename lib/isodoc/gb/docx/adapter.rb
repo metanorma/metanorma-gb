@@ -99,16 +99,28 @@ module IsoDoc
         end
 
         def convert_model(model, output_path, members: nil)
-          return super unless @template == :tcs
+          return convert_tcs(model, output_path) if @template == :tcs
 
+          # A caller can pass an independently built model with the same IDs.
+          clear_captions unless model.equal?(@caption_model)
+          super
+        ensure
+          clear_captions
+        end
+
+        private
+
+        def clear_captions
+          @caption_model = @table_captions = @figure_captions = nil
+        end
+
+        def convert_tcs(model, output_path)
           doc = tcs_document
           CoverRenderer.new(@resolver).render(model.cover, doc)
           doc.page_break unless doc.model.body.paragraphs.empty?
           Walker.new(resolver: @resolver).walk(model, doc, contents: true)
           Uniword::DocumentWriter.new(doc.model).save(output_path)
         end
-
-        private
 
         def tcs_template?(path)
           path && File.expand_path(path) == StyleMapping.template_path
@@ -358,20 +370,25 @@ module IsoDoc
         end
 
         def parse_xml(source)
-          xml = if source.is_a?(String) && File.exist?(source)
-                  File.read(source, encoding: "utf-8")
-                else
-                  source.to_s
-                end
+          xml = source_xml(source)
           return Model::Root.from_xml(xml) if @template == :tcs
 
           read_presentation_options(Moxml.new.parse(xml, strict: false))
-          parse_model_with_ordering(Metanorma::Gb::Document::Root,
-                                    flatten_number_stems(xml))
+          prepared = flatten_number_stems(xml)
+          model = parse_model_with_ordering(Metanorma::Gb::Document::Root,
+                                            prepared)
+          read_captions(model, Moxml.new.parse(prepared, strict: false))
+          model
+        end
+
+        def source_xml(source)
+          return source.to_s unless source.is_a?(String) && File.exist?(source)
+
+          File.read(source, encoding: "utf-8")
         end
 
         def read_presentation_options(document)
-          read_block_languages(document)
+          @english_note_paragraphs = english_note_paragraphs(document)
           # Reuse the localized multipart title composed by presentation XML.
           @drafting_explanation_title = document
             .at_xpath("//*[local-name()='gb-drafting-explanation-title']")&.text
@@ -382,8 +399,8 @@ module IsoDoc
             &.at_xpath("./*[local-name()='indexsect']")
         end
 
-        def read_block_languages(document)
-          @english_note_paragraphs = english_note_paragraphs(document)
+        def read_captions(model, document)
+          @caption_model = model
           @table_captions = multilingual_captions(document, "table")
           @figure_captions = multilingual_captions(document, "figure")
         end
