@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
 require_relative "../../../spec_helper"
-require_relative "../../../../lib/isodoc/gb/docx/renderers/list"
+require_relative "../../../../lib/metanorma/gb/docx/renderers/list"
 require "zip"
 
-RSpec.describe IsoDoc::Gb::Docx::Renderers::ListRenderer do # rubocop:disable RSpec/SpecFilePathFormat
-  let(:context) { IsoDoc::Iso::Docx::Context.new }
+RSpec.describe Metanorma::Gb::Docx::Renderers::ListRenderer do # rubocop:disable RSpec/SpecFilePathFormat
+  let(:context) { Metanorma::Iso::Docx::Context.new }
   let(:renderer) do
-    iso = IsoDoc::Iso::Docx
-    mapping = IsoDoc::Iso::DocxStyleMapping.new(template: :dis)
+    iso = Metanorma::Iso::Docx
+    mapping = Metanorma::Iso::DocxStyleMapping.new(template: :dis)
     resolver = iso::StyleResolver.new(mapping, context)
     inline = iso::InlineRenderer.new(context, resolver, document)
     described_class.new(document: document, context: context,
@@ -162,9 +162,9 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::ListRenderer do # rubocop:disable RS
 
   context "with the registered GB list renderers" do
     def render_wrapped(klass, node, depth: 0)
-      iso = IsoDoc::Iso::Docx
+      iso = Metanorma::Iso::Docx
       resolver = iso::StyleResolver.new(
-        IsoDoc::Iso::DocxStyleMapping.new(template: :dis), context
+        Metanorma::Iso::DocxStyleMapping.new(template: :dis), context
       )
       wrapper = klass.new(
         template: "national", context: context, resolver: resolver,
@@ -181,7 +181,7 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::ListRenderer do # rubocop:disable RS
     end
 
     it "styles a boxed list item as 标准文件_方框数字列项" do
-      render_wrapped(IsoDoc::Gb::Docx::Renderers::OrderedListRenderer,
+      render_wrapped(Metanorma::Gb::Docx::Renderers::OrderedListRenderer,
                      list("ol", "boxed"))
 
       expect(style_name(properties(paragraphs.first).first))
@@ -189,7 +189,7 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::ListRenderer do # rubocop:disable RS
     end
 
     it "styles nested unordered items as 一级项, 二级项 and 三级项" do
-      klass = IsoDoc::Gb::Docx::Renderers::UnorderedListRenderer
+      klass = Metanorma::Gb::Docx::Renderers::UnorderedListRenderer
       3.times { |depth| render_wrapped(klass, list("ul"), depth: depth) }
       names = paragraphs.each_slice(3)
         .map { |group| style_name(properties(group[0]).first) }

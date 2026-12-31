@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
 require_relative "../../../spec_helper"
-require "isodoc/gb/docx/adapter"
+require "metanorma/gb/docx/adapter"
 require "tmpdir"
 require "zip"
 
 # Cover lines of a draft that partly replaces an earlier standard, cut
 # down from the bibdata of the rice sample in mn-samples-gb (GB/T 80021.1,
 # stage 30, partly replacing GB/T 88021-2016).
-RSpec.describe IsoDoc::Gb::Docx::CoverRenderer do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb::Docx::CoverRenderer do # rubocop:disable RSpec/SpecFilePathFormat
   let(:locality) do
     "<localityStack><locality type=\"clause\">" \
       "<referenceFrom>7</referenceFrom></locality></localityStack>"
@@ -29,12 +29,12 @@ RSpec.describe IsoDoc::Gb::Docx::CoverRenderer do # rubocop:disable RSpec/SpecFi
         </bibdata>
       </metanorma>
     XML
-    IsoDoc::Gb::Docx::Adapter.new.send(:parse_xml, xml).bibdata
+    Metanorma::Gb::Docx::Adapter.new.send(:parse_xml, xml).bibdata
   end
 
   def empty_document
     document = Uniword::Builder::DocumentBuilder.new(
-      Uniword.load(IsoDoc::Gb::Docx::Templates.template_path),
+      Uniword.load(Metanorma::Gb::Docx::Templates.template_path),
     )
     document.model.body.paragraphs.clear
     document.model.body.element_order = []

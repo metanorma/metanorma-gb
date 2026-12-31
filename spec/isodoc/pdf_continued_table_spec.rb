@@ -4,7 +4,7 @@ require "spec_helper"
 require "open3"
 require "tmpdir"
 
-RSpec.describe IsoDoc::Gb::PdfConvert do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb::PdfConvert do # rubocop:disable RSpec/SpecFilePathFormat
   let(:document) do
     rows = (1..80).map { |i| "<tr><td>Sample #{i}</td></tr>" }
     <<~XML
@@ -30,7 +30,7 @@ RSpec.describe IsoDoc::Gb::PdfConvert do # rubocop:disable RSpec/SpecFilePathFor
     Dir.mktmpdir("gb-continued-table") do |dir|
       input = File.join(dir, "samples.presentation.xml")
       output = File.join(dir, "samples.pdf")
-      xml = IsoDoc::Gb::PresentationXMLConvert.new({}).convert(input, document,
+      xml = Metanorma::Gb::Presentation::XMLConvert.new({}).convert(input, document,
                                                                true)
       described_class.new({}).convert(input, xml, false, output)
       text, error, status = Open3.capture3("pdftotext", "-layout", output, "-")

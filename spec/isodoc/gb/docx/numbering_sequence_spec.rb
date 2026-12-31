@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
 require_relative "../../../spec_helper"
-require_relative "../../../../lib/isodoc/gb/docx/renderers/list"
+require_relative "../../../../lib/metanorma/gb/docx/renderers/list"
 
 # Both the template and the rendered XML parts are needed for these comparisons.
 # rubocop:disable-next RSpec/MultipleMemoizedHelpers
-RSpec.describe IsoDoc::Gb::Docx::Renderers::ListRenderer do # rubocop:disable RSpec/SpecFilePathFormat
-  let(:data_dir) { IsoDoc::Gb::Docx::Numbering::DATA_DIR }
+RSpec.describe Metanorma::Gb::Docx::Renderers::ListRenderer do # rubocop:disable RSpec/SpecFilePathFormat
+  let(:data_dir) { Metanorma::Gb::Docx::Numbering::DATA_DIR }
   let(:inventory) do
     YAML.safe_load_file(File.join(data_dir, "style_inventory.yml"))
       .fetch("templates").find { |entry| entry.fetch("key") == "national" }
@@ -31,9 +31,9 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::ListRenderer do # rubocop:disable RS
     builder
   end
   let(:renderer) do
-    iso = IsoDoc::Iso::Docx
+    iso = Metanorma::Iso::Docx
     context = iso::Context.new
-    mapping = IsoDoc::Iso::DocxStyleMapping.new(template: :dis)
+    mapping = Metanorma::Iso::DocxStyleMapping.new(template: :dis)
     resolver = iso::StyleResolver.new(mapping, context)
     inline = iso::InlineRenderer.new(context, resolver, document)
     dispatch = ->(list, doc) { renderer.render(list, doc) }

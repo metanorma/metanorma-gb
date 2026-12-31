@@ -3,7 +3,7 @@ require "metanorma/html/generator"
 require "tmpdir"
 require "zip"
 require "uniword"
-require_relative "../../lib/isodoc/gb/docx"
+require_relative "../../lib/metanorma/gb/docx"
 
 foreword_cases = {
   "zh" => ["Hans", "前言",
@@ -44,13 +44,13 @@ RSpec.describe "Foreword drafting lines" do # rubocop:disable RSpec/DescribeClas
   foreword_cases.each do |lang, (script, title, lines)|
     context "with #{lang} lines" do
       let(:presentation) do
-        IsoDoc::Gb::PresentationXMLConvert.new({})
+        Metanorma::Gb::Presentation::XMLConvert.new({})
           .convert("test", semantic(lang, script, title, lines), true)
       end
       let(:word_texts) do
         Dir.mktmpdir("gb-foreword-drafting") do |dir|
           path = File.join(dir, "test.docx")
-          IsoDoc::Gb::Docx::Adapter.new.convert(presentation, path)
+          Metanorma::Gb::Docx::Adapter.new.convert(presentation, path)
           docx = Zip::File.open(path) { |zip| zip.read("word/document.xml") }
           body = Nokogiri::XML(docx).remove_namespaces!
           heading = body.at_xpath("//body/p[bookmarkStart/@name='fwd']")

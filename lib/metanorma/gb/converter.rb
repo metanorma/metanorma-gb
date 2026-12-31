@@ -1,9 +1,9 @@
 require "asciidoctor"
 require "metanorma-iso"
-require_relative "../../isodoc/gb/common"
+require_relative "presentation/common"
 require_relative "processor"
-require_relative "../../isodoc/gb/pdf_convert"
-require_relative "../../isodoc/gb/presentation_xml_convert"
+require_relative "pdf_convert"
+require_relative "presentation/presentation_xml_convert"
 require "gb_agencies"
 require_relative "section_input"
 require_relative "front"
@@ -119,13 +119,13 @@ module Metanorma
 
       def pdf_converter(node)
         return nil if node.attr("no-pdf")
-        node.nil? ? IsoDoc::Gb::PdfConvert.new({}) :
-          IsoDoc::Gb::PdfConvert.new(doc_extract_attributes(node))
+        node.nil? ? Metanorma::Gb::PdfConvert.new({}) :
+          Metanorma::Gb::PdfConvert.new(doc_extract_attributes(node))
       end
 
       def presentation_xml_converter(node)
-        node.nil? ? IsoDoc::Gb::PresentationXMLConvert.new({}) :
-          IsoDoc::Gb::PresentationXMLConvert.new(html_extract_attributes(node))
+        node.nil? ? Metanorma::Gb::Presentation::XMLConvert.new({}) :
+          Metanorma::Gb::Presentation::XMLConvert.new(html_extract_attributes(node))
       end
 
       def outputs(node, ret)

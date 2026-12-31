@@ -3,11 +3,11 @@
 require_relative "../../../spec_helper"
 require "uniword"
 require "metanorma/iso/document"
-require_relative "../../../../lib/isodoc/gb/docx/renderers/figure_renderer"
+require_relative "../../../../lib/metanorma/gb/docx/renderers/figure_renderer"
 
-RSpec.describe IsoDoc::Gb::Docx::Renderers::FigureRenderer do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb::Docx::Renderers::FigureRenderer do # rubocop:disable RSpec/SpecFilePathFormat
   let(:document) { Uniword::Builder::DocumentBuilder.new }
-  let(:context) { IsoDoc::Iso::Docx::Context.new }
+  let(:context) { Metanorma::Iso::Docx::Context.new }
   let(:image_source) do
     "data:image/png;base64," \
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMC" \
@@ -31,10 +31,10 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::FigureRenderer do # rubocop:disable 
   end
 
   def build_renderer
-    mapping = IsoDoc::Iso::DocxStyleMapping.new(template: :dis)
-    resolver = IsoDoc::Iso::Docx::StyleResolver.new(mapping, context)
-    inline = IsoDoc::Iso::Docx::InlineRenderer.new(context, resolver, document)
-    image = IsoDoc::Iso::Docx::Renderers::ImageRenderer.new(
+    mapping = Metanorma::Iso::DocxStyleMapping.new(template: :dis)
+    resolver = Metanorma::Iso::Docx::StyleResolver.new(mapping, context)
+    inline = Metanorma::Iso::Docx::InlineRenderer.new(context, resolver, document)
+    image = Metanorma::Iso::Docx::Renderers::ImageRenderer.new(
       resolver: resolver, context: context,
       inline_renderer: inline, walker: no_op_walker
     )

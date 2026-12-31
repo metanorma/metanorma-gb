@@ -7,7 +7,7 @@ require "metanorma/html/generator"
 
 # The task requires this integration spec at spec/isodoc/pdf_cover_spec.rb.
 # rubocop:disable RSpec/SpecFilePathFormat
-RSpec.describe IsoDoc::Gb::PdfConvert do
+RSpec.describe Metanorma::Gb::PdfConvert do
   # rubocop:enable RSpec/SpecFilePathFormat
   let(:directory) { Dir.mktmpdir("gb-pdf-cover") }
   let(:cover) do
@@ -17,7 +17,7 @@ RSpec.describe IsoDoc::Gb::PdfConvert do
   end
   let(:document_xml) { national_draft }
   let(:presentation_xml) do
-    IsoDoc::Gb::PresentationXMLConvert.new({}).convert(input, document_xml,
+    Metanorma::Gb::Presentation::XMLConvert.new({}).convert(input, document_xml,
                                                        true)
   end
   let(:html_cover) do

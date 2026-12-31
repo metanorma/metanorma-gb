@@ -1,7 +1,7 @@
 require "spec_helper"
 
 # The card groups cover field checks in this dedicated spec file.
-RSpec.describe IsoDoc::Gb::PresentationXMLConvert do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb::Presentation::XMLConvert do # rubocop:disable RSpec/SpecFilePathFormat
   def fields(bibdata)
     input = <<~XML
       <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="semantic" flavor="gb">

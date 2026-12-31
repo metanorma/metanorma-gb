@@ -3,7 +3,7 @@ require "metanorma/html/generator"
 require "tmpdir"
 require "zip"
 require "uniword"
-require_relative "../../../lib/isodoc/gb/docx"
+require_relative "../../../lib/metanorma/gb/docx"
 
 RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeClass
   let(:input) do
@@ -30,7 +30,7 @@ RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeC
   end
 
   let(:presentation) do
-    IsoDoc::Gb::PresentationXMLConvert.new({}).convert("test", input, true)
+    Metanorma::Gb::Presentation::XMLConvert.new({}).convert("test", input, true)
   end
 
   let(:xml) { Nokogiri::XML(presentation).remove_namespaces! }
@@ -45,7 +45,7 @@ RSpec.describe "Drafting explanation cover" do # rubocop:disable RSpec/DescribeC
   let(:docx_texts) do
     Dir.mktmpdir("gb-drafting-explanation") do |dir|
       path = File.join(dir, "test.docx")
-      IsoDoc::Gb::Docx::Adapter.new.convert(presentation, path)
+      Metanorma::Gb::Docx::Adapter.new.convert(presentation, path)
       docx = Zip::File.open(path) { |zip| zip.read("word/document.xml") }
       Nokogiri::XML(docx).remove_namespaces!.xpath("//body//p")
         .map { |p| p.text.strip }.reject(&:empty?)

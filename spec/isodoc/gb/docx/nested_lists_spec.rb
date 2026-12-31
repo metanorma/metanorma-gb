@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
 require_relative "../../../spec_helper"
-require "isodoc/gb/docx"
+require "metanorma/gb/docx"
 require "tmpdir"
 
 # Both the template and the rendered XML parts are needed for these comparisons.
 # rubocop:disable-next RSpec/MultipleMemoizedHelpers
-RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePathFormat
-  let(:data_dir) { IsoDoc::Gb::Docx::Numbering::DATA_DIR }
+RSpec.describe Metanorma::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePathFormat
+  let(:data_dir) { Metanorma::Gb::Docx::Numbering::DATA_DIR }
   let(:inventory) do
     YAML.safe_load_file(File.join(data_dir, "style_inventory.yml"))
       .fetch("templates").find { |entry| entry.fetch("key") == "national" }

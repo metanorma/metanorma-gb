@@ -4,7 +4,7 @@ require "spec_helper"
 require "tmpdir"
 
 # rubocop:disable RSpec/SpecFilePathFormat
-RSpec.describe IsoDoc::Gb::PdfConvert do
+RSpec.describe Metanorma::Gb::PdfConvert do
   # rubocop:enable RSpec/SpecFilePathFormat
   def header_text(identifier, copyright = "")
     Dir.mktmpdir("gb-pdf-header") do |dir|

@@ -3,7 +3,7 @@
 require_relative "../../spec_helper"
 
 # Follow the existing spec/isodoc directory naming.
-RSpec.describe IsoDoc::Gb::Set2025 do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb::Presentation::Set2025 do # rubocop:disable RSpec/SpecFilePathFormat
   mandates = [nil, "mandatory", "recommended", "guidelines", "unknown"]
 
   {

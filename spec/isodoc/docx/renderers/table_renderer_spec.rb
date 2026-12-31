@@ -1,19 +1,19 @@
 # frozen_string_literal: true
 
 require_relative "../../../spec_helper"
-require_relative "../../../../lib/isodoc/gb/docx/renderers/table_renderer"
+require_relative "../../../../lib/metanorma/gb/docx/renderers/table_renderer"
 
 # The card specifies this path for the GB renderer spec.
-RSpec.describe IsoDoc::Gb::Docx::Renderers::TableRenderer do # rubocop:disable RSpec/SpecFilePathFormat
-  let(:context) { IsoDoc::Iso::Docx::Context.new }
+RSpec.describe Metanorma::Gb::Docx::Renderers::TableRenderer do # rubocop:disable RSpec/SpecFilePathFormat
+  let(:context) { Metanorma::Iso::Docx::Context.new }
   let(:resolver) do
-    IsoDoc::Iso::Docx::StyleResolver.new(
-      IsoDoc::Iso::DocxStyleMapping.new, context
+    Metanorma::Iso::Docx::StyleResolver.new(
+      Metanorma::Iso::DocxStyleMapping.new, context
     )
   end
   let(:document) { Uniword::Builder::DocumentBuilder.new }
   let(:renderer) do
-    inline_renderer = IsoDoc::Iso::Docx::InlineRenderer.new(context, resolver,
+    inline_renderer = Metanorma::Iso::Docx::InlineRenderer.new(context, resolver,
                                                             document)
     described_class.new(resolver: resolver, context: context,
                         inline_renderer: inline_renderer, walker: nil)

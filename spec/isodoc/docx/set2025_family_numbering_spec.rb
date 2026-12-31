@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
 require_relative "../../spec_helper"
-require_relative "../../../lib/isodoc/gb/docx"
+require_relative "../../../lib/metanorma/gb/docx"
 require "tmpdir"
 require "zip"
 
 # Exercise the adapter's mapping against each shipped template's actual XML.
 # rubocop:disable-next RSpec/SpecFilePathFormat
-RSpec.describe IsoDoc::Gb::Docx::Adapter do
+RSpec.describe Metanorma::Gb::Docx::Adapter do
   # rubocop:disable-next RSpec/LeakyLocalVariable
   mapping = YAML.safe_load_file(described_class::STYLE_MAPPING_CONFIG)
 
@@ -98,10 +98,10 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do
     end
   end
 
-  IsoDoc::Gb::Set2025::TEMPLATES.each do |template|
+  Metanorma::Gb::Presentation::Set2025::TEMPLATES.each do |template|
     context "with #{template.key} (#{template.file})" do
       let(:path) do
-        File.join(IsoDoc::Gb::Set2025::TEMPLATES_DIR, template.file)
+        File.join(Metanorma::Gb::Presentation::Set2025::TEMPLATES_DIR, template.file)
       end
       let(:adapter) { described_class.new(template_path: path) }
       let(:numbering) { read_numbering(path) }
@@ -115,7 +115,7 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do
       end
 
       it "follows inherited numbering for a first-level clause heading" do
-        ids = IsoDoc::Gb::Docx::Numbering.template_ids(path, "clause" => "affd")
+        ids = Metanorma::Gb::Docx::Numbering.template_ids(path, "clause" => "affd")
         expect(ids).to eq(clause: adapter.resolver.numbering_id(:body_clause))
       end
 

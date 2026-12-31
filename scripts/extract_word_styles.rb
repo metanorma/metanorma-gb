@@ -24,19 +24,19 @@ require "stringio"
 require "yaml"
 require "zip"
 require "moxml"
-require_relative "../lib/isodoc/gb/set2025"
+require_relative "../lib/metanorma/gb/presentation/set2025"
 
 # The Word style and numbering profile of the SAC SET 2025 template set.
 module Set2025
   ROOT = File.expand_path("..", __dir__)
-  TEMPLATES_DIR = IsoDoc::Gb::Set2025::TEMPLATES_DIR
+  TEMPLATES_DIR = Metanorma::Gb::Presentation::Set2025::TEMPLATES_DIR
   DATA_DIR = File.join(ROOT, "data", "gb")
   INVENTORY_PATH = File.join(DATA_DIR, "style_inventory.yml")
   NUMBERING_PATH = File.join(DATA_DIR, "numbering.yml")
   COVER_LAYOUT_PATH = File.join(DATA_DIR, "cover_layout.yml")
   MAPPING_PATH = File.join(DATA_DIR, "style_mapping.yml")
 
-  TEMPLATES = IsoDoc::Gb::Set2025::TEMPLATES
+  TEMPLATES = Metanorma::Gb::Presentation::Set2025::TEMPLATES
 
   STYLES_PART = "word/styles.xml"
   NUMBERING_PART = "word/numbering.xml"

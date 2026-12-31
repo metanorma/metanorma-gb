@@ -243,7 +243,7 @@ module Metanorma
         # files the legacy renderer reads
         def cover_labels(lang)
           file = lang == "zh" ? "i18n-zh-Hans.yaml" : "i18n-en.yaml"
-          dir = File.join(__dir__, "../../../isodoc/gb")
+          dir = File.join(__dir__, "..", "i18n")
           YAML.load_file(File.join(dir, file))
         end
 

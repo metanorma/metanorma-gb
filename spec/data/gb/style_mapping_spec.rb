@@ -6,10 +6,10 @@ require "zip"
 # This spec covers the packaged mapping against its template.
 # rubocop:disable-next RSpec/DescribeClass
 RSpec.describe "data/gb/style_mapping.yml" do
-  subject(:resolver) { IsoDoc::Gb::Docx::StyleResolver.new }
+  subject(:resolver) { Metanorma::Gb::Docx::StyleResolver.new }
 
   let(:styles) do
-    Zip::File.open(IsoDoc::Gb::Docx::StyleMapping.template_path) do |zip|
+    Zip::File.open(Metanorma::Gb::Docx::StyleMapping.template_path) do |zip|
       Nokogiri::XML(zip.read("word/styles.xml"), &:strict)
     end
   end
@@ -37,6 +37,6 @@ RSpec.describe "data/gb/style_mapping.yml" do
 
   it "raises for an unknown required paragraph style" do
     expect { resolver.paragraph_style(:missing) }
-      .to raise_error(IsoDoc::Gb::Docx::Errors::UnknownStyleError, /missing/)
+      .to raise_error(Metanorma::Gb::Docx::Errors::UnknownStyleError, /missing/)
   end
 end

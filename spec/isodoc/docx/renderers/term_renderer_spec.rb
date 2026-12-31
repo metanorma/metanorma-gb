@@ -3,21 +3,21 @@
 require_relative "../../../spec_helper"
 require "uniword"
 require "metanorma/iso/document"
-require_relative "../../../../lib/isodoc/gb/docx/renderers/term_renderer"
+require_relative "../../../../lib/metanorma/gb/docx/renderers/term_renderer"
 
-RSpec.describe IsoDoc::Gb::Docx::Renderers::TermRenderer do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb::Docx::Renderers::TermRenderer do # rubocop:disable RSpec/SpecFilePathFormat
   let(:document) { Uniword::Builder::DocumentBuilder.new }
   let(:namespaces) { Set2025::DocxPackage::NAMESPACES }
 
   let(:paragraphs) { render_terms }
 
   def build_renderer
-    context = IsoDoc::Iso::Docx::Context.new
-    mapping = IsoDoc::Iso::DocxStyleMapping.new(
+    context = Metanorma::Iso::Docx::Context.new
+    mapping = Metanorma::Iso::DocxStyleMapping.new(
       config_path: "data/gb/docx/style_mapping.yml",
     )
-    resolver = IsoDoc::Iso::Docx::StyleResolver.new(mapping, context)
-    inline = IsoDoc::Iso::Docx::InlineRenderer.new(context, resolver, document)
+    resolver = Metanorma::Iso::Docx::StyleResolver.new(mapping, context)
+    inline = Metanorma::Iso::Docx::InlineRenderer.new(context, resolver, document)
     described_class.new(resolver: resolver, context: context,
                         inline_renderer: inline, walker: nil)
   end
@@ -42,7 +42,7 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::TermRenderer do # rubocop:disable RS
 
   def inventory_styles
     inventory = YAML.safe_load_file("data/gb/style_inventory.yml")
-    file = IsoDoc::Gb::Set2025.template_for.file
+    file = Metanorma::Gb::Presentation::Set2025.template_for.file
     inventory.fetch("templates")
       .find { |entry| entry.fetch("file") == file }
       .fetch("styles").to_h { |style| style.values_at("id", "name") }

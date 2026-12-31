@@ -1,6 +1,6 @@
 require "spec_helper"
 
-RSpec.describe IsoDoc::Gb::PresentationXMLConvert do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb::Presentation::XMLConvert do # rubocop:disable RSpec/SpecFilePathFormat
   def presentation(list)
     xml = <<~XML
       <gb-standard xmlns="https://www.metanorma.org/ns/standoc" type="semantic">

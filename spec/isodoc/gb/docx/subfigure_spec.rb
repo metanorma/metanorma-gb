@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
 require_relative "../../../spec_helper"
-require "isodoc/gb/docx"
+require "metanorma/gb/docx"
 require "tmpdir"
 require "zip"
 
 # A figure holding subfigures (Figure C.2 a/b/c in the rice sample of
 # mn-samples-gb), reached through #convert.
-RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePathFormat
   let(:image) do
     "data:image/png;base64," \
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMC" \

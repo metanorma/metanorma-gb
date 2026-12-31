@@ -2,7 +2,7 @@ require "spec_helper"
 require "tmpdir"
 require "zip"
 require "uniword"
-require_relative "../../lib/isodoc/gb/docx"
+require_relative "../../lib/metanorma/gb/docx"
 require_relative "../../lib/metanorma/gb/document"
 require_relative "../../lib/metanorma/gb/html"
 require "metanorma/html/generator"
@@ -42,7 +42,7 @@ RSpec.describe Metanorma::Gb::Converter do
   end
 
   def presentation
-    IsoDoc::Gb::PresentationXMLConvert.new({}).convert("test", semantic, true)
+    Metanorma::Gb::Presentation::XMLConvert.new({}).convert("test", semantic, true)
   end
 
   # The credit lines only count inside the foreword, so each output is
@@ -61,7 +61,7 @@ RSpec.describe Metanorma::Gb::Converter do
   def docx_body(presentation_xml)
     Dir.mktmpdir do |dir|
       path = File.join(dir, "test.docx")
-      IsoDoc::Gb::Docx::Adapter.new.convert(presentation_xml, path)
+      Metanorma::Gb::Docx::Adapter.new.convert(presentation_xml, path)
       docx = Zip::File.open(path) { |zip| zip.read("word/document.xml") }
       Nokogiri::XML(docx).remove_namespaces!
     end
@@ -93,7 +93,7 @@ RSpec.describe Metanorma::Gb::Converter do
     keep_renderer_fo
     Dir.mktmpdir do |dir|
       output = File.join(dir, "test.pdf")
-      IsoDoc::Gb::PdfConvert.new({}).convert("test", presentation_xml, false,
+      Metanorma::Gb::PdfConvert.new({}).convert("test", presentation_xml, false,
                                              output)
       Nokogiri::XML(File.read("#{output}.fo.xml"))
         .xpath("//fo:page-sequence[@master-reference='preface']//fo:block",

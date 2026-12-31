@@ -3,29 +3,29 @@
 require_relative "../../../spec_helper"
 require "uniword"
 require "metanorma/iso/document"
-require_relative "../../../../lib/isodoc/gb/docx/renderers/clause"
-require_relative "../../../../lib/isodoc/gb/docx"
+require_relative "../../../../lib/metanorma/gb/docx/renderers/clause"
+require_relative "../../../../lib/metanorma/gb/docx"
 require "tmpdir"
 require "zip"
 
 # Keep the two numbering paths independent in this untitled clause spec.
 # rubocop:disable-next RSpec/SpecFilePathFormat, RSpec/MultipleDescribes
-RSpec.describe IsoDoc::Gb::Docx::Renderers::ClauseRenderer do
+RSpec.describe Metanorma::Gb::Docx::Renderers::ClauseRenderer do
   let(:document) { Uniword::Builder::DocumentBuilder.new }
-  let(:context) { IsoDoc::Iso::Docx::Context.new }
+  let(:context) { Metanorma::Iso::Docx::Context.new }
   let(:options) do
-    mapping = IsoDoc::Iso::DocxStyleMapping.new(template: :dis)
-    resolver = IsoDoc::Iso::Docx::StyleResolver.new(mapping, context)
-    inline = IsoDoc::Gb::Docx::Renderers::HeadingInlineRenderer
+    mapping = Metanorma::Iso::DocxStyleMapping.new(template: :dis)
+    resolver = Metanorma::Iso::Docx::StyleResolver.new(mapping, context)
+    inline = Metanorma::Gb::Docx::Renderers::HeadingInlineRenderer
       .new(context, resolver, document)
-    walker = IsoDoc::Iso::Docx::Renderers::Walker.new(method(:dispatch))
+    walker = Metanorma::Iso::Docx::Renderers::Walker.new(method(:dispatch))
     { context: context, resolver: resolver, inline_renderer: inline,
       walker: walker }
   end
   let(:renderer) { described_class.new(**options) }
 
   def paragraph_renderer
-    IsoDoc::Iso::Docx::Renderers::ParagraphRenderer.new(**options)
+    Metanorma::Iso::Docx::Renderers::ParagraphRenderer.new(**options)
   end
 
   def namespaces
@@ -137,7 +137,7 @@ end
 
 # Exercise the registered GB renderers through saved Word packages.
 # rubocop:disable-next RSpec/SpecFilePathFormat
-RSpec.describe IsoDoc::Gb::Docx::Adapter do
+RSpec.describe Metanorma::Gb::Docx::Adapter do
   def template_numbering_ids(key)
     %w[national enterprise].include?(key) ? %w[2 15] : %w[29 31]
   end
@@ -201,7 +201,7 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do
     end
   end
 
-  IsoDoc::Gb::Set2025::TEMPLATES.each do |template|
+  Metanorma::Gb::Presentation::Set2025::TEMPLATES.each do |template|
     context "with five nested untitled clauses in #{template.key}" do
       let(:numbering_ids) { template_numbering_ids(template.key) }
       let(:untitled_chain) do
@@ -229,7 +229,7 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do
       let(:package) do
         Dir.mktmpdir("gb-untitled") do |dir|
           path = File.join(dir, "untitled.docx")
-          template_path = IsoDoc::Gb::Docx::Templates.template_path(
+          template_path = Metanorma::Gb::Docx::Templates.template_path(
             template.gbscope, template.gbmandate
           )
           described_class.new(template_path: template_path).convert(source,
@@ -305,7 +305,7 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do
       it "includes the titled chapter in the TOC but no untitled clauses" do
         targets = docx_xml.xpath("//w:hyperlink/@w:anchor")
           .map(&:value)
-        expect(targets).to eq([IsoDoc::Iso::Docx::Context.toc_bookmark_name("chapter")])
+        expect(targets).to eq([Metanorma::Iso::Docx::Context.toc_bookmark_name("chapter")])
       end
     end
   end

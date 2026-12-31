@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
 require_relative "../../../spec_helper"
-require_relative "../../../../lib/isodoc/gb/docx/renderers/blocks"
+require_relative "../../../../lib/metanorma/gb/docx/renderers/blocks"
 require "zip"
 
-RSpec.describe IsoDoc::Gb::Docx::Renderers::BlocksRenderer do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb::Docx::Renderers::BlocksRenderer do # rubocop:disable RSpec/SpecFilePathFormat
   let(:renderer) do
-    iso = IsoDoc::Iso::Docx
+    iso = Metanorma::Iso::Docx
     context = iso::Context.new
-    mapping = IsoDoc::Iso::DocxStyleMapping.new(template: :dis)
+    mapping = Metanorma::Iso::DocxStyleMapping.new(template: :dis)
     resolver = iso::StyleResolver.new(mapping, context)
     inline = iso::InlineRenderer.new(context, resolver, document)
     described_class.new(document: document, template: template,
@@ -16,12 +16,12 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::BlocksRenderer do # rubocop:disable 
                         inline_renderer: inline, walker: self)
   end
   let(:inventory) do
-    YAML.safe_load_file(File.join(IsoDoc::Gb::Docx::Numbering::DATA_DIR,
+    YAML.safe_load_file(File.join(Metanorma::Gb::Docx::Numbering::DATA_DIR,
                                   "style_inventory.yml"))
       .fetch("templates").find { |entry| entry.fetch("key") == template }
   end
   let(:document) do
-    path = File.join(IsoDoc::Gb::Docx::Numbering::DATA_DIR,
+    path = File.join(Metanorma::Gb::Docx::Numbering::DATA_DIR,
                      "templates/set2025", inventory.fetch("file"))
     builder = Uniword::Builder::DocumentBuilder.new
     model = Uniword::Wordprocessingml
@@ -106,7 +106,7 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::BlocksRenderer do # rubocop:disable 
                                  clause: clause)
           end
           instances = paragraphs.map { |para| numbering(para).first }
-          resolved = IsoDoc::Gb::Docx::Numbering.new(template: template)
+          resolved = Metanorma::Gb::Docx::Numbering.new(template: template)
             .resolve(family)
           levels = paragraphs.map { |para| numbering(para).last }
 

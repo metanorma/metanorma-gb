@@ -2,14 +2,14 @@
 
 require_relative "../../../spec_helper"
 require "uniword"
-require "isodoc/gb/docx/renderers/example_renderer"
+require "metanorma/gb/docx/renderers/example_renderer"
 
-RSpec.describe IsoDoc::Gb::Docx::Renderers do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb::Docx::Renderers do # rubocop:disable RSpec/SpecFilePathFormat
   def namespaces
     Set2025::DocxPackage::NAMESPACES
   end
   let(:document) { Uniword::Builder::DocumentBuilder.new }
-  let(:template) { IsoDoc::Gb::Set2025.template_for }
+  let(:template) { Metanorma::Gb::Presentation::Set2025.template_for }
   let(:styles) do
     inventory = YAML.safe_load_file("data/gb/style_inventory.yml")
     inventory.fetch("templates").find do |entry|
@@ -19,15 +19,15 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers do # rubocop:disable RSpec/SpecFilePa
   end
 
   let(:renderer_args) do
-    iso = IsoDoc::Iso::Docx
+    iso = Metanorma::Iso::Docx
     context = iso::Context.new
-    mapping = IsoDoc::Iso::DocxStyleMapping.new(template: :dis)
+    mapping = Metanorma::Iso::DocxStyleMapping.new(template: :dis)
     resolver = iso::StyleResolver.new(mapping, context)
     inline = iso::InlineRenderer.new(context, resolver, document)
     { context: context, resolver: resolver, inline_renderer: inline }
   end
   let(:walker) do
-    paragraph = IsoDoc::Iso::Docx::Renderers::ParagraphRenderer
+    paragraph = Metanorma::Iso::Docx::Renderers::ParagraphRenderer
       .new(**renderer_args, walker: nil)
     Struct.new(:renderer) do
       def dispatch(node, doc)

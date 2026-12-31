@@ -3,20 +3,20 @@
 require_relative "../../../spec_helper"
 require "uniword"
 require "metanorma/iso/document"
-require "isodoc/gb/docx/renderers/bibliography_renderer"
+require "metanorma/gb/docx/renderers/bibliography_renderer"
 
 # The card follows the repository's isodoc spec directory convention.
-RSpec.describe IsoDoc::Gb::Docx::Renderers::BibliographyRenderer do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb::Docx::Renderers::BibliographyRenderer do # rubocop:disable RSpec/SpecFilePathFormat
   let(:labels) { [1, 2] }
   let(:output) { render_entries }
   let(:namespaces) { Set2025::DocxPackage::NAMESPACES }
   let(:paragraphs) { output.xpath("//w:body/w:p", namespaces) }
 
   def build_renderer(document)
-    context = IsoDoc::Iso::Docx::Context.new
-    mapping = IsoDoc::Iso::DocxStyleMapping.new(template: :dis)
-    resolver = IsoDoc::Iso::Docx::StyleResolver.new(mapping, context)
-    inline = IsoDoc::Iso::Docx::InlineRenderer.new(context, resolver, document)
+    context = Metanorma::Iso::Docx::Context.new
+    mapping = Metanorma::Iso::DocxStyleMapping.new(template: :dis)
+    resolver = Metanorma::Iso::Docx::StyleResolver.new(mapping, context)
+    inline = Metanorma::Iso::Docx::InlineRenderer.new(context, resolver, document)
     described_class.new(resolver: resolver, context: context,
                         inline_renderer: inline, walker: nil)
   end

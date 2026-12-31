@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
 require_relative "../../spec_helper"
-require_relative "../../../lib/isodoc/gb/docx/header_footer"
+require_relative "../../../lib/metanorma/gb/docx/header_footer"
 require "tmpdir"
 
 # The card specifies this path for the DOCX fixture spec.
-RSpec.describe IsoDoc::Gb::Docx::HeaderFooter do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb::Docx::HeaderFooter do # rubocop:disable RSpec/SpecFilePathFormat
   let(:parts) { described_class.new("national") }
   let(:namespaces) { Set2025::DocxSections::NAMESPACES }
   let(:rels_namespace) { Set2025::DocxSections::REL_NAMESPACE }
@@ -22,7 +22,7 @@ RSpec.describe IsoDoc::Gb::Docx::HeaderFooter do # rubocop:disable RSpec/SpecFil
 
   def sections_with_parts
     body = document.at_xpath("//w:body", namespaces)
-    manager = IsoDoc::Gb::Docx::SectionManager.new("national")
+    manager = Metanorma::Gb::Docx::SectionManager.new("national")
     manager.apply(body, body.element_children.first)
     body.xpath(".//w:sectPr", namespaces).zip([parts.cover, parts.body])
   end

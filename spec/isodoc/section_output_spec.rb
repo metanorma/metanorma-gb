@@ -2,7 +2,7 @@ require "spec_helper"
 require "tmpdir"
 require "zip"
 
-RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb do # rubocop:disable RSpec/SpecFilePathFormat
   context "with untitled clauses authored in AsciiDoc" do
     let(:source) do
       ISOBIB_BLANK_HDR.rstrip + "\n" + <<~ADOC
@@ -59,7 +59,7 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
         Dir.chdir(dir) do
           semantic = Asciidoctor.convert(source, backend: :gb,
                                                  header_footer: true)
-          presentation = IsoDoc::Gb::PresentationXMLConvert.new({})
+          presentation = Metanorma::Gb::Presentation::XMLConvert.new({})
             .convert("untitled", semantic, true)
           Nokogiri::XML(presentation).remove_namespaces!
         end
@@ -84,7 +84,7 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
     end
   end
 
-  describe IsoDoc::Gb::Docx::Adapter do
+  describe Metanorma::Gb::Docx::Adapter do
     let(:untitled_chain) do
       (1..6).reverse_each.reduce("") do |children, depth|
         <<~XML
@@ -112,7 +112,7 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
     end
 
     let(:presentation) do
-      IsoDoc::Gb::PresentationXMLConvert.new({}).convert("untitled", input,
+      Metanorma::Gb::Presentation::XMLConvert.new({}).convert("untitled", input,
                                                          true)
     end
 
@@ -226,7 +226,7 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
     end
   end
 
-  describe IsoDoc::Gb::PresentationXMLConvert do
+  describe Metanorma::Gb::Presentation::XMLConvert do
     let(:options) { {} }
 
     let(:presentation) do

@@ -3,22 +3,22 @@
 require_relative "../../../spec_helper"
 require "uniword"
 require "metanorma/iso/document"
-require_relative "../../../../lib/isodoc/gb/docx/renderers/clause"
+require_relative "../../../../lib/metanorma/gb/docx/renderers/clause"
 
 WORD_NS = Set2025::DocxPackage::NAMESPACES
 
-GB_HEADINGS = IsoDoc::Gb::Docx::Renderers
+GB_HEADINGS = Metanorma::Gb::Docx::Renderers
 
 ISO_SECTIONS = Metanorma::Iso::Document::Sections
 
 # rubocop:disable-next RSpec/SpecFilePathFormat
-RSpec.describe IsoDoc::Gb::Docx::Renderers::ClauseRenderer do
+RSpec.describe Metanorma::Gb::Docx::Renderers::ClauseRenderer do
   let(:document) { Uniword::Builder::DocumentBuilder.new }
   let(:renderer_options) do
-    context = IsoDoc::Iso::Docx::Context.new
-    walker = IsoDoc::Iso::Docx::Renderers::Walker.new(method(:dispatch))
-    mapping = IsoDoc::Iso::DocxStyleMapping.new(template: :dis)
-    resolver = IsoDoc::Iso::Docx::StyleResolver.new(mapping, context)
+    context = Metanorma::Iso::Docx::Context.new
+    walker = Metanorma::Iso::Docx::Renderers::Walker.new(method(:dispatch))
+    mapping = Metanorma::Iso::DocxStyleMapping.new(template: :dis)
+    resolver = Metanorma::Iso::Docx::StyleResolver.new(mapping, context)
     inline = GB_HEADINGS::HeadingInlineRenderer.new(context, resolver, document)
     { resolver: resolver, context: context, inline_renderer: inline,
       walker: walker }

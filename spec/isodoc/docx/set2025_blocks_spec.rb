@@ -4,21 +4,21 @@ require_relative "../../spec_helper"
 require "tmpdir"
 require "yaml"
 require "zip"
-require "isodoc/gb/docx/renderers/blocks"
-require "isodoc/gb/docx/renderers/clause"
-require "isodoc/gb/docx/renderers/figure_renderer"
-require "isodoc/gb/docx/renderers/indexsect_renderer"
-require "isodoc/gb/docx/renderers/list"
-require "isodoc/gb/docx/renderers/table_renderer"
-require "isodoc/gb/docx/renderers/term_renderer"
+require "metanorma/gb/docx/renderers/blocks"
+require "metanorma/gb/docx/renderers/clause"
+require "metanorma/gb/docx/renderers/figure_renderer"
+require "metanorma/gb/docx/renderers/indexsect_renderer"
+require "metanorma/gb/docx/renderers/list"
+require "metanorma/gb/docx/renderers/table_renderer"
+require "metanorma/gb/docx/renderers/term_renderer"
 
 # One sample and one shared builder drive the renderer acceptance checks.
 # rubocop:disable-next RSpec/MultipleMemoizedHelpers, RSpec/SpecFilePathFormat
-RSpec.describe IsoDoc::Gb::Docx::Renderers do
+RSpec.describe Metanorma::Gb::Docx::Renderers do
   let(:gb) { described_class }
-  let(:iso) { IsoDoc::Iso::Docx }
+  let(:iso) { Metanorma::Iso::Docx }
   let(:components) { Metanorma::Document::Components }
-  let(:template) { IsoDoc::Gb::Set2025.template_for }
+  let(:template) { Metanorma::Gb::Presentation::Set2025.template_for }
   let(:namespaces) { Set2025::DocxPackage::NAMESPACES }
   let(:data_dir) { File.expand_path("../../../data/gb", __dir__) }
   let(:constructs) { load_data("style_mapping").fetch("constructs") }
@@ -34,7 +34,7 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers do
       Dir.chdir(dir) do
         semantic = Asciidoctor.convert(source, backend: :gb,
                                                header_footer: true)
-        xml = IsoDoc::Gb::PresentationXMLConvert.new({}).convert("blocks",
+        xml = Metanorma::Gb::Presentation::XMLConvert.new({}).convert("blocks",
                                                                  semantic, true)
         Nokogiri::XML(xml, &:strict).remove_namespaces!
       end
@@ -44,7 +44,7 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers do
   let(:document) do
     builder = Uniword::Builder::DocumentBuilder.new
     model = Uniword::Wordprocessingml
-    path = File.join(IsoDoc::Gb::Set2025::TEMPLATES_DIR, template.file)
+    path = File.join(Metanorma::Gb::Presentation::Set2025::TEMPLATES_DIR, template.file)
     Zip::File.open(path) do |zip|
       builder.model.numbering_configuration = parse(
         model::NumberingConfiguration, zip.read("word/numbering.xml")
@@ -58,7 +58,7 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers do
 
   let(:context) { iso::Context.new }
   let(:resolver) do
-    iso::StyleResolver.new(IsoDoc::Iso::DocxStyleMapping.new(template: :dis),
+    iso::StyleResolver.new(Metanorma::Iso::DocxStyleMapping.new(template: :dis),
                            context)
   end
   let(:inline) { gb::HeadingInlineRenderer.new(context, resolver, document) }

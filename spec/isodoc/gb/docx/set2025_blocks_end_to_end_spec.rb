@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../../spec_helper"
-require "isodoc/gb/docx"
+require "metanorma/gb/docx"
 require "tmpdir"
 require "yaml"
 require "zip"
@@ -14,10 +14,10 @@ require "zip"
 # - English captions and notes (metanorma-standoc#1477): the sample's
 #   captions and notes are Chinese only;
 # - the body figure image paragraph: no construct key names its style.
-RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePathFormat
   let(:constructs) { load_data("style_mapping").fetch("constructs") }
   let(:inventory) do
-    template = IsoDoc::Gb::Set2025.template_for("national")
+    template = Metanorma::Gb::Presentation::Set2025.template_for("national")
     load_data("style_inventory").fetch("templates")
       .find { |entry| entry.fetch("file") == template.file }.fetch("styles")
   end
@@ -30,7 +30,7 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
       Dir.chdir(dir) do
         semantic = Asciidoctor.convert(source, backend: :gb,
                                                header_footer: true)
-        presentation = IsoDoc::Gb::PresentationXMLConvert.new({})
+        presentation = Metanorma::Gb::Presentation::XMLConvert.new({})
           .convert("blocks", semantic, true)
         described_class.new.convert(presentation, "blocks.docx")
         Nokogiri::XML(

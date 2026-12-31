@@ -12,7 +12,7 @@ RSpec.describe Metanorma::Gb do
   end
 
   let(:stylesheet) do
-    File.expand_path("../../lib/isodoc/gb/html/htmlstyle.css", __dir__)
+    File.expand_path("../../lib/metanorma/gb/presentation/html/htmlstyle.css", __dir__)
   end
 
   it "has a version number" do
@@ -34,7 +34,7 @@ RSpec.describe Metanorma::Gb do
     end
 
     let(:presentation) do
-      IsoDoc::Gb::PresentationXMLConvert.new({}).convert("test", semantic, true)
+      Metanorma::Gb::Presentation::XMLConvert.new({}).convert("test", semantic, true)
     end
 
     %i[semantic presentation].each do |stage|

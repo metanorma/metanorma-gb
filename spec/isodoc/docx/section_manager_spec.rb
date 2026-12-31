@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
 require_relative "../../spec_helper"
-require_relative "../../../lib/isodoc/gb/docx/section_manager"
-require_relative "../../../lib/isodoc/gb/set2025"
+require_relative "../../../lib/metanorma/gb/docx/section_manager"
+require_relative "../../../lib/metanorma/gb/presentation/set2025"
 require "tmpdir"
 
 # The card specifies this path for the section manager spec.
-RSpec.describe IsoDoc::Gb::Docx::SectionManager do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb::Docx::SectionManager do # rubocop:disable RSpec/SpecFilePathFormat
   let(:namespaces) { Set2025::DocxSections::NAMESPACES }
   let(:inventory) do
     YAML.safe_load_file(File.expand_path("../../../data/gb/sections.yml",
@@ -53,7 +53,7 @@ RSpec.describe IsoDoc::Gb::Docx::SectionManager do # rubocop:disable RSpec/SpecF
 
   { "national" => nil, "guidance" => "guidelines" }.each do |key, mandate|
     it "writes the two #{key} sections with the inventory properties" do
-      template = IsoDoc::Gb::Set2025.template_for("national", mandate)
+      template = Metanorma::Gb::Presentation::Set2025.template_for("national", mandate)
       expected = inventory.find { |entry| entry.fetch("key") == key }
       described_class.new(template.key).apply(body, front)
       properties = expected.fetch("sections").map { |s| section_properties(s) }

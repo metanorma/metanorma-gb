@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
 require_relative "../../spec_helper"
-require_relative "../../../lib/isodoc/gb/docx/templates"
+require_relative "../../../lib/metanorma/gb/docx/templates"
 require "uniword"
 require "uri"
 require "yaml"
 
 # The golden package spec lives alongside the other SET 2025 DOCX specs.
 # rubocop:disable-next RSpec/SpecFilePathFormat
-RSpec.describe IsoDoc::Gb::Docx::Templates do
+RSpec.describe Metanorma::Gb::Docx::Templates do
   let(:path) { described_class.template_path("national") }
   let(:entries) { Zip::File.open(path) { |zip| zip.entries.map(&:name) } }
   let(:document) { Uniword.load(path) }
@@ -23,7 +23,7 @@ RSpec.describe IsoDoc::Gb::Docx::Templates do
     expect(described_class.template_path(nil, nil)).to eq(path)
     expect(described_class.template_path("unknown")).to eq(path)
     expect(described_class.template_path("local"))
-      .to eq(File.join(IsoDoc::Gb::Set2025::TEMPLATES_DIR, "地方标准_DB.dotx"))
+      .to eq(File.join(Metanorma::Gb::Presentation::Set2025::TEMPLATES_DIR, "地方标准_DB.dotx"))
   end
 
   it "routes national standards to the national golden" do
@@ -40,7 +40,7 @@ RSpec.describe IsoDoc::Gb::Docx::Templates do
   ].each do |scope, mandate, filename|
     it "routes #{scope} #{mandate} to its packaged template" do
       expect(described_class.template_path(scope, mandate))
-        .to eq(File.join(IsoDoc::Gb::Set2025::TEMPLATES_DIR, filename))
+        .to eq(File.join(Metanorma::Gb::Presentation::Set2025::TEMPLATES_DIR, filename))
     end
   end
 

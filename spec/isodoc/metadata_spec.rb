@@ -4,7 +4,7 @@ require "spec_helper"
 require "nokogiri"
 require "htmlentities"
 
-RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb do # rubocop:disable RSpec/SpecFilePathFormat
   describe "drafting-explanation metadata" do
     {
       "zh" => ["Hans", "编制说明", "《棉短绒》编制说明", "征求意见稿"],
@@ -12,7 +12,7 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
                "Drafting explanation for Cotton linter", "Draft for comments"],
     }.each do |lang, (script, label, title, stage)|
       context "with language #{lang}" do
-        let(:converter) { IsoDoc::Gb::PresentationXMLConvert.new({}) }
+        let(:converter) { Metanorma::Gb::Presentation::XMLConvert.new({}) }
         let(:xml) do
           converter.convert_init(<<~XML, "test", true).first
             <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="semantic" flavor="gb">
@@ -60,7 +60,7 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
         end
 
         let(:bibdata) do
-          output = IsoDoc::Gb::PresentationXMLConvert.new({})
+          output = Metanorma::Gb::Presentation::XMLConvert.new({})
             .convert("test", input, true)
           Nokogiri::XML(output).remove_namespaces!.at("//bibdata")
         end
@@ -79,7 +79,7 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
   end
 
   it "processes IsoXML metadata in Chinese" do
-    gbc = IsoDoc::Gb::PresentationXMLConvert.new({})
+    gbc = Metanorma::Gb::Presentation::XMLConvert.new({})
     docxml, = gbc.convert_init(<<~INPUT, "test", true)
           <gb-standard xmlns="http://riboseinc.com/gbstandard">
       <bibdata type="standard">
@@ -187,7 +187,7 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
   end
 
   it "processes IsoXML metadata in English" do
-    gbc = IsoDoc::Gb::PresentationXMLConvert.new({})
+    gbc = Metanorma::Gb::Presentation::XMLConvert.new({})
     docxml, = gbc.convert_init(<<~INPUT, "test", true)
               <gb-standard xmlns="http://riboseinc.com/gbstandard">
       <bibdata type="standard">
@@ -293,7 +293,7 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
   end
 
   it "defaults to processesing IsoXML metadata in Chinese" do
-    gbc = IsoDoc::Gb::PresentationXMLConvert.new({})
+    gbc = Metanorma::Gb::Presentation::XMLConvert.new({})
     docxml, = gbc.convert_init(<<~INPUT, "test", true)
           <gb-standard xmlns="http://riboseinc.com/gbstandard">
       <bibdata type="standard">
@@ -398,7 +398,7 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
   end
 
   it "processes equivalent ISO doc; no part number; draft > 1; no iteration; published status; local scope" do
-    gbc = IsoDoc::Gb::PresentationXMLConvert.new({})
+    gbc = Metanorma::Gb::Presentation::XMLConvert.new({})
     docxml, = gbc.convert_init(<<~INPUT, "test", true)
           <gb-standard xmlns="http://riboseinc.com/gbstandard">
       <bibdata type="standard">
@@ -498,7 +498,7 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
   end
 
   it "processes non-equivalent ISO doc; no part number; draft > 1; no iteration; published status; enterprise scope" do
-    gbc = IsoDoc::Gb::PresentationXMLConvert.new({})
+    gbc = Metanorma::Gb::Presentation::XMLConvert.new({})
     docxml, = gbc.convert_init(<<~INPUT, "test", true)
           <gb-standard xmlns="http://riboseinc.com/gbstandard">
       <bibdata type="standard">
@@ -598,7 +598,7 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
   end
 
   it "processes non-equivalent ISO doc; no part number; draft > 1; no iteration; published status; national scope" do
-    gbc = IsoDoc::Gb::PresentationXMLConvert.new({})
+    gbc = Metanorma::Gb::Presentation::XMLConvert.new({})
     docxml, = gbc.convert_init(<<~INPUT, "test", true)
           <gb-standard xmlns="http://riboseinc.com/gbstandard">
       <bibdata type="standard">
@@ -698,7 +698,7 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
   end
 
   it "processes non-equivalent ISO doc; no part number; draft > 1; no iteration; published status; group scope" do
-    gbc = IsoDoc::Gb::PresentationXMLConvert.new({})
+    gbc = Metanorma::Gb::Presentation::XMLConvert.new({})
     docxml, = gbc.convert_init(<<~INPUT, "test", true)
           <gb-standard xmlns="http://riboseinc.com/gbstandard">
       <bibdata type="standard">

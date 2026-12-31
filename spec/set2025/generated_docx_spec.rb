@@ -16,8 +16,8 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
   end
 
   def template_path(scope, mandate)
-    template = IsoDoc::Gb::Set2025.template_for(scope, mandate)
-    File.join(IsoDoc::Gb::Set2025::TEMPLATES_DIR, template.file)
+    template = Metanorma::Gb::Presentation::Set2025.template_for(scope, mandate)
+    File.join(Metanorma::Gb::Presentation::Set2025::TEMPLATES_DIR, template.file)
   end
 
   def allowed_styles(scope, mandate)

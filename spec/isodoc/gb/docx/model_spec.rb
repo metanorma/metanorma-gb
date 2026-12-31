@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 require_relative "../../../spec_helper"
-require_relative "../../../../lib/isodoc/gb/docx/model"
+require_relative "../../../../lib/metanorma/gb/docx/model"
 
-RSpec.describe IsoDoc::Gb::Docx::Model do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb::Docx::Model do # rubocop:disable RSpec/SpecFilePathFormat
   let(:xml) do
     File.read(File.expand_path("../../../fixtures/gb/docx/presentation.xml",
                                __dir__))

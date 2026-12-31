@@ -4,18 +4,18 @@
 require "asciidoctor"
 require "nokogiri"
 require "yaml"
-require_relative "../../../lib/isodoc/gb/set2025"
-require_relative "../../../lib/isodoc/gb/docx/cover"
-require_relative "../../../lib/isodoc/gb/docx/header_footer"
-require_relative "../../../lib/isodoc/gb/docx/section_manager"
+require_relative "../../../lib/metanorma/gb/presentation/set2025"
+require_relative "../../../lib/metanorma/gb/docx/cover"
+require_relative "../../../lib/metanorma/gb/docx/header_footer"
+require_relative "../../../lib/metanorma/gb/docx/section_manager"
 
 # Acceptance for metanorma/metanorma-gb#230: the SET 2025 GB/T document has a
 # cover section without running head and a body section numbered from 1.
 # The fixture document.xml is assembled from the real builders; the full
 # render of sections_sample.adoc through the DOCX adapter waits for #228.
 # The card specifies this path for the acceptance spec.
-RSpec.describe IsoDoc::Gb::Docx::SectionManager do # rubocop:disable RSpec/SpecFilePathFormat
-  let(:template) { IsoDoc::Gb::Set2025.template_for("national") }
+RSpec.describe Metanorma::Gb::Docx::SectionManager do # rubocop:disable RSpec/SpecFilePathFormat
+  let(:template) { Metanorma::Gb::Presentation::Set2025.template_for("national") }
   let(:namespaces) { { "w" => described_class::WORD_NAMESPACE } }
   let(:docnumber) { sample.attr("docnumber") }
   let(:document) { assemble_document }
@@ -36,7 +36,7 @@ RSpec.describe IsoDoc::Gb::Docx::SectionManager do # rubocop:disable RSpec/SpecF
   end
 
   def parts
-    IsoDoc::Gb::Docx::HeaderFooter.new(template.key)
+    Metanorma::Gb::Docx::HeaderFooter.new(template.key)
   end
 
   def assemble_document
@@ -50,7 +50,7 @@ RSpec.describe IsoDoc::Gb::Docx::SectionManager do # rubocop:disable RSpec/SpecF
   end
 
   def write_body(xml)
-    IsoDoc::Gb::Docx::CoverIdentifier.new(template: template)
+    Metanorma::Gb::Docx::CoverIdentifier.new(template: template)
       .render(xml, docidentifier: docidentifier)
     xml["w"].p { xml["w"].r { xml["w"].t("范围") } }
   end

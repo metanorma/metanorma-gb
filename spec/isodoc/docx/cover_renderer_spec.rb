@@ -1,15 +1,15 @@
 # frozen_string_literal: true
 
 require_relative "../../spec_helper"
-require_relative "../../../lib/isodoc/gb/docx/adapter"
+require_relative "../../../lib/metanorma/gb/docx/adapter"
 require "tmpdir"
 require "base64"
 require "zip"
 
 # The card places the renderer spec alongside the other DOCX specs.
 # rubocop:disable-next RSpec/SpecFilePathFormat
-RSpec.describe IsoDoc::Gb::Docx::CoverRenderer do
-  let(:adapter) { IsoDoc::Gb::Docx::Adapter.new }
+RSpec.describe Metanorma::Gb::Docx::CoverRenderer do
+  let(:adapter) { Metanorma::Gb::Docx::Adapter.new }
   let(:optional_metadata) do
     <<~XML
       <contributor><role type="issuer"/><organization>
@@ -82,7 +82,7 @@ RSpec.describe IsoDoc::Gb::Docx::CoverRenderer do
         semantic = Asciidoctor.convert_file(
           "sample.adoc", backend: :gb, header_footer: true, to_file: false
         )
-        presentation = IsoDoc::Gb::PresentationXMLConvert.new({})
+        presentation = Metanorma::Gb::Presentation::XMLConvert.new({})
           .convert("sample", semantic, true)
         adapter.convert(presentation, "sample.docx")
         read_cover("sample.docx")
@@ -122,7 +122,7 @@ RSpec.describe IsoDoc::Gb::Docx::CoverRenderer do
 
   def cover_document
     document = Uniword::Builder::DocumentBuilder.new(
-      Uniword.load(IsoDoc::Gb::Docx::Templates.template_path),
+      Uniword.load(Metanorma::Gb::Docx::Templates.template_path),
     )
     document.model.body.paragraphs.clear
     document.model.body.element_order = []

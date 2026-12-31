@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
 require_relative "../../spec_helper"
-require_relative "../../../lib/isodoc/gb/docx/cover"
+require_relative "../../../lib/metanorma/gb/docx/cover"
 
 # The card specifies this path for the integration spec.
-RSpec.describe IsoDoc::Gb::Docx::CoverIdentifier do # rubocop:disable RSpec/SpecFilePathFormat
-  let(:template) { IsoDoc::Gb::Set2025.template_for }
+RSpec.describe Metanorma::Gb::Docx::CoverIdentifier do # rubocop:disable RSpec/SpecFilePathFormat
+  let(:template) { Metanorma::Gb::Presentation::Set2025.template_for }
   let(:docidentifier) { "GB/T 20223—2026" }
   let(:namespaces) { Set2025::DocxSections::NAMESPACES }
   let(:document) do

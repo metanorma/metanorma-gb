@@ -25,7 +25,7 @@ module Metanorma
       # link, back to top, ...) come from the GB tables.
       def self.i18n_yaml(lang)
         file = lang == "en" ? "i18n-en.yaml" : "i18n-zh-Hans.yaml"
-        File.expand_path("../../isodoc/gb/#{file}", __dir__)
+        File.expand_path("i18n/#{file}", __dir__)
       end
     end
   end

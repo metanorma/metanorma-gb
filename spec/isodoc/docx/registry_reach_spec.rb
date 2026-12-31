@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
 require_relative "../../spec_helper"
-require "isodoc/gb/docx"
+require "metanorma/gb/docx"
 require "tmpdir"
 require "zip"
 
-RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePathFormat
   let(:adapter) { described_class.new }
   # The SET 2025 list renderer copies numbering instances from the loaded
   # template, so the document must come from the adapter's template.
@@ -211,7 +211,7 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do # rubocop:disable RSpec/SpecFilePath
   it "returns nil and leaves the document untouched for a standalone bookmark",
      :aggregate_failures do
     klass = registered_class("Bookmark")
-    expect(registry.lookup(klass)).to be_a(IsoDoc::Iso::Docx::Renderers::NullRenderer)
+    expect(registry.lookup(klass)).to be_a(Metanorma::Iso::Docx::Renderers::NullRenderer)
     before = document.model.to_xml
     expect(dispatch(klass, bookmark)).to be_nil
     expect(document.model.to_xml).to eq(before)

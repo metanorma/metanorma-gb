@@ -5,7 +5,7 @@ require_relative "../../lib/metanorma/gb/document"
 require_relative "../../lib/metanorma/gb/html"
 require "metanorma/html/generator"
 
-RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb do # rubocop:disable RSpec/SpecFilePathFormat
   def render_source(identifier, locality, xml_identifier: nil, xml_type: nil)
     source = <<~ADOC
       = Test
@@ -40,7 +40,7 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
               "#{xml_identifier}</docidentifier>",
           )
         end
-        presentation = IsoDoc::Gb::PresentationXMLConvert.new({})
+        presentation = Metanorma::Gb::Presentation::XMLConvert.new({})
           .convert("test", semantic, true)
         model = Metanorma::Gb::Document::Root.from_xml(presentation)
         Nokogiri::HTML(Metanorma::Html::Generator.generate(model))

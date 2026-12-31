@@ -1,8 +1,8 @@
 require "metanorma/processor"
 require "moxml"
 require_relative "html"
-require_relative "../../isodoc/gb/docx"
-require_relative "../../isodoc/gb/docx/templates"
+require_relative "docx"
+require_relative "docx/templates"
 require "tmpdir"
 
 module Metanorma
@@ -73,9 +73,9 @@ module Metanorma
         when :doc, :docx
           output_docx(isodoc_node || File.read(inname), outname)
         when :pdf
-          IsoDoc::Gb::PdfConvert.new(options).convert(inname, isodoc_node, nil, outname)
+          Metanorma::Gb::PdfConvert.new(options).convert(inname, isodoc_node, nil, outname)
         when :presentation
-          IsoDoc::Gb::PresentationXMLConvert.new(options).convert(inname, isodoc_node, nil, outname)
+          Metanorma::Gb::Presentation::XMLConvert.new(options).convert(inname, isodoc_node, nil, outname)
         else
           super
         end
@@ -85,7 +85,7 @@ module Metanorma
 
       def output_docx(xml, outname)
         template = docx_template(xml)
-        adapter = IsoDoc::Gb::Docx::Adapter.new(template_path: template)
+        adapter = Metanorma::Gb::Docx::Adapter.new(template_path: template)
         return adapter.convert(xml, outname) if File.extname(outname) == ".docx"
 
         # The adapter selects MHTML for .doc paths, so stage a DOCX package.
@@ -101,7 +101,7 @@ module Metanorma
         doc = Moxml.new.parse(xml.to_s, strict: false)
         doc.remove_namespaces!
         type = doc.at_xpath("/metanorma/bibdata/ext/gbtype")
-        IsoDoc::Gb::Docx::Templates.template_path(
+        Metanorma::Gb::Docx::Templates.template_path(
           type&.at_xpath("gbscope")&.text,
           type&.at_xpath("gbmandate")&.text,
         )

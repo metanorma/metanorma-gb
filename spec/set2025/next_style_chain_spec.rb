@@ -42,8 +42,8 @@ RSpec.describe Set2025::NextStyleChain do
   end
 
   def national_template_path
-    template = IsoDoc::Gb::Set2025.template_for("national", "recommended")
-    File.join(IsoDoc::Gb::Set2025::TEMPLATES_DIR, template.file)
+    template = Metanorma::Gb::Presentation::Set2025.template_for("national", "recommended")
+    File.join(Metanorma::Gb::Presentation::Set2025::TEMPLATES_DIR, template.file)
   end
 
   def heading_fixture(names, broken_declaration: false)

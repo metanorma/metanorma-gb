@@ -35,11 +35,11 @@ RSpec.describe "SET 2025 index paragraph styles" do # rubocop:disable RSpec/Mult
   end
 end
 
-require_relative "../../../../lib/isodoc/gb/docx/renderers/indexsect_renderer"
+require_relative "../../../../lib/metanorma/gb/docx/renderers/indexsect_renderer"
 
-RSpec.describe IsoDoc::Gb::Docx::Renderers::IndexsectRenderer do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb::Docx::Renderers::IndexsectRenderer do # rubocop:disable RSpec/SpecFilePathFormat
   let(:document) { Uniword::Builder::DocumentBuilder.new }
-  let(:context) { IsoDoc::Iso::Docx::Context.new }
+  let(:context) { Metanorma::Iso::Docx::Context.new }
   let(:section) do
     Nokogiri::XML(<<~XML).root
       <indexsect xmlns="https://www.metanorma.org/ns/gb">
@@ -49,12 +49,12 @@ RSpec.describe IsoDoc::Gb::Docx::Renderers::IndexsectRenderer do # rubocop:disab
     XML
   end
   let(:renderer) do
-    mapping = IsoDoc::Iso::DocxStyleMapping.new(template: :dis)
-    resolver = IsoDoc::Iso::Docx::StyleResolver.new(mapping, context)
-    inline = IsoDoc::Iso::Docx::InlineRenderer.new(context, resolver, document)
+    mapping = Metanorma::Iso::DocxStyleMapping.new(template: :dis)
+    resolver = Metanorma::Iso::Docx::StyleResolver.new(mapping, context)
+    inline = Metanorma::Iso::Docx::InlineRenderer.new(context, resolver, document)
     described_class.new(inline_renderer: inline, context: context)
   end
-  let(:groups) { IsoDoc::Gb::Docx::Renderers::IndexGroups.new(section) }
+  let(:groups) { Metanorma::Gb::Docx::Renderers::IndexGroups.new(section) }
 
   def ns
     Set2025::DocxPackage::NAMESPACES

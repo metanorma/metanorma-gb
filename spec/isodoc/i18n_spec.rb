@@ -1,6 +1,6 @@
 require "spec_helper"
 
-RSpec.describe IsoDoc::Gb::PresentationXMLConvert do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb::Presentation::XMLConvert do # rubocop:disable RSpec/SpecFilePathFormat
   def continued_string(lang, script)
     input = <<~INPUT
       <gb-standard xmlns="http://riboseinc.com/gbstandard">
@@ -11,7 +11,7 @@ RSpec.describe IsoDoc::Gb::PresentationXMLConvert do # rubocop:disable RSpec/Spe
         <sections><clause id="A"><title>Clause</title></clause></sections>
       </gb-standard>
     INPUT
-    out = IsoDoc::Gb::PresentationXMLConvert.new({})
+    out = Metanorma::Gb::Presentation::XMLConvert.new({})
       .convert("test", input, true)
     Nokogiri::XML(out).at(
       "//xmlns:localized-strings/xmlns:localized-string[@key = 'continued']",

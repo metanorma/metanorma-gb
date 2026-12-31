@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
 require_relative "../../spec_helper"
-require_relative "../../../lib/isodoc/gb/set2025"
+require_relative "../../../lib/metanorma/gb/presentation/set2025"
 require "yaml"
 require "zip"
 
 # This spec covers the shared mapping across the packaged template family.
 # rubocop:disable-next RSpec/SpecFilePathFormat
-RSpec.describe IsoDoc::Gb::Set2025 do
+RSpec.describe Metanorma::Gb::Presentation::Set2025 do
   # Read at definition time to give each mapping key its own example.
   # rubocop:disable-next RSpec/LeakyLocalVariable
   mapping = YAML.safe_load_file(
@@ -37,10 +37,10 @@ RSpec.describe IsoDoc::Gb::Set2025 do
                                 "got #{styles.fetch(id).inspect}"
   end
 
-  IsoDoc::Gb::Set2025::TEMPLATES.each do |template|
+  Metanorma::Gb::Presentation::Set2025::TEMPLATES.each do |template|
     context "with #{template.key} (#{template.file})" do
       let(:styles) do
-        read_styles(File.join(IsoDoc::Gb::Set2025::TEMPLATES_DIR,
+        read_styles(File.join(Metanorma::Gb::Presentation::Set2025::TEMPLATES_DIR,
                               template.file))
       end
       let(:note_id) { mapping.fetch("paragraph_styles").fetch("note") }

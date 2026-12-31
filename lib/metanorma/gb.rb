@@ -1,4 +1,4 @@
-require_relative "./gb/processor"
+require_relative "gb/processor"
 
 module Metanorma
   module Gb

@@ -1,8 +1,8 @@
 require "spec_helper"
 
-RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Gb do # rubocop:disable RSpec/SpecFilePathFormat
   it "cleans up titles" do
-    gbc = IsoDoc::Gb::Cleanup.new("Hans", "DEPRECATED")
+    gbc = Metanorma::Gb::Presentation::Cleanup.new("Hans", "DEPRECATED")
     output = gbc.cleanup(Nokogiri::XML(<<~INPUT)).to_s
       <html>
       <body>
@@ -27,7 +27,7 @@ RSpec.describe IsoDoc::Gb do # rubocop:disable RSpec/SpecFilePathFormat
   end
 
   it "cleans up terms" do
-    gbc = IsoDoc::Gb::Cleanup.new("Latn", "DEPRECATED")
+    gbc = Metanorma::Gb::Presentation::Cleanup.new("Latn", "DEPRECATED")
     output = gbc.cleanup(Nokogiri::XML(<<~INPUT)).to_s
       <html>
       <body>

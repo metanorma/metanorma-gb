@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
 require_relative "../../spec_helper"
-require_relative "../../../lib/isodoc/gb/docx"
+require_relative "../../../lib/metanorma/gb/docx"
 require "tmpdir"
 require "base64"
 require "zip"
 
 # The card locates this spec alongside the existing DOCX specs.
 # rubocop:disable-next RSpec/SpecFilePathFormat
-RSpec.describe IsoDoc::Gb::Docx::Adapter do
+RSpec.describe Metanorma::Gb::Docx::Adapter do
   let(:adapter) { described_class.new }
 
   def sample_source
@@ -30,7 +30,7 @@ RSpec.describe IsoDoc::Gb::Docx::Adapter do
         semantic = Asciidoctor.convert_file(
           "sample.adoc", backend: :gb, header_footer: true, to_file: false
         )
-        presentation = IsoDoc::Gb::PresentationXMLConvert.new({})
+        presentation = Metanorma::Gb::Presentation::XMLConvert.new({})
           .convert("sample", semantic, true)
         File.write("sample.presentation.xml", presentation)
         adapter.convert("sample.presentation.xml", "sample.docx")

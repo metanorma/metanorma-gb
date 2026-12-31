@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
 require_relative "../../spec_helper"
-require_relative "../../../lib/isodoc/gb/docx/templates"
-require "isodoc/iso/docx_style_mapping"
-require "isodoc/iso/docx"
+require_relative "../../../lib/metanorma/gb/docx/templates"
+require "metanorma/iso/presentation/docx_style_mapping"
+require "metanorma/iso/docx"
 require "tmpdir"
 require "yaml"
 require "zip"
 
 # The GB mapping is tested alongside the other GB DOCX specs.
 # rubocop:disable-next RSpec/SpecFilePathFormat
-RSpec.describe IsoDoc::Iso::DocxStyleMapping do
+RSpec.describe Metanorma::Iso::DocxStyleMapping do
   let(:config_path) do
     File.expand_path("../../../data/gb/docx/style_mapping.yml", __dir__)
   end
@@ -20,7 +20,7 @@ RSpec.describe IsoDoc::Iso::DocxStyleMapping do
   let(:iso_mapping) { described_class.load_default(template: :dis) }
 
   def read_golden_part(part)
-    path = IsoDoc::Gb::Docx::Templates.template_path("national")
+    path = Metanorma::Gb::Docx::Templates.template_path("national")
     Zip::File.open(path) { |zip| Nokogiri::XML(zip.read(part)) }
   end
 
@@ -208,8 +208,8 @@ RSpec.describe IsoDoc::Iso::DocxStyleMapping do
   end
 
   def converted_terms_parts
-    adapter = IsoDoc::Iso::Docx::Adapter.new(
-      template_path: IsoDoc::Gb::Docx::Templates.template_path("national"),
+    adapter = Metanorma::Iso::Docx::Adapter.new(
+      template_path: Metanorma::Gb::Docx::Templates.template_path("national"),
       style_mapping_config: config_path,
     )
     Dir.mktmpdir("gb-terms") do |dir|

@@ -4,7 +4,7 @@ require "spec_helper"
 require "tmpdir"
 
 # rubocop:disable RSpec/SpecFilePathFormat
-RSpec.describe IsoDoc::Gb::PdfConvert do
+RSpec.describe Metanorma::Gb::PdfConvert do
   # rubocop:enable RSpec/SpecFilePathFormat
   def semantic(source)
     Asciidoctor.convert(<<~ADOC, backend: :gb, header_footer: true)
@@ -48,7 +48,7 @@ RSpec.describe IsoDoc::Gb::PdfConvert do
     Dir.mktmpdir("gb-pdf-termsource") do |dir|
       input = File.join(dir, "test.presentation.xml")
       output = File.join(dir, "test.pdf")
-      presentation = IsoDoc::Gb::PresentationXMLConvert.new({})
+      presentation = Metanorma::Gb::Presentation::XMLConvert.new({})
         .convert(input, semantic(source), true)
       described_class.new({}).convert(input, presentation, false, output)
       document = Nokogiri::XML(File.read("#{output}.fo.xml"))

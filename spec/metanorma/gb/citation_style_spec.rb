@@ -19,7 +19,7 @@ RSpec.describe Metanorma::Gb::CitationStyle do
         </references></bibliography>
       </gb-standard>
     XML
-    out = Nokogiri::XML(IsoDoc::Gb::PresentationXMLConvert.new({})
+    out = Nokogiri::XML(Metanorma::Gb::Presentation::XMLConvert.new({})
       .convert("test", xml, true))
     out.remove_namespaces!
     out.xpath("//references/bibitem/formattedref").map(&:text)
