@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "metanorma/standoc"
+require "relaton/gb"
 module Metanorma
   module Gb::Document
     class Root < Lutaml::Model::Serializable
@@ -12,7 +13,7 @@ module Metanorma
         :iso_document
       end
 
-      attribute :bibdata, Metadata::GbBibliographicItem
+      attribute :bibdata, Bibdata
       attribute :preface,
                 Metanorma::IsoDocument::Sections::IsoPreface
       attribute :sections,

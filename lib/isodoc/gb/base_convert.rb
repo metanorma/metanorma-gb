@@ -6,24 +6,6 @@ require "fileutils"
 module IsoDoc
   module Gb
     module BaseConvert
-      def scss_fontheader(is_html_css)
-        t = options[:titlefont] || "Arial"
-        super + "$titlefont: #{t};\n"
-      end
-
-      def cleanup(docxml)
-        @i18n ||= i18n_init(@lang, @script, @locale)
-        @cleanup = Cleanup.new(@script, @i18n.deprecated)
-        super
-        @cleanup.cleanup(docxml)
-        docxml
-      end
-
-      def example_cleanup(docxml)
-        super
-        @cleanup.example_cleanup(docxml)
-      end
-
       def omit_docid_prefix(prefix)
         super || prefix == "Chinese Standard"
       end
@@ -132,25 +114,6 @@ module IsoDoc
         end
       end
 
-      def termref_render(x)
-        x.sub!(%r{\s*\[MODIFICATION\]\s*$}m, l10n(", #{@i18n.modified}"))
-        parts = x.split(%r{(\s*\[MODIFICATION\]|,)}m)
-        parts[1] = l10n(", #{@i18n.source}") if parts.size > 1 &&
-          parts[1] == "," && !/^\s*#{@i18n.modified}/.match(parts[2])
-          parts.map do |p|
-            /\s*\[MODIFICATION\]/.match(p) ?
-              l10n(", #{@i18n.modified} &mdash; ") : p
-          end.join.sub(/\A\s*/m, l10n("[")).sub(/\s*\z/m, l10n("]"))
-      end
-
-      def termref_resolve(docxml)
-        docxml.gsub(%r{\s*\[/TERMREF\]\s*</p>\s*<p>\s*\[TERMREF\]}, l10n("; ")).
-          split(%r{(\[TERMREF\]|\[/TERMREF\])}).each_slice(4).
-          map do |a|
-          a.size < 3 ? a[0] : a[0] + termref_render(a[2])
-        end.join
-      end
-
       def clausedelimspace(_node, out)
         out << "&#x3000;"
       end
@@ -193,10 +156,6 @@ module IsoDoc
           node_begins_with_para(node) ?
             example_p_parse(node, div) : example_parse1(node, div)
         end
-      end
-
-      def textcleanup(docxml)
-        termref_resolve(docxml)
       end
     end
   end
