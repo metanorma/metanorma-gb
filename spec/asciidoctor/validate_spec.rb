@@ -20,11 +20,15 @@ end
     end
 
     it "generates error file" do
+      # the unresolved xref aborts the build; RSpec does not rescue
+      # SystemExit, which would end the whole run here
       expect do
-        Metanorma::Compile
-          .new
-          .compile("spec/assets/xref_error.adoc", type: "gb",
-                   install_fonts: false)
+        expect do
+          Metanorma::Compile
+            .new
+            .compile("spec/assets/xref_error.adoc", type: "gb",
+                     install_fonts: false)
+        end.to raise_error(SystemExit, /Unresolved cross-reference/)
       end.to(change { File.exist?("spec/assets/xref_error.diagnostics.json") }
               .from(false).to(true))
     end
