@@ -25,6 +25,7 @@ end
 module Metanorma
   module Gb::Document
     autoload :Bibdata, "#{__dir__}/document/bibdata"
+    autoload :Builder, "#{__dir__}/document/builder"
     autoload :Root, "#{__dir__}/document/root"
   end
 end
