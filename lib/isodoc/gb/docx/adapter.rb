@@ -38,6 +38,10 @@ module IsoDoc
           Metanorma::Document::Components::AncillaryBlocks::FigureBlock,
         ].freeze
 
+        # ISO blocks bind a single name and fmt-name. GB can supply one
+        # per language, each with its own inline markup.
+        CaptionSet = Data.define(:name, :fmt_name, :languages)
+
         # Registry entry for BlocksRenderer, which takes the owning scope
         # and the numbered flag on top of the registry's render(node, doc).
         BlockEntry = Struct.new(:blocks, :family, :scope, :numbered) do
@@ -95,16 +99,28 @@ module IsoDoc
         end
 
         def convert_model(model, output_path, members: nil)
-          return super unless @template == :tcs
+          return convert_tcs(model, output_path) if @template == :tcs
 
+          # A caller can pass an independently built model with the same IDs.
+          clear_captions unless model.equal?(@caption_model)
+          super
+        ensure
+          clear_captions
+        end
+
+        private
+
+        def clear_captions
+          @caption_model = @table_captions = @figure_captions = nil
+        end
+
+        def convert_tcs(model, output_path)
           doc = tcs_document
           CoverRenderer.new(@resolver).render(model.cover, doc)
           doc.page_break unless doc.model.body.paragraphs.empty?
           Walker.new(resolver: @resolver).walk(model, doc, contents: true)
           Uniword::DocumentWriter.new(doc.model).save(output_path)
         end
-
-        private
 
         def tcs_template?(path)
           path && File.expand_path(path) == StyleMapping.template_path
@@ -183,11 +199,11 @@ module IsoDoc
           components = Metanorma::Document::Components
           tables = new_renderer(Renderers::TableRenderer,
                                 template: term_template,
-                                caption_languages: @table_languages)
+                                multilingual_captions: @table_captions)
           registry.register(components::Tables::TableBlock, tables)
           figures = new_renderer(Renderers::FigureRenderer,
                                  template: term_template,
-                                 caption_languages: @figure_languages,
+                                 multilingual_captions: @figure_captions,
                                  image_renderer: @image_renderer.method(:call))
           registry.register(components::AncillaryBlocks::FigureBlock, figures)
         end
@@ -354,20 +370,25 @@ module IsoDoc
         end
 
         def parse_xml(source)
-          xml = if source.is_a?(String) && File.exist?(source)
-                  File.read(source, encoding: "utf-8")
-                else
-                  source.to_s
-                end
+          xml = source_xml(source)
           return Model::Root.from_xml(xml) if @template == :tcs
 
           read_presentation_options(Moxml.new.parse(xml, strict: false))
-          parse_model_with_ordering(Metanorma::Gb::Document::Root,
-                                    flatten_number_stems(xml))
+          prepared = flatten_number_stems(xml)
+          model = parse_model_with_ordering(Metanorma::Gb::Document::Root,
+                                            prepared)
+          read_captions(model, Moxml.new.parse(prepared, strict: false))
+          model
+        end
+
+        def source_xml(source)
+          return source.to_s unless source.is_a?(String) && File.exist?(source)
+
+          File.read(source, encoding: "utf-8")
         end
 
         def read_presentation_options(document)
-          read_block_languages(document)
+          @english_note_paragraphs = english_note_paragraphs(document)
           # Reuse the localized multipart title composed by presentation XML.
           @drafting_explanation_title = document
             .at_xpath("//*[local-name()='gb-drafting-explanation-title']")&.text
@@ -378,20 +399,37 @@ module IsoDoc
             &.at_xpath("./*[local-name()='indexsect']")
         end
 
-        def read_block_languages(document)
-          @english_note_paragraphs = english_note_paragraphs(document)
-          @table_languages = caption_languages(document, "table")
-          @figure_languages = caption_languages(document, "figure")
+        def read_captions(model, document)
+          @caption_model = model
+          @table_captions = multilingual_captions(document, "table")
+          @figure_captions = multilingual_captions(document, "figure")
         end
 
-        # The typed caption drops @language. Preserve presentation order for
-        # the formatted captions and fall back to the semantic names.
-        def caption_languages(document, element)
-          document.xpath("//*[local-name()='#{element}'][@id]").to_h do |block|
-            names = block.xpath("./*[local-name()='fmt-name']")
-            names = block.xpath("./*[local-name()='name']") if names.empty?
-            [block["id"], names.map { |name| name["language"] }]
+        def multilingual_captions(document, element)
+          path = "//*[local-name()='#{element}'][@id]" \
+                 "[*[local-name()='name'][@language or position()=2] or " \
+                 "*[local-name()='fmt-name'][@language or position()=2]]"
+          document.xpath(path).to_h do |block|
+            [block["id"], caption_set(block)]
           end
+        end
+
+        def caption_set(block)
+          inline = Metanorma::Document::Components::Inline
+          names = block.xpath("./*[local-name()='name']")
+          labels = block.xpath("./*[local-name()='fmt-name']")
+          CaptionSet.new(
+            names.map { |n| inline::NameWithIdElement.from_xml(n.to_xml) },
+            labels.map { |n| inline::FmtNameElement.from_xml(n.to_xml) },
+            caption_languages(names, labels),
+          )
+        end
+
+        # Older caption models discard the language during binding.
+        def caption_languages(names, labels)
+          languages = names.map { |node| node["language"] }
+          labels.each_with_index { |node, i| languages[i] = node["language"] }
+          languages
         end
 
         # The presentation captions are per language, while their paragraphs

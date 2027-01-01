@@ -474,7 +474,12 @@ paragraph_styles:
   table_title: afffff # 正文表标题
   table_footnote: affffa # 图表脚注说明
   figure_title: afffff1 # 正文图标题
+  formula: afffff0 # 正文公式编号制表符
   sourcecode: a # 段 (TCS has no dedicated style for literal text)
+  # Quotes and warnings use ordinary paragraphs, without note numbering.
+  quote: a # 段
+  quote_attributor: a # 段
+  admonition: a # 段
 
   # TCS has no styles for terms, symbols or keys: they are body text.
   # A term number uses the untitled clause style of its level.
