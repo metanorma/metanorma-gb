@@ -25,6 +25,17 @@ module IsoDoc
         class Table < IsoDoc::Iso::Docx::Renderers::TableRenderer
           include BlockCaption
 
+          CELL_BLOCKS = [
+            Metanorma::Document::Components::Lists::OrderedList,
+            Metanorma::Document::Components::Lists::UnorderedList,
+            Metanorma::Document::Components::Blocks::NoteBlock,
+            Metanorma::Document::Components::MultiParagraph::QuoteBlock,
+            Metanorma::Document::Components::AncillaryBlocks::ExampleBlock,
+            Metanorma::Document::Components::AncillaryBlocks::FigureBlock,
+            Metanorma::Document::Components::AncillaryBlocks::FormulaBlock,
+            Metanorma::Document::Components::AncillaryBlocks::SourcecodeBlock,
+          ].freeze
+
           private
 
           def render_table_name(table, doc)
@@ -46,12 +57,8 @@ module IsoDoc
           # ISO's cell handlers use ISO list numbering and cell text styles.
           # Let the same TCS renderers handle blocks inside a cell.
           def dispatch_cell_element(element, target)
-            components = Metanorma::Document::Components
             case element
-            when components::Lists::OrderedList, components::Lists::UnorderedList,
-                 components::Blocks::NoteBlock, components::AncillaryBlocks::ExampleBlock,
-                 components::AncillaryBlocks::FigureBlock,
-                 components::AncillaryBlocks::SourcecodeBlock
+            when *CELL_BLOCKS
               @walker.dispatch(element, target)
             else
               super

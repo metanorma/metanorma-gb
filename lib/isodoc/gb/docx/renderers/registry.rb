@@ -39,12 +39,16 @@ module IsoDoc
           def register_blocks(**)
             register(Components::Blocks::NoteBlock, Note.new(**))
             register(Components::AncillaryBlocks::ExampleBlock, Example.new(**))
+            register(Components::MultiParagraph::QuoteBlock, Quote.new(**))
+            register(Components::MultiParagraph::AdmonitionBlock,
+                     Admonition.new(**))
             register(Components::Lists::OrderedList, OrderedList.new(**))
             register(Components::Lists::UnorderedList, UnorderedList.new(**))
             register_captioned_blocks(**)
           end
 
           def register_captioned_blocks(**)
+            register(Components::AncillaryBlocks::FormulaBlock, Formula.new(**))
             register(Components::Tables::TableBlock, Table.new(**))
             register(Components::AncillaryBlocks::SourcecodeBlock,
                      Sourcecode.new(**))
