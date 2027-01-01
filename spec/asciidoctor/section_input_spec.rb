@@ -196,7 +196,7 @@ RSpec.describe Metanorma::Gb do
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>General Administration of Quality Supervision, Inspection and Quarantine; Standardization Administration of China</name>
-</organization></contributor><language>en</language><script>Latn</script><status><stage>published</stage></status><copyright><from>2026</from><owner><organization>
+</organization></contributor><language>en</language><script>Latn</script><status><stage>published</stage></status><copyright><from>#{Date.today.year}</from><owner><organization>
 <name>General Administration of Quality Supervision, Inspection and Quarantine; Standardization Administration of China</name>
 </organization></owner></copyright><ext><doctype>standard</doctype><structuredidentifier><project-number/></structuredidentifier><stagename>International standard</stagename><gbtype><gbscope>national</gbscope><gbprefix>GB</gbprefix><gbmandate>mandatory</gbmandate><gbtopic>basic</gbtopic></gbtype></ext></bibdata><metanorma-extension><semantic-metadata><stage-published>false</stage-published></semantic-metadata>
 <presentation-metadata><document-scheme>2024</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels></presentation-metadata></metanorma-extension>
@@ -344,7 +344,7 @@ OUTPUT
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>中华人民共和国国家质量监督检验检疫总局 中国国家标准化管理委员会</name>
-</organization></contributor><language>zh</language><script>Hans</script><status><stage>published</stage></status><copyright><from>2026</from><owner><organization>
+</organization></contributor><language>zh</language><script>Hans</script><status><stage>published</stage></status><copyright><from>#{Date.today.year}</from><owner><organization>
 <name>中华人民共和国国家质量监督检验检疫总局 中国国家标准化管理委员会</name>
 </organization></owner></copyright><ext><doctype>standard</doctype><structuredidentifier><project-number/></structuredidentifier><stagename>国家标准</stagename><gbtype><gbscope>national</gbscope><gbprefix>GB</gbprefix><gbmandate>mandatory</gbmandate><gbtopic>basic</gbtopic></gbtype></ext></bibdata><metanorma-extension><semantic-metadata><stage-published>false</stage-published></semantic-metadata>
 <presentation-metadata><document-scheme>2024</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels></presentation-metadata></metanorma-extension>
@@ -446,7 +446,7 @@ OUTPUT
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>General Administration of Quality Supervision, Inspection and Quarantine; Standardization Administration of China</name>
-</organization></contributor><language>en</language><script>Latn</script><status><stage>published</stage></status><copyright><from>2026</from><owner><organization>
+</organization></contributor><language>en</language><script>Latn</script><status><stage>published</stage></status><copyright><from>#{Date.today.year}</from><owner><organization>
 <name>General Administration of Quality Supervision, Inspection and Quarantine; Standardization Administration of China</name>
 </organization></owner></copyright><ext><doctype>standard</doctype><structuredidentifier><project-number/></structuredidentifier><stagename>International standard</stagename><gbtype><gbscope>national</gbscope><gbprefix>GB</gbprefix><gbmandate>mandatory</gbmandate><gbtopic>basic</gbtopic></gbtype></ext></bibdata><metanorma-extension><semantic-metadata><stage-published>false</stage-published></semantic-metadata>
 <presentation-metadata><document-scheme>2024</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels></presentation-metadata></metanorma-extension>

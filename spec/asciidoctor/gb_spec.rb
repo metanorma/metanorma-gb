@@ -709,7 +709,7 @@ RSpec.describe Metanorma::Gb do
             <stage>published</stage>
           </status>
           <copyright>
-            <from>2026</from>
+            <from>#{Date.today.year}</from>
             <owner>
               <organization>
                 <name>
