@@ -117,15 +117,16 @@ module Metanorma
           node.level.to_i == 1 && super
         end
 
-        # A table cell whose content begins with `=` is parsed by Ceradoc as a
-        # HeaderElement; the legacy cell text keeps it as text.
+        # Ceradoc 3.0.58 parses a table cell beginning with `=` (e.g.
+        # `|=TCM2_RC_VALUE|`) as a HeaderElement; the legacy cell text keeps
+        # the cell as text, including the leading `=`.
         def block(parent, node, path)
           if node.is_a?(CORE::HeaderElement)
-            text = node.title.to_s
+            text = "=#{node.title}"
             paragraph = C::Paragraphs::ParagraphBlock.new(
               id: "_#{Metanorma::Utils.random_uuid}",
             )
-            append(paragraph, "#text", text) unless text.empty?
+            append(paragraph, "#text", text)
             return append(parent, "p", paragraph)
           end
 
