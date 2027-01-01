@@ -7,7 +7,7 @@ gem "metanorma", ">= 3.6.29"
 # A fresh resolve can fall back to older plugins. They bring in the separate
 # lutaml-model gem, which clashes with the copy inside lutaml.
 gem "metanorma-plugin-lutaml", ">= 0.7.121"
-gem "nokogiri", group: :test
+gem "nokogiri", "~> 1.19", group: :test
 gem "rake"
 gem "rspec"
 gem "rubocop"
