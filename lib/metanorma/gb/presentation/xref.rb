@@ -4,6 +4,19 @@ module Metanorma
     # GB/T 1.1—2020 ordered-list numbering by nesting level: a), 1), (1)
     # for levels 1-3. An explicit ol/@type still wins.
     class Counter < Metanorma::Presentation::XrefGen::Counter
+      def listlabel(list, depth)
+        return super unless @num
+
+        case ol_type(list, depth)
+        when :alphabet
+          (96 + @num).chr(Encoding::UTF_8)
+        when :alphabet_upper
+          (64 + @num).chr(Encoding::UTF_8)
+        else
+          super
+        end
+      end
+
       def ol_type(list, depth)
         return list["type"].to_sym if list["type"]
 

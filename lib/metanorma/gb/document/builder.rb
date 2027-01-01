@@ -88,9 +88,46 @@ module Metanorma
         end
 
         # The top-level section type the legacy GB converter assigned;
-        # nested sections keep the shared classification.
+        # nested sections keep the shared classification, except that a
+        # definitions subsection is itself a definitions section (the legacy
+        # symbols_parse recurses into its subclauses).
         def clause_type(node)
+          if @gb_in_definitions && node.is_a?(CORE::SectionElement)
+            return gb_definitions_entry(node)
+          end
           return @gb_top_types[node.object_id] if @gb_top_types&.key?(node.object_id)
+
+          super
+        end
+
+        # Track that the section content being built is inside a
+        # definitions section so its subclauses become nested definitions.
+        def build_definitions_section(node, type = nil)
+          previous = @gb_in_definitions
+          @gb_in_definitions = true
+          super
+        ensure
+          @gb_in_definitions = previous
+        end
+
+        # Only a top-level section can be an annex; a nested section carrying
+        # an appendix style stays an ordinary clause (the legacy converter
+        # checks level == 1).
+        def appendix_section?(node)
+          node.level.to_i == 1 && super
+        end
+
+        # A table cell whose content begins with `=` is parsed by Ceradoc as a
+        # HeaderElement; the legacy cell text keeps it as text.
+        def block(parent, node, path)
+          if node.is_a?(CORE::HeaderElement)
+            text = node.title.to_s
+            paragraph = C::Paragraphs::ParagraphBlock.new(
+              id: "_#{Metanorma::Utils.random_uuid}",
+            )
+            append(paragraph, "#text", text) unless text.empty?
+            return append(parent, "p", paragraph)
+          end
 
           super
         end
@@ -142,7 +179,7 @@ module Metanorma
             end
             filtered = gb_preface_filter(ret, preface)
             seen << filtered unless filtered.nil?
-            types[node.object_id] = gb_type_entry(filtered)
+            types[node.object_id] = gb_type_entry(filtered, node)
           end
           types
         end
@@ -175,7 +212,7 @@ module Metanorma
             attribute_value(node, "style") == value
         end
 
-        def gb_type_entry(type)
+        def gb_type_entry(type, node = nil)
           return nil if type.nil?
 
           element = type
@@ -204,7 +241,7 @@ module Metanorma
           when "symbols and abbreviated terms"
             type = "definitions"
             element = "definitions"
-            variant = "symbolsabbrev"
+            variant = node && gb_definitions_variant(node)
           when "bibliography"
             element = "references"
             attrs = { "normative" => false }
@@ -213,6 +250,21 @@ module Metanorma
             type: type, element: element, attributes: attrs,
             variant: variant, language: nil,
           )
+        end
+
+        def gb_definitions_entry(node)
+          ::Metanorma::Document::ClauseTypes::Entry.new(
+            type: "definitions", element: "definitions", attributes: {},
+            variant: gb_definitions_variant(node), language: nil,
+          )
+        end
+
+        def gb_definitions_variant(node)
+          case gb_section_raw_type(node)
+          when "symbols", "符号" then "symbols"
+          when "abbreviated terms", "abbreviations", "代号和缩略语"
+            "abbreviated_terms"
+          end
         end
 
         # ---- drafting foreword credits ------------------------------------
