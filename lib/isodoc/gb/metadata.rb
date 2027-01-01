@@ -136,7 +136,7 @@ module IsoDoc
         intro = isoxml.at(ns("//bibdata//title[@type='title-intro' and @language='zh']"))
         main = isoxml.at(ns("//bibdata//title[@type='title-main' and @language='zh']"))
         part = isoxml.at(ns("//bibdata//title[@type='title-part' and @language='zh']"))
-        partnumber = part_number(isoxml)
+        partnumber = project_part(isoxml)
         intro.nil? || set(:docmaintitlezh, intro.text + "&nbsp;")
         main.nil? || set(:docsubtitlezh, main.text)
         partnum = partnumber ? "#{part_label(partnumber, 'zh')}:" : ""
@@ -158,7 +158,7 @@ module IsoDoc
         intro = isoxml.at(ns("//bibdata//title[@type='title-intro' and @language='en']"))
         main = isoxml.at(ns("//bibdata//title[@type='title-main' and @language='en']"))
         part = isoxml.at(ns("//bibdata//title[@type='title-part' and @language='en']"))
-        partnumber = part_number(isoxml)
+        partnumber = project_part(isoxml)
         intro.nil? || set(:docmaintitleen, intro.text + "&mdash;")
         main.nil? || set(:docsubtitleen, main.text)
         partnum = partnumber ? "#{part_label(partnumber, 'en')}: " : ""
@@ -356,10 +356,9 @@ module IsoDoc
         "#{@labels['security_lbl']}#{colon}#{classification}"
       end
 
-      # The text: an attribute node interpolates as part="1".
-      def part_number(isoxml)
-        isoxml.at(ns("//bibdata/ext/structuredidentifier/project-number/" \
-                     "@part"))&.text
+      def project_part(xml)
+        path = "//bibdata/ext/structuredidentifier/project-number/@part"
+        xml.at(ns(path))&.value
       end
 
       def part_label(partnumber, lang)
