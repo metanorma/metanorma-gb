@@ -1,8 +1,5 @@
 require "metanorma/processor"
 require "moxml"
-require_relative "html"
-require_relative "docx"
-require_relative "docx/templates"
 require "tmpdir"
 
 module Metanorma
@@ -71,8 +68,10 @@ module Metanorma
                  fonts: fonts.empty? ? nil : fonts
           ).convert(inname, isodoc_node, nil, outname)
         when :doc, :docx
+          require_relative "docx"
           output_docx(isodoc_node || File.read(inname), outname)
         when :pdf
+          require_relative "pdf_convert"
           Metanorma::Gb::PdfConvert.new(options).convert(inname, isodoc_node, nil, outname)
         when :presentation
           Metanorma::Gb::Presentation::XMLConvert.new(options).convert(inname, isodoc_node, nil, outname)
@@ -84,6 +83,7 @@ module Metanorma
       private
 
       def output_docx(xml, outname)
+        require_relative "docx/templates"
         template = docx_template(xml)
         adapter = Metanorma::Gb::Docx::Adapter.new(template_path: template)
         return adapter.convert(xml, outname) if File.extname(outname) == ".docx"

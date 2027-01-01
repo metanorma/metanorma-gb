@@ -149,7 +149,7 @@ module Metanorma
           template = Liquid::Template.parse(File.read(path, encoding: "UTF-8"))
           rendered = template.render("stage" => gb_boilerplate_stage)
           return ::Metanorma::Standoc::Document::Boilerplate.new if
-            rendered.strip.empty?
+            rendered.gsub(%r{</?boilerplate>}, "").strip.empty?
 
           ::Metanorma::Standoc::Document::Boilerplate.from_xml(rendered)
         rescue StandardError
