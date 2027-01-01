@@ -649,6 +649,16 @@ RSpec.describe Metanorma::Gb do
       .to eq "SM2 algorithm"
   end
 
+  it "normalizes inline MathML with an undeclared mml prefix" do
+    out = Asciidoctor.convert(<<~INPUT, backend: :gb, header_footer: true)
+      #{ASCIIDOC_BLANK_HDR}
+
+      stem:[<mml:math><mml:mi>x</mml:mi></mml:math>]
+    INPUT
+    ns = { "m" => "http://www.w3.org/1998/Math/MathML" }
+    expect(Moxml.parse(out).at_xpath("//m:math/m:mi", ns).text).to eq("x")
+  end
+
   it "processes ISO inline_quoted formatting" do
     expect(strip_guid(Asciidoctor.convert(<<~"INPUT", backend: :gb, header_footer: true)).sub(/\A<\?xml[^>]*\?>\s*/, "")).to be_xml_equivalent_to(<<~"OUTPUT").with_profile(:spec_friendly)
       #{ASCIIDOC_BLANK_HDR}

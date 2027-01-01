@@ -21,4 +21,12 @@ RSpec.describe "Gemfile" do
     expect(metanorma.source).to be_nil
     expect(metanorma.requirement.satisfied_by?(old)).to be(false)
   end
+
+  it "relies on metanorma to recover prefixed MathML without pinning moxml",
+     :aggregate_failures do
+    gems = Bundler.definition.dependencies.to_h { |dep| [dep.name, dep] }
+    expect(gems).not_to have_key("moxml")
+    expect(gems.fetch("metanorma").requirement)
+      .not_to be_satisfied_by(Gem::Version.new("3.6.27"))
+  end
 end
