@@ -220,7 +220,7 @@ RSpec.describe Metanorma::Gb do
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>GB</name>
-</organization></contributor><language>en</language><script>Latn</script><status><stage>published</stage></status><copyright><from>2026</from><owner><organization>
+</organization></contributor><language>en</language><script>Latn</script><status><stage>published</stage></status><copyright><from>#{Date.today.year}</from><owner><organization>
 <name>GB</name>
 </organization></owner></copyright><relation type="adoptedFrom"><description>nonequivalent</description><bibitem>
 <title> Televisual Frequencies</title>
@@ -258,7 +258,7 @@ RSpec.describe Metanorma::Gb do
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>GB</name>
-</organization></contributor><language>zh</language><script>Hans</script><status><stage>published</stage></status><copyright><from>2026</from><owner><organization>
+</organization></contributor><language>zh</language><script>Hans</script><status><stage>published</stage></status><copyright><from>#{Date.today.year}</from><owner><organization>
 <name>GB</name>
 </organization></owner></copyright><ext><doctype>standard</doctype><structuredidentifier><project-number>Q/BBB 123</project-number></structuredidentifier><stagename>国家标准</stagename><gbtype><gbscope>enterprise</gbscope><gbprefix>BBB</gbprefix><gbmandate>mandatory</gbmandate><gbtopic>basic</gbtopic></gbtype></ext></bibdata><metanorma-extension><semantic-metadata><stage-published>false</stage-published></semantic-metadata>
 <presentation-metadata><document-scheme>2024</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels></presentation-metadata></metanorma-extension>
@@ -295,7 +295,7 @@ RSpec.describe Metanorma::Gb do
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>General Administration of Quality Supervision, Inspection and Quarantine; Standardization Administration of China</name>
-</organization></contributor><language>en</language><script>Latn</script><status><stage>published</stage></status><copyright><from>2026</from><owner><organization>
+</organization></contributor><language>en</language><script>Latn</script><status><stage>published</stage></status><copyright><from>#{Date.today.year}</from><owner><organization>
 <name>General Administration of Quality Supervision, Inspection and Quarantine; Standardization Administration of China</name>
 </organization></owner></copyright><ext><doctype>guide</doctype><structuredidentifier><project-number>GB/Z 123</project-number></structuredidentifier><stagename>International standard</stagename><gbtype><gbscope>national</gbscope><gbprefix>GB</gbprefix><gbmandate>guide</gbmandate><gbtopic>basic</gbtopic></gbtype></ext></bibdata><metanorma-extension><semantic-metadata><stage-published>false</stage-published></semantic-metadata>
 <presentation-metadata><document-scheme>2024</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels></presentation-metadata></metanorma-extension>
@@ -333,7 +333,7 @@ RSpec.describe Metanorma::Gb do
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>Hong Kong Special Administrative Region</name>
-</organization></contributor><language>en</language><script>Latn</script><status><stage>published</stage></status><copyright><from>2026</from><owner><organization>
+</organization></contributor><language>en</language><script>Latn</script><status><stage>published</stage></status><copyright><from>#{Date.today.year}</from><owner><organization>
 <name>Hong Kong Special Administrative Region</name>
 </organization></owner></copyright><ext><doctype>standard</doctype><structuredidentifier><project-number>DB81/123</project-number></structuredidentifier><stagename>International standard</stagename><gbtype><gbscope>local</gbscope><gbprefix>81</gbprefix><gbmandate>mandatory</gbmandate><gbtopic>basic</gbtopic></gbtype></ext></bibdata><metanorma-extension><semantic-metadata><stage-published>false</stage-published></semantic-metadata>
 <presentation-metadata><document-scheme>2024</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels></presentation-metadata></metanorma-extension>
@@ -369,7 +369,7 @@ RSpec.describe Metanorma::Gb do
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>GB</name>
-</organization></contributor><language>zh</language><script>Hans</script><status><stage>published</stage></status><copyright><from>2026</from><owner><organization>
+</organization></contributor><language>zh</language><script>Hans</script><status><stage>published</stage></status><copyright><from>#{Date.today.year}</from><owner><organization>
 <name>GB</name>
 </organization></owner></copyright><ext><doctype>standard</doctype><structuredidentifier><project-number>DBGB/123</project-number></structuredidentifier><stagename>国家标准</stagename><gbtype><gbscope>local</gbscope><gbprefix>GB</gbprefix><gbmandate>mandatory</gbmandate><gbtopic>basic</gbtopic></gbtype></ext></bibdata><metanorma-extension><semantic-metadata><stage-published>false</stage-published></semantic-metadata>
 <presentation-metadata><document-scheme>2024</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels></presentation-metadata></metanorma-extension>
@@ -407,7 +407,7 @@ RSpec.describe Metanorma::Gb do
 <name>GB</name>
 </organization></contributor><contributor><role type="issuer"/><organization>
 <name>GB</name>
-</organization></contributor><language>en</language><script>Latn</script><status><stage>30</stage></status><copyright><from>2026</from><owner><organization>
+</organization></contributor><language>en</language><script>Latn</script><status><stage>30</stage></status><copyright><from>#{Date.today.year}</from><owner><organization>
 <name>GB</name>
 </organization></owner></copyright><ext><doctype>standard</doctype><structuredidentifier><project-number>DBGB/123</project-number></structuredidentifier><stagename>Committee draft</stagename><gbtype><gbscope>local</gbscope><gbprefix>GB</gbprefix><gbmandate>mandatory</gbmandate><gbtopic>basic</gbtopic></gbtype></ext></bibdata><metanorma-extension><semantic-metadata><stage-published>false</stage-published></semantic-metadata>
 <presentation-metadata><document-scheme>2024</document-scheme><toc-heading-levels>2</toc-heading-levels><html-toc-heading-levels>2</html-toc-heading-levels><doc-toc-heading-levels>3</doc-toc-heading-levels><pdf-toc-heading-levels>3</pdf-toc-heading-levels></presentation-metadata></metanorma-extension>
