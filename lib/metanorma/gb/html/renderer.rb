@@ -138,7 +138,7 @@ module Metanorma
             **cover_library_assigns(bibdata, lang, labels),
             **cover_title_assigns(bibdata, lang, chinese),
             **cover_relation_assigns(bibdata, chinese),
-            **cover_draft_assigns(bibdata, labels),
+            **cover_draft_assigns(bibdata, lang, labels),
             **cover_date_assigns(bibdata, labels),
           }
         end
@@ -208,14 +208,31 @@ module Metanorma
           }
         end
 
-        def cover_draft_assigns(bibdata, labels)
-          unless cover_draft_stage?(bibdata)
-            return { "draft_category" => nil, "completion_label" => nil,
-                     "completion_date" => nil }
-          end
+        def distinct_stage_name(stage, category)
+          name = Array(stage&.value).join.strip
+          name unless name.empty? || name == category
+        end
 
+        # Presentation XML can omit the translation or repeat the category.
+        # At Chinese stage 30 even ext/stagename describes the comment period.
+        def cover_stage_name(bibdata, lang, category)
+          stages = Array(safe_attr(safe_attr(bibdata, :status), :stage))
+          stage = stages.find { |s| safe_attr(s, :language) == lang }
+          name = distinct_stage_name(stage, category)
+          return name if name
+          return "委员会草案" if lang == "zh" && cover_stage_code(bibdata) == "30"
+
+          extension = safe_attr(cover_ext(bibdata), :stagename)
+          distinct_stage_name(extension, category)
+        end
+
+        def cover_draft_assigns(bibdata, lang, labels)
+          return {} unless cover_draft_stage?(bibdata)
+
+          category = cover_draft_category(bibdata, labels)
           {
-            "draft_category" => cover_draft_category(bibdata, labels),
+            "stage_name" => cover_stage_name(bibdata, lang, category),
+            "draft_category" => category,
             "completion_label" => labels["completion_date"],
             "completion_date" => cover_date(bibdata, %w[created updated]),
           }

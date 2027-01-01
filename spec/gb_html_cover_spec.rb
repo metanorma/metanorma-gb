@@ -2,6 +2,7 @@
 
 # Self-contained: avoids the gem spec_helper's heavier requires.
 require "bundler/setup"
+require "nokogiri"
 require_relative "../lib/metanorma/gb/document"
 require_relative "../lib/metanorma/gb/html"
 require "metanorma/html/generator"
@@ -76,6 +77,49 @@ type="presentation" flavor="gb">
     expect(text_of(cover.at(".gb-cover-published"))).to eq("2026-12-20 发布")
     expect(text_of(cover.at(".gb-cover-implemented"))).to eq("2027-07-01 实施")
     expect(text_of(cover.at(".gb-cover-issuer"))).to eq("国家市场监督管理总局")
+  end
+
+  it "names the stage of a draft in the document language" do
+    cover, = cover(zh_draft)
+    expect(text_of(cover.at(".gb-cover-stage"))).to eq("标准草案征求意见稿")
+  end
+
+  def draft_cover(lang, code, name, translation = nil)
+    status = "<stage>#{code}</stage>"
+    status += %(<stage language="#{lang}">#{translation}</stage>) if translation
+    bibdata = <<~XML
+      <bibdata type="standard">
+        <language current="true">#{lang}</language>
+        <status>#{status}</status>
+        <ext><doctype>standard</doctype><stagename>#{name}</stagename></ext>
+      </bibdata>
+    XML
+    cover(bibdata).first
+  end
+
+  { "40" => "Draft", "50" => "Final draft" }.each do |code, name|
+    it "uses the English stage name from ext for bare stage #{code}" do
+      page = draft_cover("en", code, name)
+      expect(text_of(page.at(".gb-cover-stage"))).to eq(name)
+    end
+  end
+
+  [
+    %w[20 标准草案工作组讨论稿 工作组讨论稿 标准草案工作组讨论稿],
+    %w[30 标准草案征求意见稿 征求意见稿 委员会草案],
+    %w[40 标准草案送审稿 送审稿 标准草案送审稿],
+    %w[50 标准草案报批稿 报批稿 标准草案报批稿],
+  ].each do |code, name, category, expected|
+    it "distinguishes Chinese stage #{code} from its draft category" do
+      page = draft_cover("zh", code, name, category)
+      lines = page.css(".gb-cover-stage, .gb-cover-draft").map(&:text)
+      expect(lines).to eq([expected, "（#{category}）"])
+    end
+  end
+
+  it "omits the stage name after publication" do
+    cover, = cover(zh_draft.sub("<stage>30</stage>", "<stage>60</stage>"))
+    expect(cover.at(".gb-cover-stage")).to be_nil
   end
 
   it "renders a published standard without the draft lines" do
